@@ -1,7 +1,13 @@
 # DexLab-AR5
 
-AR5 双臂与 ZWHAND-B06 灵巧手的 **SmallBoxHolding** 仿真训练。
-只移植 `DexLab-OpenArm` 的 `openarmBoxLiftIdentifiedV4Hold3sCurriculum` 任务；不导入其他任务、历史权重、训练服务或复杂继承链。
+AR5 双臂与 ZWHAND-B06 灵巧手的 **SmallBoxHolding** 仿真训练，以及独立的 **SidePivotReference** 规则参考。
+SmallBoxHolding 移植自 `DexLab-OpenArm` 的 `openarmBoxLiftIdentifiedV4Hold3sCurriculum`；规则参考不改变其训练代码、模型和服务。
+
+## 侧推开口搬箱参考
+
+新增 [SidePivotReference](docs/SidePivotReference.md)：1 kg 箱体、平台宽度与箱体长边同为 64 cm，执行左推→重心过边→重力倾转开缝→左手插底→双手调平抬起保持。双臂底座固定，没有新增平移自由度。
+
+原生 PhysX 记录验证了 4.27 cm 自然开缝、最终每手四指底部承力、整箱离台至少 10.4 cm 并保持超过 3 s。**掌面侧壁承力仍为 0 N，因此完整掌贴壁抓姿尚未合格。** 这是确定性规则样例，没有训练策略，也不是鲁棒性成功率。视频、逐帧数据、碰撞检查和复现命令见文档；生成入口为 `scripts/side_pivot_reference.py`。
 
 ## 安装与运行
 
