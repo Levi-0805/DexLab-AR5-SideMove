@@ -1,0 +1,154 @@
+{
+  "task": "SideMove/Stage4Probe",
+  "recipe": "s4-v1",
+  "recorded_at_utc": "2026-11-10T04:59:56.155542+00:00",
+  "machine_role": "local training host",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "service": "ar5-sidemove-stage4-probe-train-20261110-v1.service",
+  "service_state": "active",
+  "command": "python scripts/side_move/stage4_probe.py train --headless --num-envs 2048 --bank outputs/sidemove/stage4/bank/stage4-bank.pt --arm-noise-mm 8 --episode-seconds 8 --horizon 64 --minibatch 8192 --epochs 5 --updates 3000 --save-every 25 --eval-every 100 --seed 20261112 --output outputs/sidemove/stage4/train",
+  "fresh_start": {
+    "checkpoint": null,
+    "iteration": 0,
+    "samples": 0,
+    "actor_optimizer_states": 0,
+    "critic_optimizer_states": 0,
+    "onehot": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "seed": 20261112,
+    "source_sha256": {
+      "ar5/tasks/side_move/__init__.py": "33865d29f92f42cd24bed86b935391c0198c84910785e534d99b55e6f40edb5f",
+      "ar5/tasks/side_move/audit.py": "dcddd8a32564d56b141e506573f25bbe36c8dbffc2c8bb85cbc60cb0cab26a3d",
+      "ar5/tasks/side_move/lift_probe/__init__.py": "df57179c549f9eda54b44a4a6d2b009d1a73056b5d0c1c1b0a3fa004f3aba974",
+      "ar5/tasks/side_move/lift_probe/env.py": "b5d475d2b5a8be18e5159453c222773221b67b98058a014799881e9cd1655ba0",
+      "ar5/tasks/side_move/lift_probe/logic.py": "978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5",
+      "ar5/tasks/side_move/lift_probe/ppo.py": "d5103b8837717025e92a3d5bffbae7032c1c689bc84733864310d6278b2eeea4",
+      "ar5/tasks/side_move/lift_probe/runner.py": "490dfd5bbd10fe21c692b1072ab110fe54f99783e07dc88be3f703c2a04c4bf6",
+      "ar5/tasks/side_move/lift_probe/validation.py": "8d009f85e626ab73cec1526257a79d51f9e537dd10db8892ba4d3b6916a11a90",
+      "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+      "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+      "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+      "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+      "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
+      "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+      "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+      "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
+      "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+      "scripts/side_move/stage4_probe.py": "73bb8546ce145156c5edc3209ad829133f6003154d1ebaaaef540240023d5317",
+      "configs/SideMoveStage4Seeds.json": "8fa5da3bcd05d42b325ddfd98bbf1e54327beaf3bcffb67af09457633840abf1",
+      "configs/SidePivotKinematics.json": "0abecaf899d9e62d75480ccdbc9c295dacf1e11da5fa7c3c3120c9fa68f5a943",
+      "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9"
+    },
+    "initialization": "random actor/critic; reset bias only; no preceding-policy weights or reference actions"
+  },
+  "initial_checkpoint_audit": {
+    "iteration": 0,
+    "samples": 0,
+    "actor_optimizer_states": 0,
+    "critic_optimizer_states": 0,
+    "sha256": "ec7f188943ddcc7281e8cd88afe674efbe63aea68fb309796f6d8963f6195ac7",
+    "actor_input_shape": [
+      512,
+      157
+    ],
+    "critic_input_shape": [
+      512,
+      157
+    ]
+  },
+  "bank": {
+    "stage": 4,
+    "validated": true,
+    "count": 8192,
+    "attempted": 8192,
+    "settle_physics_steps": 150,
+    "seed": 20261112,
+    "sha256": "ffe51a965332df02a1c89e6d2a296225e286f7e5756327d653e3708aa117d0f6"
+  },
+  "runtime_bank_and_published_source_match": true,
+  "fixed_hold_seconds": 3.0,
+  "holding_curriculum": false,
+  "startup_metrics": {
+    "policy_loss": -0.002222581999376416,
+    "value_loss": 0.10657091438770294,
+    "kl": 0.007475999183952808,
+    "entropy": -50.73427200317383,
+    "kl_max": 0.017907511442899704,
+    "actor_steps": 80,
+    "actor_lr": 2.5725000000000005e-05,
+    "entropy_coef": 0.000978,
+    "value_scale": 1.6418654918670654,
+    "iteration": 11,
+    "samples": 1441792,
+    "seconds": 13.439459562301636,
+    "elapsed": 146.6305069923401,
+    "reward": 0.06727928668260574,
+    "reward_std": 0.032269008457660675,
+    "episodes": 2048,
+    "success_rate": 0.0,
+    "failure_rate": 0.0,
+    "episode_mean_clearance": 0.10233520698966458,
+    "episode_max_progress": 0.7382509827148169,
+    "state": {
+      "clearance": 0.10326661169528961,
+      "tilt": 0.10121714323759079,
+      "xy_drift": 0.007821528241038322,
+      "height_error": -6.166734965518117e-05,
+      "speed": 0.05280468612909317,
+      "spin": 0.22186881303787231,
+      "body_force": 0.9069942235946655,
+      "arm_table_force": 0.0,
+      "platform_load": 0.0
+    },
+    "bottom_load_N": [
+      3.682891368865967,
+      9.804311752319336
+    ],
+    "palm_load_N": [
+      0.0,
+      0.540594220161438
+    ],
+    "finger_count": [
+      3.05029296875,
+      3.44140625
+    ],
+    "terms": {
+      "object": 0.04783722758293152,
+      "grasp": 0.03040594980120659,
+      "stable": 0.004258809145539999,
+      "collision": -0.0017700628377497196,
+      "velocity": -1.556098583321841e-10,
+      "command": -1.7740522939568848e-10,
+      "thumb_clearance": -0.007452639751136303,
+      "time": -0.006000000052154064,
+      "terminal": 0.0,
+      "progress": 0.6991376280784607,
+      "airborne": 1.0,
+      "underside": 0.8729800581932068,
+      "palm": 0.0
+    },
+    "term_std": {
+      "object": 0.015447479672729969,
+      "grasp": 0.010342592373490334,
+      "stable": 0.0020870796870440245,
+      "collision": 0.005750793032348156,
+      "velocity": 5.983038509072003e-09,
+      "command": 4.4865473114441556e-08,
+      "thumb_clearance": 0.0008322009234689176,
+      "time": 0.0,
+      "terminal": 0.0,
+      "progress": 0.04858766496181488,
+      "airborne": 0.0,
+      "underside": 0.19119484722614288,
+      "palm": 0.0
+    },
+    "critic_storage_max_error": 9.5367431640625e-07,
+    "gae_value_explained_variance": 0.5811370611190796,
+    "gpu_allocated_mb": 316.423828125
+  },
+  "scope": "Startup snapshot only; full palm-and-finger policy success is still unestablished."
+}

@@ -1,0 +1,124 @@
+{
+  "task": "SideMove/Stage4Probe",
+  "recipe": "s4-v1",
+  "recorded_at_utc": "2026-11-10T04:59:56.155542+00:00",
+  "native_feasibility": {
+    "stage": 4,
+    "kind": "rule-control physical feasibility, not learned policy success",
+    "count": 32,
+    "initial_passes": 32,
+    "successes": 0,
+    "successful_ids": [],
+    "physical_motion_passes": 32,
+    "full_grip_motion_distinction": true,
+    "failed": 0,
+    "max_dwell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "fixed_hold_seconds": 3.0,
+    "box_state_or_force_writes": 0,
+    "candidates": {
+      "fixture_names": [
+        "qualified-airborne-underside-grasp"
+      ]
+    },
+    "reward_groups": {
+      "object": {
+        "mean": 0.054350845515728,
+        "std": 6.661410589003935e-05,
+        "max": 0.05449387803673744
+      },
+      "grasp": {
+        "mean": 0.03129787743091583,
+        "std": 0.0007714124512858689,
+        "max": 0.03322180360555649
+      },
+      "stable": {
+        "mean": 0.0054656644351780415,
+        "std": 0.00033985282061621547,
+        "max": 0.006780235096812248
+      }
+    }
+  },
+  "reset_bank": {
+    "stage": 4,
+    "validated": true,
+    "count": 8192,
+    "attempted": 8192,
+    "settle_physics_steps": 150,
+    "seed": 20261112
+  },
+  "data_checks": {
+    "initial_valid": 32,
+    "count": 32,
+    "partial_reset_isolated": true,
+    "critic_storage_max_error": 8.940696716308594e-07,
+    "obs_dim": 157,
+    "onehot": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "finite": true
+  },
+  "repository_tests": {
+    "passed": 47,
+    "failed": 0
+  },
+  "scope": "Physical lift/underside retention passed. Complete bilateral real-palm grip did not pass; success gates retain both actual palm loads. Feasibility controller actions are never PPO data.",
+  "source_sha256": {
+    "ar5/tasks/side_move/__init__.py": "33865d29f92f42cd24bed86b935391c0198c84910785e534d99b55e6f40edb5f",
+    "ar5/tasks/side_move/audit.py": "dcddd8a32564d56b141e506573f25bbe36c8dbffc2c8bb85cbc60cb0cab26a3d",
+    "ar5/tasks/side_move/lift_probe/__init__.py": "df57179c549f9eda54b44a4a6d2b009d1a73056b5d0c1c1b0a3fa004f3aba974",
+    "ar5/tasks/side_move/lift_probe/env.py": "b5d475d2b5a8be18e5159453c222773221b67b98058a014799881e9cd1655ba0",
+    "ar5/tasks/side_move/lift_probe/logic.py": "978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5",
+    "ar5/tasks/side_move/lift_probe/ppo.py": "d5103b8837717025e92a3d5bffbae7032c1c689bc84733864310d6278b2eeea4",
+    "ar5/tasks/side_move/lift_probe/runner.py": "490dfd5bbd10fe21c692b1072ab110fe54f99783e07dc88be3f703c2a04c4bf6",
+    "ar5/tasks/side_move/lift_probe/validation.py": "8d009f85e626ab73cec1526257a79d51f9e537dd10db8892ba4d3b6916a11a90",
+    "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+    "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+    "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+    "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+    "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
+    "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+    "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+    "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
+    "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+    "scripts/side_move/stage4_probe.py": "73bb8546ce145156c5edc3209ad829133f6003154d1ebaaaef540240023d5317",
+    "configs/SideMoveStage4Seeds.json": "8fa5da3bcd05d42b325ddfd98bbf1e54327beaf3bcffb67af09457633840abf1",
+    "configs/SidePivotKinematics.json": "0abecaf899d9e62d75480ccdbc9c295dacf1e11da5fa7c3c3120c9fa68f5a943",
+    "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9"
+  }
+}
