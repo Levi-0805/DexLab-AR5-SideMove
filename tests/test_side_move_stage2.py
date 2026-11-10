@@ -53,7 +53,8 @@ def test_reward_groups_are_bounded_and_left_jacking_cannot_earn_insertion_income
         assert 0 <= terms[name] <= upper+1e-7
     s['natural_open_history']=flag;s['right_down']*=0
     _,invalid=logic.reward(s,z,flag,flag)
-    assert invalid['object']==0 and invalid['insertion']==0 and invalid['stable']==0
+    assert invalid['object']==0 and invalid['stable']==0
+    assert 0 < invalid['insertion'] <= .0200001  # release guidance survives closed opening history
     assert invalid['contact']<=.0030001
 
 
@@ -62,3 +63,26 @@ def test_initial_bank_rejects_already_open_and_unsupported_states():
     assert logic.initial_gate(s).all()
     s['left_gap'][:]=.04;assert not logic.initial_gate(s).any()
     s['left_gap'][:]=.003;s['bottom_load']*=0;assert not logic.initial_gate(s).any()
+
+
+def test_closed_gap_has_direct_lowering_and_side_release_guidance():
+    s=state();s['natural_open_history'][:]=False;s['left_gap'][:]=0
+    s['left_up_force']*=0;s['bottom_load'][:,0]=0;s['right_down']*=0
+    z=torch.zeros(1,26);flag=torch.tensor([False])
+    _,before=logic.reward(s,z,flag,flag)
+    s['right_down'][:]=.010
+    _,lowered=logic.reward(s,z,flag,flag)
+    assert lowered['object'] > before['object']+.003
+    assert before['insertion']>0 and before['contact']<=.0030001
+
+
+def test_corridor_descends_outside_before_inward_insertion():
+    pos=torch.zeros(1,3);R=torch.eye(3)[None]
+    palms=torch.tensor([[[0.,.375,.120],[0.,-.350,.0725]]]);rot=R[:,None].expand(-1,2,-1,-1)
+    closed=logic.geometry(pos,R,palms,rot,torch.tensor([0.]))[0]
+    open_high=logic.geometry(pos,R,palms,rot,torch.tensor([.032]))[0]
+    assert closed[0,0,2]==.120 and open_high[0,0,1]==.375
+    assert open_high[0,0,2]<.08
+    palms[0,0,2]=.075
+    open_low=logic.geometry(pos,R,palms,rot,torch.tensor([.032]))[0]
+    assert open_low[0,0,1]<.35

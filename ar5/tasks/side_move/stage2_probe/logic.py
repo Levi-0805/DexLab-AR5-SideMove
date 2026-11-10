@@ -5,14 +5,22 @@ from ..stage1_probe.logic import realized_velocity_cost, command_limit_cost
 DWELL = 15
 
 
-def geometry(pos, rotation, palms, palm_rotation):
+def geometry(pos, rotation, palms, palm_rotation, gap=None):
     # Palms above the underside: the long fingers curl down and in by 135 mm.
-    local_goal = pos.new_tensor([[0., .340, .0725], [0., -.340, .0725]])
     local = torch.einsum('nsi,nij->nsj', palms-pos[:, None], rotation)
+    local_goal = pos.new_tensor([[0., .375, .120], [0., -.350, .0725]]).repeat(len(pos),1,1)
+    # The same fixed collision-aware corridor first releases the side wall,
+    # then lowers outside the edge, then moves in. No teacher action or IK
+    # command enters the policy. Gap and palm position are observed states.
+    gap = pos.new_zeros(len(pos)) if gap is None else gap
+    clearance = ((gap-.015)/.015).clamp(0.,1.)
+    inward = ((.105-local[:,0,2])/.025).clamp(0.,1.)
+    local_goal[:,0,2] = .120-.0475*clearance
+    local_goal[:,0,1] = .375-.035*clearance*inward
     error = local-local_goal
     tolerance = pos.new_tensor([[.035, .012, .012], [.045, .035, .030]])
     residual = (error.abs()-tolerance).clamp_min(0.)
-    goal = pos[:, None]+torch.einsum('nij,sj->nsi', rotation, local_goal)
+    goal = pos[:, None]+torch.einsum('nij,nsj->nsi', rotation, local_goal)
     hook = torch.diag_embed(pos.new_tensor([[-1., 1., -1.], [1., -1., -1.]]))
     desired_R = rotation[:, None]@hook[None]
     angle = torch.acos(((palm_rotation*desired_R).sum((-1, -2))-1).div(2).clamp(-1, 1))
@@ -67,11 +75,18 @@ def reward(s, joint_velocity, success, failed):
     left = (s['bottom_load'][:, 0]/(.12*s['weight'])).clamp(0., 1.)
     right = (s['bottom_load'][:, 1]/(.12*s['weight'])).clamp(0., 1.)
     opened = s['natural_open_history'].float()
-    lowering = (s['right_down']/.015).clamp(0., 1.)
+    lowering = (1.-(s['right_down']-.045).abs()/.060).clamp(0., 1.)
     no_left_jack = (1.-s['left_up_force']/(.15*s['weight'])).clamp(0., 1.)
-    route = torch.maximum(opened, lowering*no_left_jack)
-    object_term = .040*gap*edge*pose*pivot*route
-    insertion_term = .040*reach*align*gap_gate*pose*opened
+    route = torch.maximum(opened, no_left_jack)
+    # A direct lowering slope exists at the reset. Multiplying lowering by
+    # an already-open gap made the task gradient almost vanish under PPO's
+    # initial, PD-filtered joint noise (about 5e-5 reward vs 3e-3 support income).
+    lowering_term = .025*lowering*route*pose*pivot
+    opening_term = .015*gap*edge*route*pose*pivot
+    object_term = lowering_term+opening_term
+    # Before opening this pays a modest side-release/clearance corridor;
+    # after opening it pays full underside insertion, with fixed coefficients.
+    insertion_term = .040*reach*align*pose*(.5+.5*opened)
     # Curved finger pads can carry genuine underside-normal load at the box
     # edge. A fabricated minimum inward contact centroid would reject those
     # grasps; the contact-point bottom-plane/normal and long-finger tests apply.
@@ -84,7 +99,8 @@ def reward(s, joint_velocity, success, failed):
     terminal = 40.*success.float()-3.*failed.float()
     result = object_term+insertion_term+contact_term+stable_term-collision-velocity-command-.006+terminal
     progress = (gap+gap_gate*reach+gap_gate*left)/3.
-    return result, dict(object=object_term, insertion=insertion_term, contact=contact_term,
+    return result, dict(object=object_term, lowering=lowering_term, opening=opening_term,
+                        insertion=insertion_term, contact=contact_term,
                         stable=stable_term, collision=-collision, velocity=-velocity,
                         command=-command, time=torch.full_like(result, -.006), terminal=terminal,
                         progress=progress, gap_score=gap, left_support=left, right_support=right)

@@ -65,7 +65,7 @@ def run(args):
     root=Path(__file__).resolve().parents[2]
     files=sorted((root/'ar5/tasks/side_move').rglob('*.py'))+[Path(__file__).resolve(),root/'configs/SideMoveStage2Seeds.json',root/'configs/SidePivotKinematics.json',root/'assets/AR5/joint_config.json']
     hashes={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
-    manifest=dict(task='SideMove/Stage2Probe',recipe='s2-v1',algorithm='pure PPO, isolated skill, no demonstrations',
+    manifest=dict(task='SideMove/Stage2Probe',recipe='s2-v2',algorithm='pure PPO, isolated skill, no demonstrations',
         args={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},source_sha256=hashes,
         obs_dim=env.observation_dim,actions=26,actor_hidden=[512,256,128],critic_hidden=[512,256,128],
         onehot=[0,1,0],physics_hz=300,policy_hz=50,action_mapping='clamp(action*scale,limits), zero offset',
@@ -94,7 +94,7 @@ def run(args):
             print('BANK',count,'/',args.bank_size,'attempted',attempted,flush=True)
             if attempted > args.bank_size*8: raise RuntimeError('Stage2 bank rejection budget exhausted')
         combined={k:torch.cat([v[k] for v in accepted])[:args.bank_size] for k in accepted[0]}
-        save(args.output/'stage2-bank.pt',dict(stage=2,recipe='s2-v1',validated=True,states=combined,count=count,attempted=attempted,manifest=manifest))
+        save(args.output/'stage2-bank.pt',dict(stage=2,recipe='s2-v2',validated=True,states=combined,count=count,attempted=attempted,manifest=manifest))
         atomic_json(args.output/'bank.json',dict(stage=2,validated=True,count=count,attempted=attempted,settle_physics_steps=450,seed=args.seed))
         return
     model=ActorCritic(env.observation_dim,env.ready/env.scale,env.initial_std,edge_noise_schedule=False).to(env.device)
@@ -116,6 +116,7 @@ def run(args):
     if args.checkpoint:
         payload=torch.load(args.checkpoint,map_location=env.device,weights_only=False)
         if payload['manifest']['task'] != manifest['task']:raise ValueError('Wrong task checkpoint')
+        if payload['manifest'].get('recipe') != manifest['recipe']:raise ValueError('Checkpoint reward/observation recipe differs')
         if args.mode=='train' and payload['manifest']['source_sha256']!=hashes: raise ValueError('Changed source requires fresh weights')
         model.load_state_dict(payload['model']);iteration=payload['iteration'];samples=payload['samples']
         model.noise_ceiling_factor=payload['noise_ceiling_factor']

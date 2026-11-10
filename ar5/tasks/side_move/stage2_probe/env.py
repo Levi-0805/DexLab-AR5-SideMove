@@ -84,7 +84,7 @@ class Stage2Env(Stage1Env):
 
     def state(self):
         s = super().state()
-        desired,error,reach,angle = logic.geometry(s['pos'], s['R'], s['palms'], s['palm_R'])
+        desired,error,reach,angle = logic.geometry(s['pos'], s['R'], s['palms'], s['palm_R'], s['left_gap'])
         s.update(desired_palms=desired, reach_vector=error, reach=reach, hand_orientation_error=angle,
                  right_down=self.initial_right_z-s['palms'][:, 1, 2])
         p,f = contact_points(self.scene['box_contact'], self.num_envs, self.physics_dt)
