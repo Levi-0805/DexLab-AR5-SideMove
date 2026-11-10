@@ -8,27 +8,27 @@ Run from the repository root using an Isaac Lab Python interpreter. A GPU with 1
 
 ```bash
 # Validate robot targets, contact sensors, isolated resets and neural critic storage.
-python scripts/side_move/stage1_probe.py check --headless   \
+python scripts/side_move/stage1_probe.py check --headless \
   --num-envs 32 \
   --output outputs/sidemove/stage1/check
 
 # Create at least 8,192 physically settled, domain-randomized global initial states.
-python scripts/side_move/stage1_probe.py build-bank --headless   \
-  --num-envs 256 --bank-size 8192 --seed 20261109   \
+python scripts/side_move/stage1_probe.py build-bank --headless \
+  --num-envs 256 --bank-size 8192 --seed 20261109 \
   --output outputs/sidemove/stage1/bank
 
 # Fresh random actor/critic and empty optimizers; no checkpoint argument.
-python scripts/side_move/stage1_probe.py train --headless   \
-  --num-envs 2048 --bank outputs/sidemove/stage1/bank/global-bank.pt   \
-  --reward-version v7 --arm-noise-mm 30 --noise-schedule edge   \
-  --horizon 64 --minibatch 8192 --epochs 5 --updates 3000   \
-  --save-every 25 --eval-every 100 --seed 20261109   \
+python scripts/side_move/stage1_probe.py train --headless \
+  --num-envs 2048 --bank outputs/sidemove/stage1/bank/global-bank.pt \
+  --reward-version v7 --arm-noise-mm 30 --noise-schedule edge \
+  --horizon 64 --minibatch 8192 --epochs 5 --updates 3000 \
+  --save-every 25 --eval-every 100 --seed 20261109 \
   --output outputs/sidemove/stage1/train
 
 # Deterministic mean actions; fresh DR, first episode per environment only.
-python scripts/side_move/stage1_probe.py evaluate --headless   \
-  --num-envs 2048 --checkpoint outputs/sidemove/stage1/train/best.pt   \
-  --reward-version v7 --seed 20361109   \
+python scripts/side_move/stage1_probe.py evaluate --headless \
+  --num-envs 2048 --checkpoint outputs/sidemove/stage1/train/best.pt \
+  --reward-version v7 --seed 20361109 \
   --output outputs/sidemove/stage1/evaluation
 ```
 

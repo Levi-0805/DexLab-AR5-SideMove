@@ -77,6 +77,8 @@ Bottom loading is measured from actual contact points and normal forces projecte
 
 ## Validation scope
 
-The final physical feasibility check passed **32/32 DR starts**, including natural opening and sustained bilateral underside support, without writing box state or applying box forces. This is a rule-controller feasibility result, **not a learned-policy success rate**. Public validation receipts are stored in `reports/SideMoveStage2Probe-validation.json`.
+The final physical feasibility check passed **32/32 DR starts**, including natural opening and sustained bilateral underside support, without writing box state or applying box forces. This is a rule-controller feasibility result, **not a learned-policy success rate**. The [validation receipt](../../../reports/SideMoveStage2Probe-validation.json) and [physical trajectory/reward plot](../../../reports/figures/SideMoveStage2Probe-validation.png) record the measurements.
+
+A fresh RTX 4070 Ti SUPER PPO run was then started with the commands above. The [startup receipt](../../../reports/SideMoveStage2Probe-startup.json) verifies 8,192/8,192 accepted bank candidates, empty initial optimizers, no checkpoint, and exact runtime/source hashes. At the recorded U13 snapshot it had collected 1,703,936 samples at about 10.7 seconds per update, with no completed policy successes yet. This is an initial training snapshot, not the final learned result.
 
 The inherited asset configuration disables native self-collision, as in Stage1; contact qualification here covers measured robot-box and robot-table interactions. This probe does not claim a hardware-qualified grasp or a trained Stage1-to-Stage2 transition.

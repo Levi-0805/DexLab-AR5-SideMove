@@ -1,0 +1,75 @@
+{
+  "task": "SideMove/Stage2Probe",
+  "source_commit": "b9bf712",
+  "recipe": "s2-v1",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "bank": {
+    "stage": 2,
+    "validated": true,
+    "count": 8192,
+    "attempted": 8192,
+    "settle_physics_steps": 450,
+    "seed": 20261110
+  },
+  "bank_sha256": "16280db8701d591662fbb8219b02b9708501d291d4fb0dcff860f0d59ad0c34a",
+  "fresh_start": {
+    "checkpoint": null,
+    "iteration": 0,
+    "samples": 0,
+    "actor_optimizer_states": 0,
+    "critic_optimizer_states": 0,
+    "onehot": [
+      0,
+      1,
+      0
+    ],
+    "seed": 20261110,
+    "initialization": "random actor/critic; endpoint reset bias only; no Stage1 weights or trajectory actions"
+  },
+  "source_sha256": {
+    "ar5/tasks/side_move/__init__.py": "33865d29f92f42cd24bed86b935391c0198c84910785e534d99b55e6f40edb5f",
+    "ar5/tasks/side_move/audit.py": "dcddd8a32564d56b141e506573f25bbe36c8dbffc2c8bb85cbc60cb0cab26a3d",
+    "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+    "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+    "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+    "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+    "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
+    "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+    "ar5/tasks/side_move/stage2_probe/env.py": "fd255275cbacc5ae4b21c01cce69bd972cd1cbd46edd82d3d63a56636396d8ab",
+    "ar5/tasks/side_move/stage2_probe/logic.py": "b820e2f180a09df45e9da976864145e74f73867be2675805fb17aedd2cc7901e",
+    "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+    "scripts/side_move/stage2_probe.py": "7917f454c40087472555affd3279ef2a671e61f099bd9ace9e264859b6fd7734",
+    "configs/SideMoveStage2Seeds.json": "e7246474c5cbcc9e0767d4dfcc3b696732cfade991292f799a7fbbe46e974180",
+    "configs/SidePivotKinematics.json": "0abecaf899d9e62d75480ccdbc9c295dacf1e11da5fa7c3c3120c9fa68f5a943",
+    "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9"
+  },
+  "source_matches_runtime": true,
+  "snapshot": {
+    "iteration": 13,
+    "samples": 1703936,
+    "seconds": 10.715849876403809,
+    "elapsed": 138.45743680000305,
+    "episodes": 4096,
+    "success_rate": 0.0,
+    "failure_rate": 0.0,
+    "opened_rate": 0.0,
+    "state": {
+      "left_gap": 0.0013455466832965612,
+      "right_down": -0.0006726931314915419,
+      "roll": 0.004762438125908375,
+      "com_edge": 0.044240422546863556,
+      "speed": 0.06386732310056686,
+      "spin": 0.16418235003948212,
+      "body_force": 0.0,
+      "arm_table_force": 0.0,
+      "platform_load": 8.862874984741211
+    },
+    "bottom_load_N": [
+      0.0,
+      3.4445748329162598
+    ],
+    "critic_storage_max_error": 4.76837158203125e-07,
+    "gpu_allocated_mb": 400.7412109375
+  },
+  "status": "training started; snapshot is not final policy qualification"
+}
