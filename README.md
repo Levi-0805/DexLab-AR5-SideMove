@@ -9,7 +9,7 @@ Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous 
 | [SmallBoxHolding](tasks/SmallBoxHolding/README.md) | Bilateral lift and 3-second hold of a small box | `scripts/train.py` |
 | [SideMove](tasks/SideMove/README.md) / [Stage1 Probe](tasks/SideMove/Stage1Probe/README.md) | Left push, right underside reception, stable center of mass beyond the table edge | `scripts/side_move/stage1_probe.py` |
 | [SideMove](tasks/SideMove/README.md) / [Stage2 Probe](tasks/SideMove/Stage2Probe/README.md) | Right lowering, natural gap and left underside insertion; archived U200 policy | `scripts/side_move/stage2_probe.py` |
-| [SideMove / Stage3 Probe](tasks/SideMove/Stage3Probe/README.md) | Lift experiments; V2 stopped after its initial-state handoff audit | `scripts/side_move/stage3_probe_v2.py` (auxiliary experiment) |
+| [SideMove / Stage3 Probe](tasks/SideMove/Stage3Probe/README.md) | V3 palm acquisition and lift from exact successful Stage2 terminal states | `scripts/side_move/stage3_probe_v3.py` |
 | [SideMove / Stage4 Probe](tasks/SideMove/Stage4Probe/README.md) | Archived U400 policy; complete 3-second holding on two independent fresh-DR tests | `scripts/side_move/stage4_probe.py` |
 | [SideMove Reference](tasks/SideMove/Reference/README.md) | Physical rule controller demonstrating the full three-stage route | `scripts/side_pivot_reference.py` |
 

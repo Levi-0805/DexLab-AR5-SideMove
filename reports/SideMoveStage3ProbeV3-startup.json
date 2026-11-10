@@ -1,0 +1,196 @@
+{
+  "task": "SideMove/Stage3Probe",
+  "recipe": "s3-v3",
+  "recorded_at_utc": "2026-11-10T08:40:01.210206+00:00",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "service": "ar5-sidemove-stage3-probe-train-20261110-v3.service",
+  "service_state": "active",
+  "fresh_start": {
+    "checkpoint": null,
+    "iteration": 0,
+    "samples": 0,
+    "actor_optimizer_states": 0,
+    "critic_optimizer_states": 0,
+    "onehot": [
+      0,
+      0,
+      1,
+      0
+    ],
+    "seed": 20261114,
+    "source_sha256": {
+      "ar5/tasks/side_move/__init__.py": "33865d29f92f42cd24bed86b935391c0198c84910785e534d99b55e6f40edb5f",
+      "ar5/tasks/side_move/audit.py": "dcddd8a32564d56b141e506573f25bbe36c8dbffc2c8bb85cbc60cb0cab26a3d",
+      "ar5/tasks/side_move/lift_probe/__init__.py": "df57179c549f9eda54b44a4a6d2b009d1a73056b5d0c1c1b0a3fa004f3aba974",
+      "ar5/tasks/side_move/lift_probe/env.py": "b5d475d2b5a8be18e5159453c222773221b67b98058a014799881e9cd1655ba0",
+      "ar5/tasks/side_move/lift_probe/logic.py": "978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5",
+      "ar5/tasks/side_move/lift_probe/ppo.py": "d5103b8837717025e92a3d5bffbae7032c1c689bc84733864310d6278b2eeea4",
+      "ar5/tasks/side_move/lift_probe/runner.py": "490dfd5bbd10fe21c692b1072ab110fe54f99783e07dc88be3f703c2a04c4bf6",
+      "ar5/tasks/side_move/lift_probe/validation.py": "8d009f85e626ab73cec1526257a79d51f9e537dd10db8892ba4d3b6916a11a90",
+      "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+      "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+      "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+      "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+      "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
+      "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+      "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+      "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
+      "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+      "ar5/tasks/side_move/stage3_probe_v2/__init__.py": "cc8d8acdaf85f6b2fb818cc2d339f18af9f068c507e49084aa39fda4520f066c",
+      "ar5/tasks/side_move/stage3_probe_v2/env.py": "dfbecb4db47e6821e8ae2f0e2ec202d4cafcf9ac2bcc141d82254266b0455c00",
+      "ar5/tasks/side_move/stage3_probe_v2/logic.py": "8b67d832e03dcd7c2bcdce8a8c2030b51a68bf6d90d4a3b09ecfe96d59b8ad65",
+      "ar5/tasks/side_move/stage3_probe_v2/runner.py": "5c9cd6d19ad610519e57b19c054c2c6bf1eabe8027e794aca29f63f4ab774f2b",
+      "ar5/tasks/side_move/stage3_probe_v2/validation.py": "e300ba5fd15ebe701dd90fc566acb61c61c81c267f25e26500bf55199789b69a",
+      "ar5/tasks/side_move/stage3_probe_v3/__init__.py": "0d75d09807b66ab1e1f1355691e7d924e427c95fb4d3558ef6d35d2bb13ef798",
+      "ar5/tasks/side_move/stage3_probe_v3/bank.py": "2d6908d562c587a8e5b4999677ab55e72831c8b1a3633cb75e3523d412ee1eff",
+      "ar5/tasks/side_move/stage3_probe_v3/env.py": "f9cab459d43abbf685214d98a21b5a6907bdc9776b7e331b7b1e1495b3ac8eb8",
+      "ar5/tasks/side_move/stage3_probe_v3/logic.py": "310e9b4b259736bc5646cb08fd1ca696f53370080f8359ab2d19139433ded7e5",
+      "ar5/tasks/side_move/stage3_probe_v3/ppo.py": "d2ca4bc42fad7199d0a9cd4087b7e16c0ee061655eef15fe39a45de8f9924c0b",
+      "ar5/tasks/side_move/stage3_probe_v3/runner.py": "9e3cb63d0a6906f54c349626709b246ed42d1a895419734ebf0a5157d1c7b4f2",
+      "ar5/tasks/side_move/stage3_probe_v3/validation.py": "589b4c0cd59f6a198105173eeba5132f161e3aedb345a66488fb91006ee78395",
+      "scripts/side_move/stage3_probe_v3.py": "cdb244e388e2f95275189bdbe535a980a0c7a05a9c7fd3e59cb15cee20fd1c26",
+      "configs/SidePivotKinematics.json": "0abecaf899d9e62d75480ccdbc9c295dacf1e11da5fa7c3c3120c9fa68f5a943",
+      "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9"
+    },
+    "initialization": "random actor/critic; reset bias only; no preceding-policy weights or reference actions"
+  },
+  "initial_checkpoint_audit": {
+    "iteration": 0,
+    "samples": 0,
+    "actor_optimizer_states": 0,
+    "critic_optimizer_states": 0,
+    "sha256": "20a0a25b913a0b685b0a09314dc4d5cf9a81f88a6c38798c8f9428bc99651a96",
+    "actor_input_shape": [
+      512,
+      165
+    ],
+    "critic_input_shape": [
+      512,
+      165
+    ]
+  },
+  "training_bank_sha256": "847eb76dd9cf53105cf35b572a111bcbaba1d4407a5a3e921baa2b06dae38a07",
+  "evaluation_bank_sha256": "497e3a54038b52d525300085cacda90999b0df722144070c4afa63ad94ecd67c",
+  "source_seed_sets_disjoint": true,
+  "initial_states": {
+    "palm_N": [
+      0.0,
+      0.0
+    ],
+    "table_support_N": 20.986709594726562,
+    "box_xyz_mean_m": [
+      0.297359436750412,
+      -0.16470742225646973,
+      0.6075026988983154
+    ],
+    "table_xyz_mean_m": [
+      0.452500581741333,
+      0.19996678829193115,
+      0.4499967098236084
+    ],
+    "table_y_min": 0.1960010528564453,
+    "table_y_max": 0.20399856567382812,
+    "nonzero_velocity_rows": 8192
+  },
+  "startup_metrics": {
+    "policy_loss": -0.003546595573425293,
+    "value_loss": 0.0013988985447213054,
+    "kl": 0.006804131902754307,
+    "entropy": -32.228675842285156,
+    "kl_max": 0.010165097191929817,
+    "actor_steps": 80,
+    "actor_lr": 5e-05,
+    "entropy_coef": 0.000974,
+    "value_scale": 1.1688700914382935,
+    "iteration": 26,
+    "samples": 3407872,
+    "seconds": 10.826654434204102,
+    "elapsed": 287.425283908844,
+    "reward": 0.021074581891298294,
+    "reward_std": 0.00350407836958766,
+    "episodes": 8192,
+    "success_rate": 0.0,
+    "failure_rate": 0.0029296875,
+    "episode_mean_clearance": -0.03697339766586083,
+    "episode_max_progress": 0.5854418185263057,
+    "state": {
+      "clearance": -0.038483746349811554,
+      "tilt": 0.10870945453643799,
+      "xy_drift": 0.008849011734127998,
+      "height_error": -0.09813128411769867,
+      "speed": 0.10683303326368332,
+      "spin": 0.3117789626121521,
+      "body_force": 0.0,
+      "arm_table_force": 0.0,
+      "platform_load": 5.041164875030518
+    },
+    "bottom_load_N": [
+      3.11751127243042,
+      5.830758094787598
+    ],
+    "palm_load_N": [
+      0.0,
+      0.0
+    ],
+    "finger_count": [
+      3.392578125,
+      3.607421875
+    ],
+    "palm_contact_fraction": [
+      0.0,
+      0.0
+    ],
+    "thumb_clearance_m": [
+      -0.010455531068146229,
+      -0.01021562796086073
+    ],
+    "wrist_margin_rad": [
+      0.37007012963294983,
+      0.12070047855377197
+    ],
+    "terms": {
+      "object": 0.004441020078957081,
+      "grasp": 0.027692951261997223,
+      "stable": 0.0,
+      "approach": -0.0036770468577742577,
+      "collision": -6.279562512645498e-06,
+      "wrist_margin": -0.0005058187525719404,
+      "velocity": -2.02069895749446e-06,
+      "command": -0.0008682246552780271,
+      "time": -0.006000000052154064,
+      "terminal": 0.0,
+      "progress": 0.43655601143836975,
+      "airborne": 0.0,
+      "underside": 0.823527991771698,
+      "palm": 0.0,
+      "palm_left": 0.0,
+      "palm_right": 0.0,
+      "thumb_clearance": 0.3296511769294739,
+      "palm_pair": 0.0
+    },
+    "term_std": {
+      "object": 0.0004753528337460011,
+      "grasp": 0.002893884666264057,
+      "stable": 0.0,
+      "approach": 0.00033072568476200104,
+      "collision": 0.0002408057334832847,
+      "wrist_margin": 0.00016688926552888006,
+      "velocity": 9.049659638549201e-06,
+      "command": 0.001629333826713264,
+      "time": 0.0,
+      "terminal": 0.0,
+      "progress": 0.12143836915493011,
+      "airborne": 0.0,
+      "underside": 0.189668670296669,
+      "palm": 0.0,
+      "palm_left": 0.0,
+      "palm_right": 0.0,
+      "thumb_clearance": 0.010889260098338127,
+      "palm_pair": 0.0
+    },
+    "critic_storage_max_error": 4.76837158203125e-07,
+    "gae_value_explained_variance": 0.8597750663757324,
+    "gpu_allocated_mb": 321.5380859375
+  },
+  "scope": "Final random-start training snapshot; no transformed reset states or teacher actions. Startup contacts do not establish complete task success."
+}
