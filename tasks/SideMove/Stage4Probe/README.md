@@ -2,7 +2,7 @@
 
 Train sustained holding as an independent skill, leaving [Stage3](../Stage3Probe/README.md) with a fixed 0.5-second lift success. Stage4 starts with a physically supported airborne box and requires **3 uninterrupted seconds** of complete bilateral palm-and-finger holding. The duration is fixed from the first update; there is no holding curriculum.
 
-Recipe `s4-v1` uses ordinary PPO from random actor/critic weights and reuses Stage3's environment, contact measurements and PPO loop. This probe runs on the local RTX 5060 Ti while Stage3 runs on the RTX 4070 Ti SUPER.
+Recipe `s4-v1` uses ordinary PPO from random actor/critic weights and reuses Stage3's environment, contact measurements and PPO loop. Training on the local RTX 5060 Ti is completed and archived; Stage3 remains a separate experiment on the RTX 4070 Ti SUPER.
 
 ## Reproduce
 
@@ -65,4 +65,18 @@ Pose tolerances remain broad: XY drift <120 mm, height change <100 mm from the r
 
 The constant-motor-target feasibility check retained genuine bilateral underside support for three seconds on **32/32 qualified DR starts**, with no box state or force writes after reset. **Full palm-grip successes were 0/32**; this is not a complete holding-policy success result. Partial reset, finite data and neural critic storage checks passed. See the separate [validation](../../../reports/SideMoveStage4Probe-validation.json) and [training startup](../../../reports/SideMoveStage4Probe-startup.json) receipts.
 
-Both real palms remain required by the policy success gate. Fresh deterministic evaluation settles and qualifies independent DR candidates, reports all rejections and uses the first episode only. The generated initial distribution and the incomplete seed grip remain material limits when interpreting eventual policy results.
+Both real palms remain required by the policy success gate. Fresh deterministic evaluation settles and qualifies independent DR candidates, reports all rejections and uses the first episode only. The generated initial distribution remains a material limit when interpreting policy results.
+
+## Archived trained policy
+
+The accepted **U400 / 52,428,800-sample** policy is archived at [`artifacts/SideMove/Stage4Probe/policy.pt`](../../../artifacts/SideMove/Stage4Probe/policy.pt). This evaluation artifact contains actor/critic weights and metadata, without optimizer state or private paths. Training stopped and was preserved at **U415 / 54,394,880 samples**.
+
+The selected checkpoint passed **2,048/2,048** fresh-DR first episodes at seed 20361112. A second independent seed, **20371112**, again passed **2,048/2,048**, with zero rejected initial states and zero failures. Each result requires the complete **3-second real-palm and long-finger contact gate**; the Wilson 95% lower bound is **99.8128%** per test. These are learned-policy results, separate from the earlier underside-only feasibility controller check. The [archive receipt](../../../reports/SideMoveStage4Probe-archive.json) records source/model hashes, evaluations and the final training counter.
+
+```bash
+python scripts/side_move/stage4_probe.py evaluate --headless \
+  --num-envs 2048 --checkpoint artifacts/SideMove/Stage4Probe/policy.pt \
+  --seed 20371112 --output outputs/sidemove/stage4/archived-evaluation
+```
+
+This result applies to the generated airborne reset family. It does not establish a successful Stage3-policy handoff.
