@@ -5,7 +5,7 @@ Move a 1 kg, 345 × 640 × 125 mm box off the right side of a table with two dex
 | Skill | Behavior | Status |
 | --- | --- | --- |
 | [Stage1 Probe](Stage1Probe/README.md) | Left hand pushes; right hand receives underneath; stabilize with the box center of mass beyond the table edge | Validated R7 PPO recipe |
-| [Stage2 Probe](Stage2Probe/README.md) | Lower the right hand, let gravity open the left gap, insert the left fingers under the box | Physically validated independent PPO probe |
+| [Stage2 Probe](Stage2Probe/README.md) | Lower the right hand, let gravity open the left gap, insert the left fingers under the box | Archived PPO policy: 2,048/2,048 fresh-DR successes |
 | Stage3 | Coordinated bilateral lift and hold | Planned after isolated Stage2 validation |
 | [Reference](Reference/README.md) | Rule-controlled physical demonstration of the complete route | Deterministic feasibility example |
 

@@ -81,8 +81,18 @@ Bottom loading is measured from actual contact points and normal forces projecte
 
 The final physical feasibility check passed **32/32 DR starts**, including natural opening and sustained bilateral underside support, without writing box state or applying box forces. This is a rule-controller feasibility result, **not a learned-policy success rate**. The [validation receipt](../../../reports/SideMoveStage2Probe-validation.json) and [physical trajectory/reward plot](../../../reports/figures/SideMoveStage2Probe-validation.png) record the measurements.
 
-The initial `s2-v1` short run exposed an overly strict product gate: around U22 its opening reward averaged 4.8e-5 while right contact income averaged 3e-3, and insertion guidance stayed zero. The final `s2-v2` removes that early barrier with direct right lowering and side-release guidance. It is restarted from random weights and retains one fixed reward throughout training. The [startup receipt](../../../reports/SideMoveStage2Probe-startup.json) identifies the current source hashes, new empty optimizers and initial training measurements.
+## Archived trained policy
 
-The final run's U18 startup snapshot contains 2,359,296 samples at 10.6 seconds/update. Weighted object / release-insertion / contact reward means are 0.0018 / 0.0044 / 0.0027; their standard deviations are 0.0004 / 0.0006 / 0.0007. These now provide measurable initial guidance. The snapshot reports 0.0% completed policy success; physical validation is not substituted for policy evaluation.
+The accepted policy is archived at [`artifacts/SideMove/Stage2Probe/policy.pt`](../../../artifacts/SideMove/Stage2Probe/policy.pt). It contains the actor/critic state and evaluation metadata; optimizer state and private run paths are omitted. It is an evaluation artifact, not a training-resume checkpoint.
+
+The selected **U200** checkpoint passed **2,048/2,048 independent fresh-DR starts**, seed 20361110, with zero rejected initial states and zero failures. Its Wilson 95% lower success bound is **99.8128%**. Training was stopped and preserved at U290 / 38,010,880 samples. The source recipe remains `s2-v2`; the archive preserves its 150-dimensional observation and original three-dimensional stage one-hot.
+
+A second fresh-DR seed, 20371110, passed **128/128** first episodes and provided actual terminal states for the separate Stage3 probe. This is measured policy success, distinct from the earlier 32/32 rule-controller feasibility test. The [archive manifest](../../../reports/SideMoveStage2Probe-archive.json) records checkpoint/source hashes and the full evaluation; the [endpoint collection receipt](../../../reports/SideMoveStage2Probe-policy-endpoints.json) records the new test.
+
+```bash
+python scripts/side_move/stage2_probe.py evaluate --headless \
+  --num-envs 2048 --checkpoint artifacts/SideMove/Stage2Probe/policy.pt \
+  --seed 20371110 --output outputs/sidemove/stage2/archived-evaluation
+```
 
 The inherited asset configuration disables native self-collision, as in Stage1; contact qualification here covers measured robot-box and robot-table interactions. This probe does not claim a hardware-qualified grasp or a trained Stage1-to-Stage2 transition.
