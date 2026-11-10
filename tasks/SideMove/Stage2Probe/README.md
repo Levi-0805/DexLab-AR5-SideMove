@@ -1,6 +1,6 @@
 # SideMove / Stage2 Probe
 
-Learn **right-hand lowering → natural left gap → left long-finger insertion and bilateral underside support**. This is an isolated skill trained with one fixed reward and fresh random actor/critic weights. It reuses the published Stage1 R7 physics, 26 absolute joint targets and PPO implementation. Neither Stage1 policy weights nor reference actions enter training.
+Learn **right-hand lowering → natural left gap → left long-finger insertion and bilateral underside support**. This is an isolated skill trained with one fixed reward and fresh random actor/critic weights. The fixed recipe is `s2-v2`. It reuses the published Stage1 R7 physics, 26 absolute joint targets and PPO implementation. Neither Stage1 policy weights nor reference actions enter training.
 
 ## Reproduce
 
@@ -53,12 +53,14 @@ PPO retains actor/critic LR 5e-5/3e-4, gamma .995, GAE lambda .95, clip .2, five
 
 | Weighted group | Maximum per control step | Geometry / gate |
 | --- | --- | --- |
-| Object opening | .040 | Gap peaks at 40 mm and falls on either side; broad COM target 75 mm beyond the current edge; fore-aft, yaw and pivot-height agreement; actual table support; right lowering without left jacking |
-| Left insertion pose | .040 | Cauchy distance to a palm corridor attached to the **current box frame**, plus alignment; opens gradually with available gap after natural opening |
+| Lowering and object opening | .025 + .015 | Direct right lowering target at 45 mm, informative from reset; gap peaks at 40 mm and falls on either side; broad COM target 75 mm; fore-aft, yaw and pivot-height agreement; table support; no left jacking |
+| Left release and insertion pose | .020 before natural opening, .040 afterwards | Cauchy distance/alignment to a clearance corridor attached to the **current box frame**: release outward, descend outside the edge, then insert |
 | Long-finger underside support | .030 + .003 | Left support saturates at 12% of weight; small right support income, with no upper-load penalty |
 | Stable supported endpoint | .030 | Bilateral underside loads, useful gap, table support and low object speed/spin |
 
 There is no potential difference or action-slew cost. Time is −.006; excessive realized velocity is at most −.001. The legal-target Huber and body/arm/hand contact costs are inherited from R7. Terminal success/failure gives +40/−3. The success bonus exceeds the discounted return of indefinitely parking under the bounded dense reward.
+
+The left corridor remains outside at local Y = .375 m while descending; its Z target changes smoothly from .120 to .0725 m as gap grows from 15 to 30 mm. It moves inward toward local Y = .340 m only as the palm descends below local Z = .105 m. This changes reward geometry, not robot actions.
 
 The three task groups use comparable bounded scales. Reward means and standard deviations are measured on physical validation and logged throughout training; weights remain fixed during a run. Endpoint stability naturally has lower occupancy than opening and approach. No online reward normalization or phase-dependent policy replacement is applied.
 
@@ -79,6 +81,8 @@ Bottom loading is measured from actual contact points and normal forces projecte
 
 The final physical feasibility check passed **32/32 DR starts**, including natural opening and sustained bilateral underside support, without writing box state or applying box forces. This is a rule-controller feasibility result, **not a learned-policy success rate**. The [validation receipt](../../../reports/SideMoveStage2Probe-validation.json) and [physical trajectory/reward plot](../../../reports/figures/SideMoveStage2Probe-validation.png) record the measurements.
 
-A fresh RTX 4070 Ti SUPER PPO run was then started with the commands above. The [startup receipt](../../../reports/SideMoveStage2Probe-startup.json) verifies 8,192/8,192 accepted bank candidates, empty initial optimizers, no checkpoint, and exact runtime/source hashes. At the recorded U13 snapshot it had collected 1,703,936 samples at about 10.7 seconds per update, with no completed policy successes yet. This is an initial training snapshot, not the final learned result.
+The initial `s2-v1` short run exposed an overly strict product gate: around U22 its opening reward averaged 4.8e-5 while right contact income averaged 3e-3, and insertion guidance stayed zero. The final `s2-v2` removes that early barrier with direct right lowering and side-release guidance. It is restarted from random weights and retains one fixed reward throughout training. The [startup receipt](../../../reports/SideMoveStage2Probe-startup.json) identifies the current source hashes, new empty optimizers and initial training measurements.
+
+The final run's U18 startup snapshot contains 2,359,296 samples at 10.6 seconds/update. Weighted object / release-insertion / contact reward means are 0.0018 / 0.0044 / 0.0027; their standard deviations are 0.0004 / 0.0006 / 0.0007. These now provide measurable initial guidance. The snapshot reports 0.0% completed policy success; physical validation is not substituted for policy evaluation.
 
 The inherited asset configuration disables native self-collision, as in Stage1; contact qualification here covers measured robot-box and robot-table interactions. This probe does not claim a hardware-qualified grasp or a trained Stage1-to-Stage2 transition.

@@ -1,7 +1,7 @@
 {
   "task": "SideMove/Stage2Probe",
-  "source_commit": "b9bf712",
-  "recipe": "s2-v1",
+  "source_commit": "8f9883ee92f885132d61fe610c4269a947ce6f2b",
+  "recipe": "s2-v2",
   "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
   "bank": {
     "stage": 2,
@@ -11,7 +11,7 @@
     "settle_physics_steps": 450,
     "seed": 20261110
   },
-  "bank_sha256": "16280db8701d591662fbb8219b02b9708501d291d4fb0dcff860f0d59ad0c34a",
+  "bank_sha256": "801eb863f1dc15de3f8002f89a98515f86f83ff7fab2e7456d05a8a90f75b1de",
   "fresh_start": {
     "checkpoint": null,
     "iteration": 0,
@@ -35,41 +35,83 @@
     "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
     "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
     "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
-    "ar5/tasks/side_move/stage2_probe/env.py": "fd255275cbacc5ae4b21c01cce69bd972cd1cbd46edd82d3d63a56636396d8ab",
-    "ar5/tasks/side_move/stage2_probe/logic.py": "b820e2f180a09df45e9da976864145e74f73867be2675805fb17aedd2cc7901e",
+    "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+    "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
     "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
-    "scripts/side_move/stage2_probe.py": "7917f454c40087472555affd3279ef2a671e61f099bd9ace9e264859b6fd7734",
+    "scripts/side_move/stage2_probe.py": "c8320b6e48cf69843a773954e1e88d6aa08cb4be85f990684dc58e6366d864c1",
     "configs/SideMoveStage2Seeds.json": "e7246474c5cbcc9e0767d4dfcc3b696732cfade991292f799a7fbbe46e974180",
     "configs/SidePivotKinematics.json": "0abecaf899d9e62d75480ccdbc9c295dacf1e11da5fa7c3c3120c9fa68f5a943",
     "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9"
   },
   "source_matches_runtime": true,
   "snapshot": {
-    "iteration": 13,
-    "samples": 1703936,
-    "seconds": 10.715849876403809,
-    "elapsed": 138.45743680000305,
+    "iteration": 18,
+    "samples": 2359296,
+    "seconds": 10.613455057144165,
+    "elapsed": 190.60523128509521,
     "episodes": 4096,
     "success_rate": 0.0,
     "failure_rate": 0.0,
     "opened_rate": 0.0,
     "state": {
-      "left_gap": 0.0013455466832965612,
-      "right_down": -0.0006726931314915419,
-      "roll": 0.004762438125908375,
-      "com_edge": 0.044240422546863556,
-      "speed": 0.06386732310056686,
-      "spin": 0.16418235003948212,
+      "left_gap": 0.0029859314672648907,
+      "right_down": 0.001521918922662735,
+      "roll": 0.01071624830365181,
+      "com_edge": 0.04237721115350723,
+      "speed": 0.04878535494208336,
+      "spin": 0.15344923734664917,
       "body_force": 0.0,
       "arm_table_force": 0.0,
-      "platform_load": 8.862874984741211
+      "platform_load": 8.987041473388672
     },
     "bottom_load_N": [
       0.0,
-      3.4445748329162598
+      2.2590205669403076
     ],
+    "terms": {
+      "object": 0.001849667401984334,
+      "lowering": 0.0016247942112386227,
+      "opening": 0.0002248732780572027,
+      "insertion": 0.004417811520397663,
+      "contact": 0.0027416455559432507,
+      "stable": 0.0,
+      "collision": 0.0,
+      "velocity": -3.900594265360269e-07,
+      "command": -1.3123844837537035e-05,
+      "time": -0.006000000052154064,
+      "terminal": 0.0,
+      "progress": 0.024495724588632584,
+      "gap_score": 0.07249607145786285,
+      "left_support": 0.0,
+      "right_support": 0.9138818979263306
+    },
+    "term_std": {
+      "object": 0.0004099257930647582,
+      "lowering": 0.00031824407051317394,
+      "opening": 0.00013102161756251007,
+      "insertion": 0.0005931025953032076,
+      "contact": 0.0006551308906637132,
+      "stable": 0.0,
+      "collision": 0.0,
+      "velocity": 3.4033405427180696e-06,
+      "command": 5.8985137002309784e-05,
+      "time": 0.0,
+      "terminal": 0.0,
+      "progress": 0.014673825353384018,
+      "gap_score": 0.040847018361091614,
+      "left_support": 0.0,
+      "right_support": 0.21837693452835083
+    },
     "critic_storage_max_error": 4.76837158203125e-07,
-    "gpu_allocated_mb": 400.7412109375
+    "gpu_allocated_mb": 402.0322265625
   },
-  "status": "training started; snapshot is not final policy qualification"
+  "status": "fresh final-recipe training started; snapshot is not final policy qualification",
+  "earlier_recipe_diagnostic": {
+    "recipe": "s2-v1",
+    "iteration": 22,
+    "object_reward_mean": 4.830163743463345e-05,
+    "contact_reward_mean": 0.002962641417980194,
+    "insertion_reward_mean": 0.0,
+    "note": "old short run stopped; no weights reused"
+  }
 }
