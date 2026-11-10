@@ -57,7 +57,7 @@ Putting the box on the table eliminates object-hold and stable-support income. T
 
 ## Complete success
 
-Require **150 consecutive control samples** of the same real contact conditions as Stage3: clearance >35 mm, table load <5% of weight, each hand's long-finger underside load >7% of weight, total >60%, at least one of four long fingers per hand, and each actual palm's side-wall load >1.5% of weight. No wrist/body support can qualify.
+Require **150 consecutive control samples** of the original strict palm-contact conditions: clearance >35 mm, table load <5% of weight, each hand's long-finger underside load >7% of weight, total >60%, at least one of four long fingers per hand, and each actual palm's side-wall load >1.5% of weight. No wrist/body support can qualify.
 
 Pose tolerances remain broad: XY drift <120 mm, height change <100 mm from the reset goal, tilt <.35 rad and yaw change <.60 rad. Speed/spin must be below .08 m/s/.5 rad/s. Body/arm-table forces must be <2 N and combined hand-table force <3 N. Failure and the eight-second episode limit match Stage3.
 

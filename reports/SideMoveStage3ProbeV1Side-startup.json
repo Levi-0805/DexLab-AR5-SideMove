@@ -1,0 +1,238 @@
+{
+  "task": "SideMove/Stage3Probe",
+  "recipe": "s3-v1-side",
+  "captured_at_utc": "2026-11-10T10:34:48.336318+00:00",
+  "host": "192.168.1.111",
+  "gpu": "RTX 4070 Ti SUPER",
+  "unit": "ar5-sidemove-stage3-probe-train-20261110-v1-side.service",
+  "source_identity": {
+    "original_source_files": 21,
+    "all_original_files_identical": true,
+    "original_source_sha256": {
+      "ar5/tasks/side_move/__init__.py": "33865d29f92f42cd24bed86b935391c0198c84910785e534d99b55e6f40edb5f",
+      "ar5/tasks/side_move/audit.py": "dcddd8a32564d56b141e506573f25bbe36c8dbffc2c8bb85cbc60cb0cab26a3d",
+      "ar5/tasks/side_move/lift_probe/__init__.py": "df57179c549f9eda54b44a4a6d2b009d1a73056b5d0c1c1b0a3fa004f3aba974",
+      "ar5/tasks/side_move/lift_probe/env.py": "b5d475d2b5a8be18e5159453c222773221b67b98058a014799881e9cd1655ba0",
+      "ar5/tasks/side_move/lift_probe/logic.py": "978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5",
+      "ar5/tasks/side_move/lift_probe/ppo.py": "d5103b8837717025e92a3d5bffbae7032c1c689bc84733864310d6278b2eeea4",
+      "ar5/tasks/side_move/lift_probe/runner.py": "490dfd5bbd10fe21c692b1072ab110fe54f99783e07dc88be3f703c2a04c4bf6",
+      "ar5/tasks/side_move/lift_probe/validation.py": "8d009f85e626ab73cec1526257a79d51f9e537dd10db8892ba4d3b6916a11a90",
+      "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+      "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+      "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+      "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+      "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
+      "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+      "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+      "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
+      "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+      "scripts/side_move/stage3_probe.py": "d180d2f46aac37596b087d03b7bcc54d22894b021ed5f275c73ad4aad992087c",
+      "configs/SideMoveStage3Seeds.json": "5fc868f1fc4da58e410abb5d34f29c0a2d9bddf7d97f6c9d4e9a01da1a7b2279",
+      "configs/SidePivotKinematics.json": "0abecaf899d9e62d75480ccdbc9c295dacf1e11da5fa7c3c3120c9fa68f5a943",
+      "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9"
+    },
+    "bank_sha256": "76db90b01d72f1cb9394a59d539b2d7cec41150f49da046e3cdd2f3e2ceaf107",
+    "reset_family": "Original V1 fixture-0 DR; original 8192-state bank reused",
+    "dense_reward": "unchanged",
+    "success_change": "palm or spatially verified thumb side support; all other V1 gates unchanged"
+  },
+  "check": {
+    "initial_valid": 32,
+    "count": 32,
+    "partial_reset_isolated": true,
+    "critic_storage_max_error": 4.76837158203125e-07,
+    "obs_dim": 157,
+    "onehot": [
+      0,
+      0,
+      1,
+      0
+    ],
+    "finite": true
+  },
+  "archive_evaluation": {
+    "seed": 20381111,
+    "candidates": 2048,
+    "qualified_initial_states": 2048,
+    "rejected_initial_states": 0,
+    "successes": 2048,
+    "failures": 0,
+    "success_rate": 1.0,
+    "wilson95_lower": 0.9981277993949388,
+    "airborne": 2048,
+    "palm_seen_each": [
+      0,
+      0
+    ],
+    "side_support_seen_each": [
+      2048,
+      2048
+    ],
+    "strict_palm_successes_before_termination": 0,
+    "mean_palm_N": [
+      0.0,
+      0.0
+    ],
+    "mean_side_support_N": [
+      9.213255882263184,
+      12.755553245544434
+    ],
+    "mean_bottom_N": [
+      5.762415885925293,
+      8.030618667602539
+    ],
+    "box_state_or_force_writes": 0,
+    "required_each_side_weight_fraction": 0.015,
+    "fixed_hold_seconds": 0.5,
+    "mean_max_progress": 0.7487372756004333,
+    "scope": "first episode; deterministic mean actions; fresh settled fixture DR, conditional on qualified initial contact"
+  },
+  "fresh_start": {
+    "checkpoint": null,
+    "iteration": 0,
+    "samples": 0,
+    "actor_optimizer_states": 0,
+    "critic_optimizer_states": 0,
+    "onehot": [
+      0,
+      0,
+      1,
+      0
+    ],
+    "seed": 20261111,
+    "source_sha256": {
+      "ar5/tasks/side_move/__init__.py": "33865d29f92f42cd24bed86b935391c0198c84910785e534d99b55e6f40edb5f",
+      "ar5/tasks/side_move/audit.py": "dcddd8a32564d56b141e506573f25bbe36c8dbffc2c8bb85cbc60cb0cab26a3d",
+      "ar5/tasks/side_move/lift_probe/__init__.py": "df57179c549f9eda54b44a4a6d2b009d1a73056b5d0c1c1b0a3fa004f3aba974",
+      "ar5/tasks/side_move/lift_probe/env.py": "b5d475d2b5a8be18e5159453c222773221b67b98058a014799881e9cd1655ba0",
+      "ar5/tasks/side_move/lift_probe/logic.py": "978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5",
+      "ar5/tasks/side_move/lift_probe/ppo.py": "d5103b8837717025e92a3d5bffbae7032c1c689bc84733864310d6278b2eeea4",
+      "ar5/tasks/side_move/lift_probe/runner.py": "490dfd5bbd10fe21c692b1072ab110fe54f99783e07dc88be3f703c2a04c4bf6",
+      "ar5/tasks/side_move/lift_probe/validation.py": "8d009f85e626ab73cec1526257a79d51f9e537dd10db8892ba4d3b6916a11a90",
+      "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+      "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+      "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+      "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+      "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
+      "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+      "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+      "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
+      "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+      "ar5/tasks/side_move/stage3_probe_v1_side/__init__.py": "17a7badf280828b20a5f520c12ca9dd7548c93707a7947c70d5b208a711d8754",
+      "ar5/tasks/side_move/stage3_probe_v1_side/env.py": "fa9a4c836488c375ecfc70aa319c7b85431e9d4e9ee314aa0753e30ce11f6791",
+      "ar5/tasks/side_move/stage3_probe_v1_side/logic.py": "50c3d850925ba1831a1b4a6fa64f62e09fbe8e35d7d6bd2fcb43f3c724748e1f",
+      "ar5/tasks/side_move/stage3_probe_v1_side/runner.py": "1869d481eb188c8323e6658688b8dbee3cc7c54d8558372b0f9c464a7b2599e0",
+      "ar5/tasks/side_move/stage3_probe_v2/__init__.py": "cc8d8acdaf85f6b2fb818cc2d339f18af9f068c507e49084aa39fda4520f066c",
+      "ar5/tasks/side_move/stage3_probe_v2/env.py": "dfbecb4db47e6821e8ae2f0e2ec202d4cafcf9ac2bcc141d82254266b0455c00",
+      "ar5/tasks/side_move/stage3_probe_v2/logic.py": "8b67d832e03dcd7c2bcdce8a8c2030b51a68bf6d90d4a3b09ecfe96d59b8ad65",
+      "ar5/tasks/side_move/stage3_probe_v2/runner.py": "5c9cd6d19ad610519e57b19c054c2c6bf1eabe8027e794aca29f63f4ab774f2b",
+      "ar5/tasks/side_move/stage3_probe_v2/validation.py": "e300ba5fd15ebe701dd90fc566acb61c61c81c267f25e26500bf55199789b69a",
+      "ar5/tasks/side_move/stage3_probe_v3/__init__.py": "0d75d09807b66ab1e1f1355691e7d924e427c95fb4d3558ef6d35d2bb13ef798",
+      "ar5/tasks/side_move/stage3_probe_v3/bank.py": "2d6908d562c587a8e5b4999677ab55e72831c8b1a3633cb75e3523d412ee1eff",
+      "ar5/tasks/side_move/stage3_probe_v3/env.py": "f9cab459d43abbf685214d98a21b5a6907bdc9776b7e331b7b1e1495b3ac8eb8",
+      "ar5/tasks/side_move/stage3_probe_v3/logic.py": "310e9b4b259736bc5646cb08fd1ca696f53370080f8359ab2d19139433ded7e5",
+      "ar5/tasks/side_move/stage3_probe_v3/ppo.py": "d2ca4bc42fad7199d0a9cd4087b7e16c0ee061655eef15fe39a45de8f9924c0b",
+      "ar5/tasks/side_move/stage3_probe_v3/runner.py": "9e3cb63d0a6906f54c349626709b246ed42d1a895419734ebf0a5157d1c7b4f2",
+      "ar5/tasks/side_move/stage3_probe_v3/validation.py": "589b4c0cd59f6a198105173eeba5132f161e3aedb345a66488fb91006ee78395",
+      "scripts/side_move/stage3_probe_v1_side.py": "bfe5aeb1edbc88090e49efba2927900402830e9ced4691ae3b56630790f9b512",
+      "configs/SideMoveStage3Seeds.json": "5fc868f1fc4da58e410abb5d34f29c0a2d9bddf7d97f6c9d4e9a01da1a7b2279",
+      "configs/SidePivotKinematics.json": "0abecaf899d9e62d75480ccdbc9c295dacf1e11da5fa7c3c3120c9fa68f5a943",
+      "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9"
+    },
+    "initialization": "random actor/critic; reset bias only; no preceding-policy weights or reference actions"
+  },
+  "initial_model_bitwise_matches_original_v1": true,
+  "initial_model_tensor_count": 20,
+  "initial_sha256": "64eef4bc9a4d52b3723381fa870ccd2f5e37a1417a14d152f046dbc3259f1656",
+  "status": {
+    "policy_loss": -0.004396800883114338,
+    "value_loss": 0.042793963104486465,
+    "kl": 0.005512765143066645,
+    "entropy": -30.32358169555664,
+    "kl_max": 0.008382732048630714,
+    "actor_steps": 80,
+    "actor_lr": 5e-05,
+    "entropy_coef": 0.00099,
+    "value_scale": 1.0127102136611938,
+    "iteration": 5,
+    "samples": 655360,
+    "seconds": 11.06317663192749,
+    "elapsed": 54.97553539276123,
+    "reward": 0.026796549558639526,
+    "reward_std": 0.01795971393585205,
+    "episodes": 5,
+    "success_rate": 0.0,
+    "failure_rate": 1.0,
+    "episode_mean_clearance": -0.12185959219932556,
+    "episode_max_progress": 0.5735766768455506,
+    "state": {
+      "clearance": -0.049492817372083664,
+      "tilt": 0.16169516742229462,
+      "xy_drift": 0.048877790570259094,
+      "height_error": -0.1129409670829773,
+      "speed": 0.09152893722057343,
+      "spin": 0.31118929386138916,
+      "body_force": 0.0,
+      "arm_table_force": 0.0,
+      "platform_load": 3.51511812210083
+    },
+    "bottom_load_N": [
+      2.1592559814453125,
+      3.1257076263427734
+    ],
+    "palm_load_N": [
+      1.8779215812683105,
+      0.0
+    ],
+    "thumb_side_load_N": [
+      19.767040252685547,
+      26.16650390625
+    ],
+    "side_support_load_N": [
+      21.64495849609375,
+      26.16650390625
+    ],
+    "finger_count": [
+      2.22119140625,
+      1.9931640625
+    ],
+    "terms": {
+      "object": 0.014574704691767693,
+      "grasp": 0.02559186890721321,
+      "stable": 0.00029915114282630384,
+      "collision": -0.0005651834653690457,
+      "velocity": -2.7978060188615927e-06,
+      "command": -0.00046695489436388016,
+      "thumb_clearance": -0.0065884641371667385,
+      "time": -0.006000000052154064,
+      "terminal": -4.57763671875e-05,
+      "progress": 0.36567604541778564,
+      "airborne": 0.0,
+      "underside": 0.4867716431617737,
+      "palm": 2.288818359375e-05
+    },
+    "term_std": {
+      "object": 0.007658223155885935,
+      "grasp": 0.007129382342100143,
+      "stable": 0.00034181520459242165,
+      "collision": 0.0022335585672408342,
+      "velocity": 1.5317202269216068e-05,
+      "command": 0.0009267999557778239,
+      "thumb_clearance": 0.0011516358936205506,
+      "time": 0.0,
+      "terminal": 0.011718660593032837,
+      "progress": 0.13179433345794678,
+      "airborne": 0.0,
+      "underside": 0.3617781698703766,
+      "palm": 0.004784104879945517
+    },
+    "critic_storage_max_error": 4.76837158203125e-07,
+    "gae_value_explained_variance": 0.7709500193595886,
+    "gpu_allocated_mb": 397.392578125
+  },
+  "tests": {
+    "passed": 70
+  },
+  "placement": "192.168.1.111 RTX 4070 Ti SUPER; direct LAN with proxy environment removed",
+  "evaluation_checkpoint_is_not_training_initialization": true
+}
