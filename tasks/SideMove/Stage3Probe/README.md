@@ -1,6 +1,8 @@
 # SideMove / Stage3 Probe
 
-The current **`s3-v2`** recipe learns a bilateral lift with **both real palms loaded against the side walls** and long fingers supporting the underside. It requires an actual height increase of at least **65 mm**, whole-box clearance above **35 mm**, and a fixed **0.5-second** complete-contact dwell. Sustained holding remains the separate archived [Stage4 Probe](../Stage4Probe/README.md).
+**V2 is stopped and preserved as an auxiliary experiment. Its reset family is not compatible with the actual Stage2 policy handoff.** The [handoff audit](HANDOFF_AUDIT.md) withdraws the earlier compatibility claim and quantifies the displacement and precompleted grasp. No accepted Stage3 handoff policy is available yet.
+
+The historical **`s3-v2`** recipe trains a bilateral lift with **both real palms loaded against the side walls** and long fingers supporting the underside. It requires an actual height increase of at least **65 mm**, whole-box clearance above **35 mm**, and a fixed **0.5-second** complete-contact dwell. Sustained holding remains the separate archived [Stage4 Probe](../Stage4Probe/README.md).
 
 The [historical V1 recipe](V1.md) learned lifting but stalled at right-palm acquisition. Its [diagnosis](DIAGNOSIS.md) identified a near-limit wrist posture, a broad approach proxy and unconstrained forward drift. V1 stopped and was preserved at U711 / 93,192,192 samples. V2 has an independent reset bank, source directory, seed and random actor/critic initialization.
 
@@ -34,7 +36,7 @@ python scripts/side_move/stage3_probe_v2.py evaluate --headless \
   --seed 20361113 --output outputs/sidemove/stage3-v2/evaluation
 ```
 
-The production run uses the RTX 4070 Ti SUPER. Source and fresh-start receipts distinguish it from the stopped V1 run. A V1 bank or checkpoint cannot be used to resume this recipe.
+The experiment ran on the RTX 4070 Ti SUPER and stopped at U100 / 13,107,200 samples. The commands above reproduce the auxiliary V2 task, not a valid Stage2 handoff. Source and fresh-start receipts distinguish it from V1. A V1 bank or checkpoint cannot be used to resume this recipe.
 
 ## Generated low initial grasps
 
@@ -78,4 +80,4 @@ Both the local RTX 5060 Ti and remote RTX 4070 Ti SUPER pass **32/32 complete na
 
 The [V2 validation receipt](../../../reports/SideMoveStage3ProbeV2-validation.json) records both machines, the bank rejection count and measured forces over successful dwell windows. The [startup receipt](../../../reports/SideMoveStage3ProbeV2-startup.json) records random weights, empty optimizers and observed training contacts. These physical checks and startup force statistics do not constitute a final learned-policy success rate; periodic fresh-DR evaluation measures that separately.
 
-The first scheduled U50 fresh-DR evaluation has **0/2,048 complete successes**, zero failures and zero airborne episodes. The policy has not learned the required lift yet; the physical qualification above remains a controller result. Training continues with the fixed V2 recipe.
+The first scheduled U50 fresh-DR evaluation has **0/2,048 complete successes**, zero failures and zero airborne episodes. The physical qualification above remains a controller result on the substituted initial distribution. V2 is stopped; strong initial palm contact must not be interpreted as learned handoff acquisition.
