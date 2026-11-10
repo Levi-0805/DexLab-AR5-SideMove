@@ -6,8 +6,9 @@ Move a 1 kg, 345 × 640 × 125 mm box off the right side of a table with two dex
 | --- | --- | --- |
 | [Stage1 Probe](Stage1Probe/README.md) | Left hand pushes; right hand receives underneath; stabilize with the box center of mass beyond the table edge | Validated R7 PPO recipe |
 | [Stage2 Probe](Stage2Probe/README.md) | Lower the right hand, let gravity open the left gap, insert the left fingers under the box | Archived PPO policy: 2,048/2,048 fresh-DR successes |
-| [Stage3 Probe](Stage3Probe/README.md) | Bilateral lift with palm-or-thumb side support; fixed 0.5-second dwell | V1 U500 archived; fresh V1 reproduction on 4070, original 8,192-state bank |
+| [Stage3 Probe](Stage3Probe/README.md) | Bilateral lift with palm-or-thumb side support; fixed 0.5-second dwell | V1 U500 archived; isolated reproduction preserved at U460 |
 | [Stage4 Probe](Stage4Probe/README.md) | Sustained airborne holding; fixed 3-second dwell | Archived U400 PPO policy: 2,048/2,048 on each of two fresh-DR seeds |
+| [Joint Training](JointTraining/README.md) | Continuous four-skill scheduling, inverse-success resets and policy-state reservoirs | Training four private PPO learners on RTX 4070 Ti SUPER |
 | [Reference](Reference/README.md) | Rule-controlled physical demonstration of the complete route | Deterministic feasibility example |
 
 Probes are trained separately with ordinary PPO. Archived Stage1/2 policies retain their original three-dimensional stage labels. New Stage3/4 networks use four-dimensional labels, respectively `[0,0,1,0]` and `[0,0,0,1]`, in both actor and critic. These are independent policies; joint multi-skill bank replacement, LHTB and learned scheduling are not part of the probes.

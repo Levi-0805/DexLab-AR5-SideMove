@@ -4,7 +4,7 @@ The selected recipe is **`s3-v1-side`**: reproduce the original successful V1 li
 
 The original **V1 U500** policy is archived at [`artifacts/SideMove/Stage3Probe/policy.pt`](../../../artifacts/SideMove/Stage3Probe/policy.pt). It passes **2,048/2,048** fresh-DR first episodes on each of **three independent seeds**, including an RTX 4070 Ti SUPER evaluation. Original U711 also passes **2,048/2,048** on a separate seed. These results certify palm-or-thumb side support; they do not claim bilateral palm contact. The [archive receipt](../../../reports/SideMoveStage3Probe-archive.json) records checkpoint identities, independent artifact evaluations and source/bank checksums.
 
-Fresh training on the **RTX 4070 Ti SUPER** starts with random actor/critic weights and empty optimizers. The archived policy is used only for qualification and playback; it is not loaded into the new learner. [Stage4](../Stage4Probe/README.md) remains a separate archived holding skill with its original strict palm requirement.
+The independent reproduction on the **RTX 4070 Ti SUPER** started with random actor/critic weights and empty optimizers. It stopped and was preserved at **U460 / 60,293,120 samples** to free the GPU for [joint SideMove training](../JointTraining/README.md). The archived policy is used only for qualification and playback; it is not loaded into the new learner. [Stage4](../Stage4Probe/README.md) remains a separate archived holding skill with its original strict palm requirement.
 
 ## Reproduce
 

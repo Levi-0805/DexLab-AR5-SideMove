@@ -9,8 +9,9 @@ Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous 
 | [SmallBoxHolding](tasks/SmallBoxHolding/README.md) | Bilateral lift and 3-second hold of a small box | `scripts/train.py` |
 | [SideMove](tasks/SideMove/README.md) / [Stage1 Probe](tasks/SideMove/Stage1Probe/README.md) | Left push, right underside reception, stable center of mass beyond the table edge | `scripts/side_move/stage1_probe.py` |
 | [SideMove](tasks/SideMove/README.md) / [Stage2 Probe](tasks/SideMove/Stage2Probe/README.md) | Right lowering, natural gap and left underside insertion; archived U200 policy | `scripts/side_move/stage2_probe.py` |
-| [SideMove / Stage3 Probe](tasks/SideMove/Stage3Probe/README.md) | V1 lift with palm-or-thumb side support; archived U500 and fresh PPO on 4070 | `scripts/side_move/stage3_probe_v1_side.py` |
+| [SideMove / Stage3 Probe](tasks/SideMove/Stage3Probe/README.md) | Archived V1 U500 lift with palm-or-thumb side support | `scripts/side_move/stage3_probe_v1_side.py` |
 | [SideMove / Stage4 Probe](tasks/SideMove/Stage4Probe/README.md) | Archived U400 policy; complete 3-second holding on two independent fresh-DR tests | `scripts/side_move/stage4_probe.py` |
+| [SideMove / Joint Training](tasks/SideMove/JointTraining/README.md) | Four independent LHTB-style PPO learners, online reset banks and physical rule handoffs; training on 4070 | `scripts/side_move/joint.py` |
 | [SideMove Reference](tasks/SideMove/Reference/README.md) | Physical rule controller demonstrating the full three-stage route | `scripts/side_pivot_reference.py` |
 
 Each probe is an independent experiment. Stage1 uses one fixed reward recipe and ordinary PPO from random network weights. The local experimental fast variant is separate from this published 50 Hz R7 recipe.

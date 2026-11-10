@@ -1,0 +1,424 @@
+{
+  "task": "SideMove/JointTraining",
+  "recipe": "sidemove-joint-lhtb-v1",
+  "reference": {
+    "repository": "https://github.com/jiamandu/LHTB",
+    "commit": "e698aed02980aa5e02ab99617c601c8c020332ea"
+  },
+  "tests": {
+    "passed": 83
+  },
+  "probe_compatibility": [
+    {
+      "stage": 1,
+      "observation_max_error": 0.0,
+      "successes": 59,
+      "failures": 0,
+      "candidates": 64,
+      "object_write_attempts": 0
+    },
+    {
+      "stage": 2,
+      "observation_max_error": 0.0,
+      "successes": 64,
+      "failures": 0,
+      "candidates": 64,
+      "object_write_attempts": 0
+    },
+    {
+      "stage": 3,
+      "observation_max_error": 0.0,
+      "successes": 64,
+      "failures": 0,
+      "candidates": 64,
+      "object_write_attempts": 0
+    },
+    {
+      "stage": 4,
+      "observation_max_error": 0.0,
+      "successes": 64,
+      "failures": 0,
+      "candidates": 64,
+      "object_write_attempts": 0
+    }
+  ],
+  "frozen_probe_chain": {
+    "kind": "Frozen probe chain, not the new joint policy",
+    "candidates": 128,
+    "entered": [
+      128,
+      127,
+      0,
+      0
+    ],
+    "successes": [
+      127,
+      0,
+      0,
+      0
+    ],
+    "failures": [
+      0,
+      31,
+      0,
+      0
+    ],
+    "timeouts": [
+      1,
+      96,
+      0,
+      0
+    ],
+    "full_chain_successes": 0,
+    "physical_handoffs": 127,
+    "object_write_attempts": 0,
+    "strict_stage4_palms": true,
+    "probe_sources": [
+      {
+        "stage": 1,
+        "path": "/home/jiamandu/dexlab-ar5-experiments/sidemove-joint-lhtb-20261110-v1/inputs/stage1-fixed-r7-random-20261109-v1/training/best.pt",
+        "iteration": 1400,
+        "sha256": "2ae3c5db5e9fd18efaef13abb34dcb3456103102da0853f5b2f08997ad029355",
+        "action_scale_max_error": 0.0,
+        "training_weights_loaded_by_joint_learner": false
+      },
+      {
+        "stage": 2,
+        "path": "/home/jiamandu/projects/DexLab-AR5-sidemove-publish-20261110/artifacts/SideMove/Stage2Probe/policy.pt",
+        "iteration": 200,
+        "sha256": "dfbc1955867fd4d4ac6c4c768630c0d40d4ffa19ce9b39853bcb1bb7ded1c858",
+        "action_scale_max_error": 2.9802322387695312e-08,
+        "training_weights_loaded_by_joint_learner": false
+      },
+      {
+        "stage": 3,
+        "path": "/home/jiamandu/projects/DexLab-AR5-sidemove-publish-20261110/artifacts/SideMove/Stage3Probe/policy.pt",
+        "iteration": 500,
+        "sha256": "1470a23f5ea044db1d468b605e4e0ac411b595ce1cd21831b48f2c9524cacb48",
+        "action_scale_max_error": 0.0,
+        "training_weights_loaded_by_joint_learner": false
+      },
+      {
+        "stage": 4,
+        "path": "/home/jiamandu/projects/DexLab-AR5-sidemove-publish-20261110/artifacts/SideMove/Stage4Probe/policy.pt",
+        "iteration": 400,
+        "sha256": "a3af0d2adf06d2acee2858548f7e0425133fd03bb929fbefd1f0b8967823923b",
+        "action_scale_max_error": 0.0,
+        "training_weights_loaded_by_joint_learner": false
+      }
+    ]
+  },
+  "seed_bank": {
+    "recipe": "sidemove-joint-lhtb-v1",
+    "validated": true,
+    "states_per_stage": 8192,
+    "holdouts_per_stage": 512,
+    "group_counts": [
+      [
+        8192,
+        0
+      ],
+      [
+        4096,
+        4096
+      ],
+      [
+        0,
+        8192
+      ],
+      [
+        4096,
+        4096
+      ]
+    ],
+    "bank_sha256": "9e88d72d5a8c9b95976c1a56e1d4f0a9c17ede87c036ab5532bcf09b7e67dc40",
+    "probe_sources": [
+      {
+        "stage": 1,
+        "path": "/home/jiamandu/dexlab-ar5-experiments/sidemove-joint-lhtb-20261110-v1/inputs/stage1-fixed-r7-random-20261109-v1/training/best.pt",
+        "iteration": 1400,
+        "sha256": "2ae3c5db5e9fd18efaef13abb34dcb3456103102da0853f5b2f08997ad029355",
+        "action_scale_max_error": 0.0,
+        "training_weights_loaded_by_joint_learner": false
+      },
+      {
+        "stage": 2,
+        "path": "/home/jiamandu/projects/DexLab-AR5-sidemove-publish-20261110/artifacts/SideMove/Stage2Probe/policy.pt",
+        "iteration": 200,
+        "sha256": "dfbc1955867fd4d4ac6c4c768630c0d40d4ffa19ce9b39853bcb1bb7ded1c858",
+        "action_scale_max_error": 2.9802322387695312e-08,
+        "training_weights_loaded_by_joint_learner": false
+      },
+      {
+        "stage": 3,
+        "path": "/home/jiamandu/projects/DexLab-AR5-sidemove-publish-20261110/artifacts/SideMove/Stage3Probe/policy.pt",
+        "iteration": 500,
+        "sha256": "1470a23f5ea044db1d468b605e4e0ac411b595ce1cd21831b48f2c9524cacb48",
+        "action_scale_max_error": 0.0,
+        "training_weights_loaded_by_joint_learner": false
+      },
+      {
+        "stage": 4,
+        "path": "/home/jiamandu/projects/DexLab-AR5-sidemove-publish-20261110/artifacts/SideMove/Stage4Probe/policy.pt",
+        "iteration": 400,
+        "sha256": "a3af0d2adf06d2acee2858548f7e0425133fd03bb929fbefd1f0b8967823923b",
+        "action_scale_max_error": 0.0,
+        "training_weights_loaded_by_joint_learner": false
+      }
+    ],
+    "collections": [
+      {
+        "label": "stage1-terminals",
+        "stage": 1,
+        "captured": 4096,
+        "required": 4096,
+        "attempted": 5120,
+        "batches": [
+          {
+            "candidates": 1024,
+            "captured": 1023,
+            "failures": 0
+          },
+          {
+            "candidates": 1024,
+            "captured": 1022,
+            "failures": 0
+          },
+          {
+            "candidates": 1024,
+            "captured": 1021,
+            "failures": 0
+          },
+          {
+            "candidates": 1024,
+            "captured": 1023,
+            "failures": 0
+          },
+          {
+            "candidates": 1024,
+            "captured": 7,
+            "failures": 0
+          }
+        ]
+      },
+      {
+        "label": "stage1-terminal-holdout",
+        "stage": 1,
+        "captured": 512,
+        "required": 512,
+        "attempted": 1024,
+        "batches": [
+          {
+            "candidates": 1024,
+            "captured": 512,
+            "failures": 0
+          }
+        ]
+      },
+      {
+        "label": "stage3-terminals",
+        "stage": 3,
+        "captured": 4096,
+        "required": 4096,
+        "attempted": 4096,
+        "batches": [
+          {
+            "candidates": 1024,
+            "captured": 1024,
+            "failures": 0
+          },
+          {
+            "candidates": 1024,
+            "captured": 1024,
+            "failures": 0
+          },
+          {
+            "candidates": 1024,
+            "captured": 1024,
+            "failures": 0
+          },
+          {
+            "candidates": 1024,
+            "captured": 1024,
+            "failures": 0
+          }
+        ]
+      },
+      {
+        "label": "stage3-terminal-holdout",
+        "stage": 3,
+        "captured": 512,
+        "required": 512,
+        "attempted": 1024,
+        "batches": [
+          {
+            "candidates": 1024,
+            "captured": 512,
+            "failures": 0
+          }
+        ]
+      }
+    ],
+    "source_bank_sha256": [
+      "17cb042b4c78326fdbc18adf7d3a713657cf00e26115091a3cad64770ed0773f",
+      "801eb863f1dc15de3f8002f89a98515f86f83ff7fab2e7456d05a8a90f75b1de",
+      "847eb76dd9cf53105cf35b572a111bcbaba1d4407a5a3e921baa2b06dae38a07",
+      "ffe51a965332df02a1c89e6d2a296225e286f7e5756327d653e3708aa117d0f6"
+    ],
+    "stage4_success": "Original strict bilateral palm gate, fixed 3 seconds",
+    "state_edits": "None after capture; no table/box relocation, target retargeting or velocity zeroing",
+    "groups": {
+      "0": "validated generated probe reset",
+      "1": "measured successful predecessor terminal"
+    }
+  },
+  "native_physics_checks": {
+    "finite": true,
+    "observation_dim": 165,
+    "actions": 26,
+    "onehot": 4,
+    "private_actor_critic_pairs": 4,
+    "independent_adam_optimizers": 8,
+    "handoff_physics_unchanged": true,
+    "partial_reset_isolated": true,
+    "critic_storage_max_error": 3.337860107421875e-06,
+    "standalone_export_exact": true,
+    "strict_stage4_palms": true
+  },
+  "local_smoke": {
+    "iterations": 6,
+    "samples": 1572864,
+    "num_envs": 4096,
+    "seconds_per_update": [
+      24.544631719589233,
+      25.974711179733276,
+      26.07773780822754,
+      25.915215969085693,
+      25.529663562774658,
+      25.225311279296875
+    ],
+    "free_vram_mb_min": 9205.75,
+    "max_critic_storage_error": 3.337860107421875e-06,
+    "accepted_post_kl_max": 0.028798934072256088,
+    "initial_actor_rollbacks": {
+      "0": 0,
+      "1": 1,
+      "2": 1,
+      "3": 3
+    },
+    "final_private_learning_rates": {
+      "0": 5e-05,
+      "1": 3.1907039062500004e-05,
+      "2": 2.5e-05,
+      "3": 7.5969140625000015e-06
+    },
+    "role": "Discarded diagnostic learner; formal 4070 training starts fresh"
+  },
+  "evaluation_isolation": {
+    "skills": {
+      "kind": "stratified held-out skill starts",
+      "seed": 20361115,
+      "candidates": 64,
+      "successes": 0,
+      "failures": 0,
+      "success_rate": 0.0,
+      "object_write_attempts": 0,
+      "strict_stage4_palms": true,
+      "stages": {
+        "0": {
+          "candidates": 16,
+          "successes": 0,
+          "mean_max_progress": 0.03676086291670799,
+          "groups": {
+            "0": {
+              "candidates": 16,
+              "successes": 0
+            }
+          },
+          "palm_seen_each": [
+            0,
+            0
+          ]
+        },
+        "1": {
+          "candidates": 16,
+          "successes": 0,
+          "mean_max_progress": 0.1088235080242157,
+          "groups": {
+            "0": {
+              "candidates": 8,
+              "successes": 0
+            },
+            "1": {
+              "candidates": 8,
+              "successes": 0
+            }
+          },
+          "palm_seen_each": [
+            0,
+            8
+          ]
+        },
+        "2": {
+          "candidates": 16,
+          "successes": 0,
+          "mean_max_progress": 0.30201423168182373,
+          "groups": {
+            "1": {
+              "candidates": 16,
+              "successes": 0
+            }
+          },
+          "palm_seen_each": [
+            0,
+            0
+          ]
+        },
+        "3": {
+          "candidates": 16,
+          "successes": 0,
+          "mean_max_progress": 0.7111120223999023,
+          "groups": {
+            "0": {
+              "candidates": 8,
+              "successes": 0
+            },
+            "1": {
+              "candidates": 8,
+              "successes": 0
+            }
+          },
+          "palm_seen_each": [
+            1,
+            0
+          ]
+        }
+      },
+      "training_state_restore_max_error": 0.0
+    },
+    "full_chain": {
+      "kind": "full chain without reset",
+      "seed": 20461115,
+      "candidates": 64,
+      "successes": 0,
+      "failures": 0,
+      "success_rate": 0.0,
+      "object_write_attempts": 0,
+      "strict_stage4_palms": true,
+      "entered": [
+        64,
+        0,
+        0,
+        0
+      ],
+      "stage_completions": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "training_state_restore_max_error": 0.0
+    }
+  },
+  "qualifications": "Implementation and pipeline checks only. The new joint learner has no certified full-chain result at startup."
+}
