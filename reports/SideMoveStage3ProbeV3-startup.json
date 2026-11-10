@@ -192,5 +192,84 @@
     "gae_value_explained_variance": 0.8597750663757324,
     "gpu_allocated_mb": 321.5380859375
   },
-  "scope": "Final random-start training snapshot; no transformed reset states or teacher actions. Startup contacts do not establish complete task success."
+  "scope": "Final random-start training snapshot; no transformed reset states or teacher actions. Startup contacts do not establish complete task success.",
+  "first_scheduled_evaluation": {
+    "seed": 20361114,
+    "candidates": 2048,
+    "qualified_initial_states": 2048,
+    "rejected_initial_states": 0,
+    "successes": 0,
+    "failures": 0,
+    "success_rate": 0.0,
+    "wilson95_lower": 0.0,
+    "airborne": 0,
+    "fixed_hold_seconds": 0.5,
+    "mean_max_progress": 0.5790261030197144,
+    "palm_seen_each": [
+      0,
+      0
+    ],
+    "palm_seen_both": 0,
+    "palm_seen_together": 0,
+    "unique_endpoint_count": 2048,
+    "required_each_palm_weight_fraction": 0.05,
+    "minimum_lift_height_gain_m": 0.065,
+    "reset_max_errors": {
+      "q": 0.0,
+      "qd": 0.0,
+      "target": 0.0,
+      "box": 3.814697265625e-06,
+      "table": 3.814697265625e-06,
+      "dr": 0.0
+    },
+    "scope": "First episode; deterministic mean actions; exact certified Stage2 terminal draws; no synthetic DR, settling, or success filtering.",
+    "evaluation_terminal_source": {
+      "stage": 3,
+      "recipe": "s3-v3",
+      "origin": "unmodified successful Stage2 policy terminals",
+      "count": 2048,
+      "attempted": 2048,
+      "batches": [
+        {
+          "seed": 20561110,
+          "candidates": 1024,
+          "qualified_initial": 1024,
+          "rejected_initial": 0,
+          "successes": 1024,
+          "failures": 0,
+          "unscored_alive": 0,
+          "stopped_at_bank_target": false
+        },
+        {
+          "seed": 20561111,
+          "candidates": 1024,
+          "qualified_initial": 1024,
+          "rejected_initial": 0,
+          "successes": 1024,
+          "failures": 0,
+          "unscored_alive": 0,
+          "stopped_at_bank_target": true
+        }
+      ],
+      "stage2_recipe": "s2-v2",
+      "stage2_iteration": 200,
+      "stage2_checkpoint_sha256": "7a8cb2822bde6fa20155adf515071e560634e92ed06223b821b3f3d84db16f33",
+      "all_complete_stage2_terminal_gates": true,
+      "minimum_stage2_dwell": 15,
+      "state_transformations": [],
+      "stage2_source_sha256": {
+        "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+        "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+        "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
+        "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+        "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+        "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+        "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+        "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+        "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b"
+      }
+    },
+    "iteration": 50,
+    "timeouts_derived": 2048
+  }
 }
