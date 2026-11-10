@@ -1,80 +1,79 @@
 # SideMove / Stage3 Probe
 
-Learn a coordinated lift from a captured, successful Stage2 endpoint. Success requires the box to clear the table, bilateral long-finger underside support, and both palms against the side walls for a **fixed 0.5 seconds**. The final pose has broad tolerances. Sustained holding is a separate [Stage4 Probe](../Stage4Probe/README.md); Stage3 has no holding curriculum.
+The current **`s3-v2`** recipe learns a bilateral lift with **both real palms loaded against the side walls** and long fingers supporting the underside. It requires an actual height increase of at least **65 mm**, whole-box clearance above **35 mm**, and a fixed **0.5-second** complete-contact dwell. Sustained holding remains the separate archived [Stage4 Probe](../Stage4Probe/README.md).
 
-Recipe `s3-v1` uses ordinary PPO from random actor/critic weights. Stage2 contributes reset states only. No preceding policy weights, reference actions, imitation loss or teacher controller enter PPO.
-
-The [right-palm plateau diagnosis](DIAGNOSIS.md) records the U500/U575 native measurements and training trend through U644. Lifting and left-palm contact are learned; the current recipe has not completed right-palm acquisition.
+The [historical V1 recipe](V1.md) learned lifting but stalled at right-palm acquisition. Its [diagnosis](DIAGNOSIS.md) identified a near-limit wrist posture, a broad approach proxy and unconstrained forward drift. V1 stopped and was preserved at U711 / 93,192,192 samples. V2 has an independent reset bank, source directory, seed and random actor/critic initialization.
 
 ## Reproduce
 
-Run from the repository root with the configured Isaac Lab Python interpreter.
+Use the configured Isaac Lab Python interpreter from the repository root. Build the bank only after strict validation succeeds; its source hashes must match training.
 
 ```bash
-python scripts/side_move/stage3_probe.py validate --headless \
-  --num-envs 32 --seed 20261111 \
-  --output outputs/sidemove/stage3/validation
+python scripts/side_move/stage3_probe_v2.py validate --headless \
+  --num-envs 32 --seed 20261113 \
+  --output outputs/sidemove/stage3-v2/validation
 
-python scripts/side_move/stage3_probe.py check --headless \
-  --num-envs 32 --seed 20261111 \
-  --output outputs/sidemove/stage3/check
+python scripts/side_move/stage3_probe_v2.py check --headless \
+  --num-envs 32 --seed 20261113 \
+  --output outputs/sidemove/stage3-v2/check
 
-python scripts/side_move/stage3_probe.py build-bank --headless \
-  --num-envs 512 --bank-size 8192 --seed 20261111 \
-  --output outputs/sidemove/stage3/bank
+python scripts/side_move/stage3_probe_v2.py build-bank --headless \
+  --num-envs 512 --bank-size 8192 --seed 20261113 \
+  --output outputs/sidemove/stage3-v2/bank
 
-python scripts/side_move/stage3_probe.py train --headless \
-  --num-envs 2048 --bank outputs/sidemove/stage3/bank/stage3-bank.pt \
-  --arm-noise-mm 20 --episode-seconds 8 \
+# Fresh random actor/critic and empty optimizers; no --checkpoint.
+python scripts/side_move/stage3_probe_v2.py train --headless \
+  --num-envs 2048 --bank outputs/sidemove/stage3-v2/bank/stage3-bank.pt \
+  --arm-noise-mm 12 --episode-seconds 8 \
   --horizon 64 --minibatch 8192 --epochs 5 --updates 3000 \
-  --save-every 25 --eval-every 100 --seed 20261111 \
-  --output outputs/sidemove/stage3/train
+  --save-every 25 --eval-every 50 --seed 20261113 \
+  --output outputs/sidemove/stage3-v2/train
 
-python scripts/side_move/stage3_probe.py evaluate --headless \
-  --num-envs 2048 --checkpoint outputs/sidemove/stage3/train/best.pt \
-  --seed 20361111 --output outputs/sidemove/stage3/evaluation
+python scripts/side_move/stage3_probe_v2.py evaluate --headless \
+  --num-envs 2048 --checkpoint outputs/sidemove/stage3-v2/train/best.pt \
+  --seed 20361113 --output outputs/sidemove/stage3-v2/evaluation
 ```
 
-Omitting `--checkpoint` starts fresh weights. Logs include `fresh-start-proof.json`, source hashes, weighted reward means and standard deviations, critic storage audits, checkpoints and TensorBoard events. Each update contains 131,072 transitions. The requested deployment is the RTX 4070 Ti SUPER; the recorded launch uses the command above.
+The production run uses the RTX 4070 Ti SUPER. Source and fresh-start receipts distinguish it from the stopped V1 run. A V1 bank or checkpoint cannot be used to resume this recipe.
 
-## Reset bank
+## Generated low initial grasps
 
-The archived Stage2 U200 policy passed a second independent 128/128 fresh-DR endpoint collection. `configs/SideMoveStage3Seeds.json` preserves eight captured endpoints, including actual loaded follower-joint deflections. The current bank generator expands **fixture 0**, rather than sampling the entire endpoint catalog. This tests one endpoint family, not all Stage2 outcomes or a trained end-to-end handoff.
+`configs/SideMoveStage3SeedsV2.json` contains natively settled, generated table-edge grasps. They retarget the static geometry of an accepted Stage4 grasp into a low, tilted Stage2-compatible scene, using arm IK branches with joint margin. Right long-finger targets are 0.08 rad more curled than the source grasp, so genuine right underside loading survives lifting. The current bank expands **fixture 0**, source candidate 25.
 
-Reset-only IK translates both hands with the table and box by common XYZ offsets of ±5/5/2 mm. Controlled hand joints vary by ±4 mrad. Box mass is .9–1.1 kg; box friction .30–.44; PD gain multipliers .95–1.05; table static/dynamic friction .32–.38/.27–.33. Captured follower deflections are preserved, with only the corresponding active-joint jitter propagated through the mimic linkage.
+The active initial box COM is approximately 50 mm beyond the table edge, tilt .125 rad, left underside gap 35 mm, and whole-box clearance about **−45 mm**. The table and box placement put the grasp within a comfortable robot workspace. Actual loaded joint positions, follower deflections and motor targets are stored separately. All four long fingers can carry load, but success requires only one or more per hand.
 
-Every candidate is simulated for 150 physics steps (0.5 s). Acceptance requires COM 4–140 mm beyond the table edge, left gap above 15 mm, tilt below .30 rad, speed/spin below .10 m/s/.7 rad/s, real underside support above 6% of weight and at least one long finger per hand, and low forbidden contacts. Starts must still have table loading or insufficient clearance, so an already completed lift cannot populate this bank. The recorded bank accepted **8,192/8,192** candidates. Banks for different stages are rejected by the runner.
+**Both palm contacts are already present in this generated reset family.** This probe trains lifting while retaining and correcting the grasp. It does not establish palm acquisition from the archived Stage2-policy endpoint distribution or an end-to-end Stage2 handoff. The height-gain and clearance requirements prevent a reset posture from counting as a completed lift. No Stage4 policy weights, controller actions, imitation loss or preceding checkpoint enter PPO; the ready posture initializes only the absolute-action output bias.
 
-## Network and control
+DR uses common XYZ placement ±5/5/2 mm, hand target jitter ±4 mrad, .9–1.1 kg mass, .30–.44 box friction, .95–1.05 PD gain multipliers, and .32–.38/.27–.33 table static/dynamic friction. Each candidate settles for 150 native physics steps. Initial qualification requires low pose, genuine bilateral underside loading and palm contact, low speed/spin, and no meaningful body/table support. The recorded bank accepts **8,192 of 8,193** candidates; the rejected candidate is excluded.
 
-Actor and critic are separate **512/256/128 ELU MLPs** with the same **157-dimensional observation** and explicit `[0,0,1,0]` label. Observations include measured joints, current box pose/velocity, table pose, relative hand geometry, contact loads, reset/goal geometry and dwell history.
+## Fixed reward and control
 
-All 26 actions are absolute joint positions relative to model zero: `q_target = clamp(action * scale, joint_limits)`. The ready posture initializes only the output bias. The 20 mm aggregate arm exploration budget is calibrated using the endpoint Jacobians and a 135 mm finger lever. Per-hand initial standard deviations are `[.020,.060,.060,.060,.060,.060]` rad. Physics/control run at **300/50 Hz**. Stage1's near-edge exploration fade is disabled.
-
-PPO reuses Stage1 R7's actor/critic learning rates 5e-5/3e-4, gamma .995, GAE lambda .95, clip .2, five epochs, KL limit .025 and PopArt. Entropy coefficient .001 falls to zero over 500 updates; the learnable noise upper bound falls from 2× to 1.2× its initial value over 1,500 updates. There is no online reward reweighting or policy switching.
-
-## Fixed reward and success
-
-| Weighted group | Maximum per control step | Signal |
+| Weighted group | Maximum per control step | Definition |
 | --- | --- | --- |
-| Object lift | .070 | Whole-box clearance peaks at 90 mm and decreases on either side, actual table unloading, broad XY/yaw/tilt agreement |
-| Grasp | .060 | .025 underside support, .025 genuine palm loading, .010 palm-face approach in the current box frame |
-| Stable support | .035 | Bilateral underside support, palm loading, clearance, unloading and low box speed/spin |
+| Object lift | .040 | Direct clearance peak at 90 mm; broad orientation/pose agreement; smooth gates for the weaker palm and weaker underside support |
+| Grasp | .060 | Balanced real palm loading, underside support, actual palm-surface approach and palm-normal alignment |
+| Stable support | .040 | Both palms, bilateral underside loading, clearance, unloading and low speed/spin |
 
-Time costs .006 per step. Excessive realized velocity costs at most .001; there is no action-slew cost or potential-difference reward. The inherited legal-target Huber and collision costs remain small. A thumb that blocks the palm has a bounded .008 clearance cost, fading as the palm becomes loaded. There is no right-hand overload penalty. Success/failure or timeout gives +40/−3. Reward group means and standard deviations are logged separately; comparable caps do not imply identical observed variance.
+The palm guide uses the native surface near local Y = −20 mm and a **10 mm approach scale**, replacing V1's 45 mm scale. Palm normals align to the **current box side walls**. Fore-aft drift begins losing object-pose income beyond 20 mm, with a 45 mm decay scale. A small wrist-margin cost, capped at .003, discourages near-limit wrist postures. Object income drops smoothly if either palm or underside support disappears, keeping useful gradients before full contact while reducing rewards for incomplete lifts.
 
-Success requires **25 consecutive control samples** satisfying:
+Time −.006, terminal success +40 and failure/timeout −3 remain. Excessive realized velocity costs at most .001; there is no action-slew penalty, potential function, right-hand underside overload penalty, reward curriculum or policy switching. Group means and standard deviations are logged; reward weights remain fixed throughout training.
 
-- Whole oriented box clearance above **35 mm**, table load below **5% of weight**.
-- Each hand carries more than **7% of weight** through at least **one of its four long fingers**; combined long-finger underside load exceeds **60% of weight**. Thumbs do not count.
-- Both actual base palms carry side-wall normal load above **1.5% of weight**. Wrist adapters, finger-side contacts and proximity cannot replace this condition.
-- XY drift below **220 mm**, height error below **150 mm** around table height +180 mm, tilt below **.35 rad**, yaw error below **.60 rad**.
-- Speed/spin below **.12 m/s/.7 rad/s**, body and arm-table force below **2 N**, combined hand-table force below **3 N**.
+Actor and critic are separate **512/256/128 ELU MLPs**, both receiving **163 observations** with `[0,0,1,0]` at the end. New inputs expose palm-normal alignment, wrist margin, height gain and fore-aft drift. All 26 actions remain absolute joint positions relative to model zero: `q_target = clamp(action * scale, joint_limits)`. Physics/control run at 300/50 Hz.
 
-All relative targets and contact classification use the **current box translation and rotation**. Height uses the box's oriented extents, not just center-of-mass height. Failure covers falling, severe tilt/drift, excessive speed/spin, and nonfinite state. Episodes last at most eight seconds.
+Arm exploration has a **12 mm** aggregate Jacobian/finger-lever budget. Initial per-hand standard deviations are `[.015,.040,.035,.035,.035,.035]` rad. PPO retains actor/critic learning rates 5e-5/3e-4, gamma .995, GAE lambda .95, clip .2, five epochs, KL limit .025 and PopArt. Entropy falls from .001 to zero over 500 updates; noise upper bounds fall from 2× to 1.2× over 1,500 updates. There is no teacher or IK inside the policy step.
 
-## Validation scope
+## Complete physical success
 
-Native simulation passed **32/32 initial qualifications and 32/32 physical lifts** with the required underside support and 0.5-second motion dwell, without box state/velocity/force writes after reset. The independent IK feasibility controller only commands robot joints and is never used during PPO. Finite observations/rewards, isolated partial reset and stored neural critic values also passed; all 47 repository tests passed.
+Require **25 consecutive control samples** satisfying all conditions:
 
-**Full palm-grip successes were 0/32 in this controller check.** Palm acquisition is still a learning objective, and the policy success gate retains both real palm contacts. The [validation receipt](../../../reports/SideMoveStage3Probe-validation.json) explicitly separates physical motion from complete grip. Training startup is recorded in the [startup receipt](../../../reports/SideMoveStage3Probe-startup.json). No learned success rate is claimed by these checks. Fresh deterministic evaluation settles and qualifies new DR states, reports rejections, and scores only the first episode.
+- Each real base palm's side-wall normal load exceeds **5% of box weight**; proximity, thumbs and wrist adapters cannot substitute.
+- Each hand carries more than **7% of weight** through at least one of its four long fingers, with combined underside load above **60% of weight**.
+- Box rises at least **65 mm** from its qualified reset pose, whole-box clearance exceeds **35 mm**, and table load is below **5% of weight**.
+- Broad final pose: XY drift below 220 mm, height error below 150 mm around reset height +100 mm, tilt below .35 rad, yaw change below .60 rad.
+- Speed/spin below .12 m/s/.7 rad/s, body and arm-table force below 2 N, combined hand-table force below 3 N.
+
+## Qualification and training status
+
+Both the local RTX 5060 Ti and remote RTX 4070 Ti SUPER pass **32/32 complete native lift checks** under DR, including both real palms and underside support for the full dwell. The validation controller only commands robot joints; box state/velocity/force writes are trapped after reset. Its actions are never PPO training data. Finite observations/rewards, isolated partial reset and neural critic storage checks pass; all **53 repository tests pass**.
+
+The [V2 validation receipt](../../../reports/SideMoveStage3ProbeV2-validation.json) records both machines, the bank rejection count and measured forces over successful dwell windows. The [startup receipt](../../../reports/SideMoveStage3ProbeV2-startup.json) records random weights, empty optimizers and observed training contacts. These physical checks and startup force statistics do not constitute a final learned-policy success rate; periodic fresh-DR evaluation measures that separately.
