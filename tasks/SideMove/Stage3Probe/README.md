@@ -4,6 +4,8 @@ Learn a coordinated lift from a captured, successful Stage2 endpoint. Success re
 
 Recipe `s3-v1` uses ordinary PPO from random actor/critic weights. Stage2 contributes reset states only. No preceding policy weights, reference actions, imitation loss or teacher controller enter PPO.
 
+The [right-palm plateau diagnosis](DIAGNOSIS.md) records the U500/U575 native measurements and training trend through U644. Lifting and left-palm contact are learned; the current recipe has not completed right-palm acquisition.
+
 ## Reproduce
 
 Run from the repository root with the configured Isaac Lab Python interpreter.
