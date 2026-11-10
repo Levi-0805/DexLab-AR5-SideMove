@@ -1,0 +1,56 @@
+{
+  "task": "SideMove/Stage2Probe",
+  "recipe": "s2-v1",
+  "initial_state_source": "generated reference-derived endpoint family, not Stage1 policy weights",
+  "active_fixture": 0,
+  "fixture_box_hand_shift_m": [
+    0,
+    -0.02,
+    0
+  ],
+  "stage_onehot": [
+    0,
+    1,
+    0
+  ],
+  "obs_dim": 150,
+  "action_dim": 26,
+  "actor_hidden": [
+    512,
+    256,
+    128
+  ],
+  "critic_hidden": [
+    512,
+    256,
+    128
+  ],
+  "policy_hz": 50,
+  "physics_hz": 300,
+  "arm_noise_mm": 15,
+  "bank_size": 8192,
+  "settle_physics_steps": 450,
+  "dwell_steps": 15,
+  "reward": {
+    "object": 0.04,
+    "insertion": 0.04,
+    "left_support": 0.03,
+    "right_support": 0.003,
+    "stable": 0.03,
+    "time": -0.006,
+    "success": 40,
+    "failure": -3,
+    "potential": false,
+    "action_slew": false
+  },
+  "training": {
+    "num_envs": 2048,
+    "horizon": 64,
+    "minibatch": 8192,
+    "epochs": 5,
+    "updates": 3000,
+    "seed": 20261110,
+    "save_every": 25,
+    "eval_every": 100
+  }
+}

@@ -8,6 +8,7 @@ Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous 
 | --- | --- | --- |
 | [SmallBoxHolding](tasks/SmallBoxHolding/README.md) | Bilateral lift and 3-second hold of a small box | `scripts/train.py` |
 | [SideMove](tasks/SideMove/README.md) / [Stage1 Probe](tasks/SideMove/Stage1Probe/README.md) | Left push, right underside reception, stable center of mass beyond the table edge | `scripts/side_move/stage1_probe.py` |
+| [SideMove](tasks/SideMove/README.md) / [Stage2 Probe](tasks/SideMove/Stage2Probe/README.md) | Right lowering, natural gap and left underside insertion | `scripts/side_move/stage2_probe.py` |
 | [SideMove Reference](tasks/SideMove/Reference/README.md) | Physical rule controller demonstrating the full three-stage route | `scripts/side_pivot_reference.py` |
 
 Each probe is an independent experiment. Stage1 uses one fixed reward recipe and ordinary PPO from random network weights. The local experimental fast variant is separate from this published 50 Hz R7 recipe.
