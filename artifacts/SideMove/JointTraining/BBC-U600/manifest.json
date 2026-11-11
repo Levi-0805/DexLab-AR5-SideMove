@@ -1,0 +1,743 @@
+{
+  "recipe": "sidemove-bbc-v1",
+  "iteration": 600,
+  "samples": 157286400,
+  "policy_sha256": "ab49abe44d092e790a6724b269f2fe18ce8edad244e56efb77af5edc64322188",
+  "source_checkpoint_sha256": "bea7818750d95e73aaa9ce3147a76d276a2a77c7652b737c7e9c0b7dd6c1ff75",
+  "all_deployed_sources_match": true,
+  "manifest": {
+    "recipe": "sidemove-joint-sidehold-v2",
+    "config": {
+      "recipe": "sidemove-joint-sidehold-v2",
+      "seed": 20261116,
+      "num_envs": 4096,
+      "horizon": 64,
+      "minibatch": 8192,
+      "epochs": 5,
+      "updates": 5000,
+      "save_every": 50,
+      "eval_every": 100,
+      "actor_lr": 5e-05,
+      "critic_lr": 0.0003,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "target_kl": 0.025,
+      "bank_path": "assets/reset_banks/SideMoveJointSideHold-v2.pt",
+      "seed_banks": [
+        "outputs/sidemove/joint/inputs/stage1/global-bank.pt",
+        "outputs/sidemove/joint/inputs/stage2/stage2-bank.pt",
+        "outputs/sidemove/joint/inputs/stage3/stage3-bank.pt",
+        "outputs/sidemove/joint/inputs/stage4/stage4-bank.pt"
+      ],
+      "holdout_banks": [
+        "outputs/sidemove/joint/inputs/stage1/global-bank.pt",
+        "outputs/sidemove/joint/inputs/stage2/stage2-bank.pt",
+        "outputs/sidemove/joint/inputs/stage3-holdout/stage3-bank.pt",
+        "outputs/sidemove/joint/inputs/stage4/stage4-bank.pt"
+      ],
+      "probe_checkpoints": [
+        "artifacts/SideMove/Stage1Probe/policy.pt",
+        "artifacts/SideMove/Stage2Probe/policy.pt",
+        "artifacts/SideMove/Stage3Probe/policy.pt",
+        "artifacts/SideMove/Stage4Probe/policy.pt"
+      ],
+      "lhtb_reference": {
+        "repository": "https://github.com/jiamandu/LHTB",
+        "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+        "independent_actor_critic_optimizers": true
+      },
+      "strict_stage4_palms": false,
+      "eval_stochastic": true,
+      "min_free_gpu_gb": 6.0,
+      "initialization": "Retain parent Stage1-3; fresh Stage4 actor/critic with measured Stage3 terminal motor-target bias",
+      "actor_lr_by_stage": [
+        5e-05,
+        5e-05,
+        5e-05,
+        1e-05
+      ],
+      "min_actor_lr_by_stage": [
+        5e-06,
+        5e-06,
+        5e-06,
+        5e-07
+      ],
+      "chain_eval_every": 100
+    },
+    "source_sha256": {
+      "ar5/__init__.py": "fe88c9fbf84a72cbffc71da37253b1c49d0f5ba61126808e30d692f0fd289ce0",
+      "ar5/control.py": "867c4008494521b9ea7ca16c5c1c8c80ab966433270583bb1a6997e1ddd54741",
+      "ar5/curriculum.py": "9cfe67d221629cf006ed78016ca11e9d0e626425791f7b8249d79e52ac71aa7f",
+      "ar5/observations.py": "a2fc312e4446a08f695dc3cb13b5669ce0217a0eb34c3416161e282497443877",
+      "ar5/ppo.py": "f6af26d95ab526ecc265bbe79489c5d46809c94b262548512d42f4ff6a788049",
+      "ar5/reference/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ar5/reference/kinematics.py": "b2403c1cb2bccf4d1434e96d477cf322879dcd8e578e8e40fc92238d743935d1",
+      "ar5/reference/scene.py": "e2e25e0520937b3a2845b59508b3a7ad6423a04954f681b5cc2882d7f1ec8693",
+      "ar5/reference/video.py": "9b5fa9cfa8361262e7ccd296345b76932815099f74fdca361a7ea2565057e06b",
+      "ar5/tasks/__init__.py": "fca4dc2c47a0a3ce47e0a5670a984c7c07ea54a67eac87e6fe0e4172da6acd2d",
+      "ar5/tasks/contract.py": "76821daae5f224944deca58d82354c00a4062c5cfd535125e498e981c54ec1cb",
+      "ar5/tasks/reward_shaping.py": "3f057bbdad12650dff5837072ecb6bc059494a07d4ad70324522f24281ba6606",
+      "ar5/tasks/side_move/__init__.py": "33865d29f92f42cd24bed86b935391c0198c84910785e534d99b55e6f40edb5f",
+      "ar5/tasks/side_move/audit.py": "dcddd8a32564d56b141e506573f25bbe36c8dbffc2c8bb85cbc60cb0cab26a3d",
+      "ar5/tasks/side_move/joint/__init__.py": "c5c1c01b2c8ad78ec818f1aa4f0d8980750c84e25c5ca9e2e05a80ad64e96405",
+      "ar5/tasks/side_move/joint/bank.py": "8775fd35bc92893a1854f0adcc2d36cefd0b314d8e54cf676429a03b7a51ba1d",
+      "ar5/tasks/side_move/joint/bootstrap.py": "fe2afa802c2c600b16b5a4b9717de4530f2cd945d0d289e2dbf45124053acb07",
+      "ar5/tasks/side_move/joint/env.py": "c09749f9da3403b23fb68304d2aab4be13f1290f212504c369b75cd81084ac54",
+      "ar5/tasks/side_move/joint/evaluation.py": "25edba9c050d5003702809b306ce245eb0a2827d1a532aa534303229a97e8a09",
+      "ar5/tasks/side_move/joint/holding.py": "192cb95231a263f22f3e1e6608d2f53f6efb425dd9d0dff1b5e574af3a6b55be",
+      "ar5/tasks/side_move/joint/migration.py": "aae049a8e8429b94ea3cfd217309832592f9a59b9749d6cd0435798d18ef8da1",
+      "ar5/tasks/side_move/joint/ppo.py": "f85d355128c00078bb5040d247baa3d1c2338fdcd81d1b39d14d517b20662f9e",
+      "ar5/tasks/side_move/joint/probes.py": "10e442e92ff9bf028d7518f8099e82d12fb2ea6fe675dae1efeff60bc6b98b96",
+      "ar5/tasks/side_move/joint/runner.py": "cef6c2ee9fdc065881a5592252c17f0eecb42b67f251ab13d61f74a85910b7b8",
+      "ar5/tasks/side_move/joint/state.py": "b957d3f2bdc632f65242ad025fd9d28603f8e555c47f658f0a1cbb0c69b9052b",
+      "ar5/tasks/side_move/lift_probe/__init__.py": "df57179c549f9eda54b44a4a6d2b009d1a73056b5d0c1c1b0a3fa004f3aba974",
+      "ar5/tasks/side_move/lift_probe/env.py": "b5d475d2b5a8be18e5159453c222773221b67b98058a014799881e9cd1655ba0",
+      "ar5/tasks/side_move/lift_probe/logic.py": "978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5",
+      "ar5/tasks/side_move/lift_probe/ppo.py": "d5103b8837717025e92a3d5bffbae7032c1c689bc84733864310d6278b2eeea4",
+      "ar5/tasks/side_move/lift_probe/runner.py": "490dfd5bbd10fe21c692b1072ab110fe54f99783e07dc88be3f703c2a04c4bf6",
+      "ar5/tasks/side_move/lift_probe/validation.py": "8d009f85e626ab73cec1526257a79d51f9e537dd10db8892ba4d3b6916a11a90",
+      "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+      "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+      "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+      "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+      "ar5/tasks/side_move/stage1_probe/scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
+      "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+      "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+      "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
+      "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+      "ar5/tasks/side_move/stage3_probe_v1_side/__init__.py": "17a7badf280828b20a5f520c12ca9dd7548c93707a7947c70d5b208a711d8754",
+      "ar5/tasks/side_move/stage3_probe_v1_side/env.py": "fa9a4c836488c375ecfc70aa319c7b85431e9d4e9ee314aa0753e30ce11f6791",
+      "ar5/tasks/side_move/stage3_probe_v1_side/logic.py": "50c3d850925ba1831a1b4a6fa64f62e09fbe8e35d7d6bd2fcb43f3c724748e1f",
+      "ar5/tasks/side_move/stage3_probe_v1_side/runner.py": "1869d481eb188c8323e6658688b8dbee3cc7c54d8558372b0f9c464a7b2599e0",
+      "ar5/tasks/side_move/stage3_probe_v2/__init__.py": "cc8d8acdaf85f6b2fb818cc2d339f18af9f068c507e49084aa39fda4520f066c",
+      "ar5/tasks/side_move/stage3_probe_v2/env.py": "dfbecb4db47e6821e8ae2f0e2ec202d4cafcf9ac2bcc141d82254266b0455c00",
+      "ar5/tasks/side_move/stage3_probe_v2/logic.py": "8b67d832e03dcd7c2bcdce8a8c2030b51a68bf6d90d4a3b09ecfe96d59b8ad65",
+      "ar5/tasks/side_move/stage3_probe_v2/runner.py": "5c9cd6d19ad610519e57b19c054c2c6bf1eabe8027e794aca29f63f4ab774f2b",
+      "ar5/tasks/side_move/stage3_probe_v2/validation.py": "e300ba5fd15ebe701dd90fc566acb61c61c81c267f25e26500bf55199789b69a",
+      "ar5/tasks/side_move/stage3_probe_v3/__init__.py": "0d75d09807b66ab1e1f1355691e7d924e427c95fb4d3558ef6d35d2bb13ef798",
+      "ar5/tasks/side_move/stage3_probe_v3/bank.py": "2d6908d562c587a8e5b4999677ab55e72831c8b1a3633cb75e3523d412ee1eff",
+      "ar5/tasks/side_move/stage3_probe_v3/env.py": "f9cab459d43abbf685214d98a21b5a6907bdc9776b7e331b7b1e1495b3ac8eb8",
+      "ar5/tasks/side_move/stage3_probe_v3/logic.py": "310e9b4b259736bc5646cb08fd1ca696f53370080f8359ab2d19139433ded7e5",
+      "ar5/tasks/side_move/stage3_probe_v3/ppo.py": "d2ca4bc42fad7199d0a9cd4087b7e16c0ee061655eef15fe39a45de8f9924c0b",
+      "ar5/tasks/side_move/stage3_probe_v3/runner.py": "9e3cb63d0a6906f54c349626709b246ed42d1a895419734ebf0a5157d1c7b4f2",
+      "ar5/tasks/side_move/stage3_probe_v3/validation.py": "589b4c0cd59f6a198105173eeba5132f161e3aedb345a66488fb91006ee78395",
+      "ar5/tasks/small_box_holding.py": "050c3f333702087dcea3b3a7f1ed2b6c6fae4e471c25d8d1c756366dd41e78fc",
+      "scripts/side_move/joint.py": "184f931a6cf640811ef6f0f7cdf9c76dff47b53fa3189da8390e51d6192788c8",
+      "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9",
+      "configs/SidePivotKinematics.json": "0abecaf899d9e62d75480ccdbc9c295dacf1e11da5fa7c3c3120c9fa68f5a943"
+    },
+    "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+    "num_envs": 4096,
+    "observation_dim": 165,
+    "actions": 26,
+    "stage_names": [
+      "push_receive",
+      "open_insert",
+      "lift",
+      "hold"
+    ],
+    "actor_hidden": [
+      512,
+      256,
+      128
+    ],
+    "critic_hidden": [
+      512,
+      256,
+      128
+    ],
+    "private_policies": 4,
+    "adam_optimizers": 8,
+    "onehot_in_actor_and_critic": true,
+    "physics_hz": 300,
+    "control_hz": 50,
+    "action_mapping": "clamp(action * per-stage scale, native joint limits), absolute from robot zero",
+    "ready": [
+      [
+        2.6674509048461914,
+        -0.7046288251876831,
+        -1.4279338121414185,
+        1.5744117498397827,
+        -0.6978653073310852,
+        0.09183970093727112,
+        -0.3583524227142334,
+        0.052000001072883606,
+        0.022199999541044235,
+        0.30000001192092896,
+        0.30000001192092896,
+        0.30000001192092896,
+        0.30000001192092896,
+        -0.04877327010035515,
+        1.1205590963363647,
+        -0.8071357011795044,
+        1.897920846939087,
+        1.2473472356796265,
+        -0.8048895001411438,
+        -0.044703830033540726,
+        0.052000001072883606,
+        0.022199999541044235,
+        0.550000011920929,
+        0.550000011920929,
+        0.550000011920929,
+        0.550000011920929
+      ],
+      [
+        2.8854808807373047,
+        -1.3599824905395508,
+        -2.102660894393921,
+        1.9983725547790527,
+        -1.591168999671936,
+        -0.5842936635017395,
+        0.1205669641494751,
+        0.05000000074505806,
+        0.05000000074505806,
+        0.30000001192092896,
+        0.30000001192092896,
+        0.30000001192092896,
+        0.30000001192092896,
+        -0.5005602836608887,
+        0.295380175113678,
+        -0.1868225634098053,
+        1.5654027462005615,
+        0.0693528801202774,
+        -0.27421829104423523,
+        0.8717223405838013,
+        0.052000001072883606,
+        0.022199999541044235,
+        0.550000011920929,
+        0.550000011920929,
+        0.550000011920929,
+        0.550000011920929
+      ],
+      [
+        2.9069931507110596,
+        -1.3681321144104004,
+        -2.112131118774414,
+        1.992274284362793,
+        -1.5826106071472168,
+        -0.5248107314109802,
+        0.11534145474433899,
+        0.05524082109332085,
+        0.04405037313699722,
+        0.30678102374076843,
+        0.31316280364990234,
+        0.3164224326610565,
+        0.2834704518318176,
+        -0.5556190013885498,
+        0.3369733691215515,
+        -0.23752239346504211,
+        1.5716830492019653,
+        0.1143379807472229,
+        -0.23386724293231964,
+        0.8485409021377563,
+        0.06437654793262482,
+        0.02137124352157116,
+        0.5326723456382751,
+        0.5463242530822754,
+        0.5167665481567383,
+        0.5554418563842773
+      ],
+      [
+        2.8558638095855713,
+        -1.3707653284072876,
+        -2.176039934158325,
+        1.9563634395599365,
+        -1.5285872220993042,
+        -0.3330778181552887,
+        0.18497706949710846,
+        0.07681424170732498,
+        0.0,
+        0.47467175126075745,
+        0.4729157090187073,
+        0.5141617655754089,
+        0.33116066455841064,
+        -0.3998278081417084,
+        0.2793126106262207,
+        -0.10555823892354965,
+        1.6010395288467407,
+        0.18365399539470673,
+        -0.21271853148937225,
+        0.7488880157470703,
+        0.0849018320441246,
+        0.06120288744568825,
+        0.5574434399604797,
+        0.6158154606819153,
+        0.602708637714386,
+        0.5248151421546936
+      ]
+    ],
+    "action_scale": [
+      [
+        0.3331928253173828,
+        0.43976452946662903,
+        0.3400048017501831,
+        0.34775054454803467,
+        1.0405478477478027,
+        0.7970841526985168,
+        0.7712619304656982,
+        0.4000000059604645,
+        0.30000001192092896,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.3098437488079071,
+        0.42787104845046997,
+        0.36141690611839294,
+        0.3736458420753479,
+        0.889683187007904,
+        0.7716612219810486,
+        0.7712617516517639,
+        0.4000000059604645,
+        0.30000001192092896,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104
+      ],
+      [
+        0.33686941862106323,
+        0.5627396702766418,
+        0.3656504452228546,
+        0.3595278561115265,
+        0.9605516791343689,
+        0.7741689085960388,
+        0.7712619304656982,
+        0.4000000059604645,
+        0.30000001192092896,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.30516964197158813,
+        0.2885764241218567,
+        0.3630601763725281,
+        0.38474079966545105,
+        0.861674427986145,
+        0.924211859703064,
+        0.7712618112564087,
+        0.4000000059604645,
+        0.30000001192092896,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104
+      ],
+      [
+        0.3364962935447693,
+        0.5498411655426025,
+        0.36276063323020935,
+        0.35595864057540894,
+        0.9818399548530579,
+        0.7739219665527344,
+        0.7712616324424744,
+        0.4000000059604645,
+        0.30000001192092896,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.3007304072380066,
+        0.2945823073387146,
+        0.36070647835731506,
+        0.38215458393096924,
+        0.8701052069664001,
+        0.9164301753044128,
+        0.7712616324424744,
+        0.4000000059604645,
+        0.30000001192092896,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104
+      ],
+      [
+        0.32994475960731506,
+        0.47133201360702515,
+        0.3511216342449188,
+        0.3476339280605316,
+        1.0372649431228638,
+        0.7781116366386414,
+        0.7712618112564087,
+        0.4000000059604645,
+        0.30000001192092896,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.30386975407600403,
+        0.28751349449157715,
+        0.3544612228870392,
+        0.3732653856277466,
+        0.8999853134155273,
+        0.8848062753677368,
+        0.7712618112564087,
+        0.4000000059604645,
+        0.30000001192092896,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104,
+        0.44999998807907104
+      ]
+    ],
+    "initial_std_rad": [
+      [
+        0.02518700808286667,
+        0.03324307128787041,
+        0.025701945647597313,
+        0.026287468150258064,
+        0.07865801453590393,
+        0.06025389954447746,
+        0.05830192565917969,
+        0.02500000037252903,
+        0.019999999552965164,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.023421986028552055,
+        0.03234400972723961,
+        0.02732055075466633,
+        0.028244968503713608,
+        0.0672537237405777,
+        0.05167016014456749,
+        0.0583019033074379,
+        0.02500000037252903,
+        0.019999999552965164,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.03500000014901161
+      ],
+      [
+        0.01273246668279171,
+        0.021269559860229492,
+        0.013820286840200424,
+        0.013588874600827694,
+        0.03630543872714043,
+        0.02926083281636238,
+        0.029150962829589844,
+        0.02500000037252903,
+        0.019999999552965164,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.011534327641129494,
+        0.01090716291218996,
+        0.013722384348511696,
+        0.014541834592819214,
+        0.03256823122501373,
+        0.03493192419409752,
+        0.029150955379009247,
+        0.02500000037252903,
+        0.019999999552965164,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.03500000014901161,
+        0.03500000014901161
+      ],
+      [
+        0.01695781946182251,
+        0.027709389105439186,
+        0.018281416967511177,
+        0.017938630655407906,
+        0.04948008432984352,
+        0.03900200128555298,
+        0.03886793181300163,
+        0.019999999552965164,
+        0.05999999865889549,
+        0.06000000238418579,
+        0.06000000238418579,
+        0.06000000238418579,
+        0.06000000238418579,
+        0.015155387111008167,
+        0.01484555285423994,
+        0.018177898600697517,
+        0.019258780404925346,
+        0.04384918138384819,
+        0.046183738857507706,
+        0.03711968660354614,
+        0.019999999552965164,
+        0.05999999865889549,
+        0.06000000238418579,
+        0.06000000238418579,
+        0.06000000238418579,
+        0.06000000238418579
+      ],
+      [
+        0.004999999888241291,
+        0.004999999888241291,
+        0.004999999888241291,
+        0.004999999888241291,
+        0.010454647243022919,
+        0.007842627353966236,
+        0.007773587480187416,
+        0.00800000037997961,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.004999999888241291,
+        0.004999999888241291,
+        0.004999999888241291,
+        0.004999999888241291,
+        0.00907099898904562,
+        0.008918008767068386,
+        0.007773587480187416,
+        0.00800000037997961,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164
+      ]
+    ],
+    "strict_stage4_palms": false,
+    "holding_contract": {
+      "contact": "palm_plus_thumb_side_per_hand",
+      "seconds": 3.0,
+      "valid_fraction": 0.95,
+      "max_contact_gap_seconds": 0.1,
+      "xy": 0.18,
+      "height": 0.12,
+      "tilt": 0.4,
+      "yaw": 0.7,
+      "speed": 0.12,
+      "spin": 0.8,
+      "hard_speed": 0.35,
+      "hard_spin": 2.0,
+      "clearance": 0.035,
+      "table_weight_fraction": 0.05
+    },
+    "holding_seconds": [
+      0.3,
+      0.3,
+      0.5,
+      3.0
+    ],
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "seed_states_only_from_probes": false,
+    "pretrained_weights_loaded": true,
+    "imitation": false,
+    "migration": {
+      "parent_iteration": 2200,
+      "parent_recipe": "sidemove-joint-lhtb-v1",
+      "transferred_stages": [
+        1,
+        2,
+        3
+      ],
+      "fresh_actor_critic_stages": [
+        4
+      ],
+      "stage4_action_bias": "measured Stage3 terminal medoid",
+      "copied_probe_weights": false,
+      "imitation": false,
+      "stage4_initial_sha256": "87a13f9844d4edcbc58d0e08a85ec3612a9ff8c1e7f551bf9d1dfa6af5773243",
+      "retained_stage_sha256": [
+        "b02e68cb4329cbd2bb5d3175242cc32b39a2c2733f950a1ad231da4fa43e8b7b",
+        "1e1e0b14db0d89fb7d3d89f0e11db587051d245767b437f51a66a53df8466e6f",
+        "f54b97dbb35ada4a8ac05b3feb289b3a8be5adcbeb4f037b7a34d461fd4e01e3"
+      ],
+      "parent_path": "/home/xb/dexlab-ar5-experiments/sidemove-joint-sidehold-20261111-v2/inputs/parent-u2200.pt",
+      "parent_sha256": "dadacb6a57b6809fb6772f00e4462a68f47821945fe1f99c2bb3493803aa834d"
+    },
+    "transferred_stages": [
+      1,
+      2,
+      3
+    ],
+    "fresh_stages": [
+      4
+    ]
+  },
+  "deterministic": {
+    "kind": "stratified held-out skill starts",
+    "seed": 20361116,
+    "candidates": 2048,
+    "successes": 2006,
+    "failures": 0,
+    "success_rate": 0.9794921875,
+    "object_write_attempts": 0,
+    "strict_stage4_palms": false,
+    "action_mode": "deterministic mean",
+    "holding_valid_samples": 143,
+    "holding_max_gap_samples": 5,
+    "stages": {
+      "0": {
+        "candidates": 512,
+        "successes": 512,
+        "mean_max_progress": 0.9741237759590149,
+        "groups": {
+          "0": {
+            "candidates": 512,
+            "successes": 512
+          }
+        },
+        "palm_seen_each": [
+          0,
+          512
+        ]
+      },
+      "1": {
+        "candidates": 512,
+        "successes": 483,
+        "mean_max_progress": 0.9502451419830322,
+        "groups": {
+          "0": {
+            "candidates": 256,
+            "successes": 256
+          },
+          "1": {
+            "candidates": 256,
+            "successes": 227
+          }
+        },
+        "palm_seen_each": [
+          0,
+          231
+        ]
+      },
+      "2": {
+        "candidates": 512,
+        "successes": 512,
+        "mean_max_progress": 0.7089457511901855,
+        "groups": {
+          "1": {
+            "candidates": 512,
+            "successes": 512
+          }
+        },
+        "palm_seen_each": [
+          0,
+          512
+        ]
+      },
+      "3": {
+        "candidates": 512,
+        "successes": 499,
+        "mean_max_progress": 0.9989891052246094,
+        "groups": {
+          "1": {
+            "candidates": 512,
+            "successes": 499
+          }
+        },
+        "palm_seen_each": [
+          0,
+          512
+        ]
+      }
+    },
+    "training_state_restore_max_error": 0.0
+  },
+  "noisy": {
+    "kind": "stratified held-out skill starts",
+    "seed": 20361116,
+    "candidates": 2048,
+    "successes": 2016,
+    "failures": 0,
+    "success_rate": 0.984375,
+    "object_write_attempts": 0,
+    "strict_stage4_palms": false,
+    "action_mode": "training Gaussian noise",
+    "holding_valid_samples": 143,
+    "holding_max_gap_samples": 5,
+    "stages": {
+      "0": {
+        "candidates": 512,
+        "successes": 511,
+        "mean_max_progress": 0.9739657640457153,
+        "groups": {
+          "0": {
+            "candidates": 512,
+            "successes": 511
+          }
+        },
+        "palm_seen_each": [
+          0,
+          512
+        ]
+      },
+      "1": {
+        "candidates": 512,
+        "successes": 507,
+        "mean_max_progress": 0.955520749092102,
+        "groups": {
+          "0": {
+            "candidates": 256,
+            "successes": 256
+          },
+          "1": {
+            "candidates": 256,
+            "successes": 251
+          }
+        },
+        "palm_seen_each": [
+          0,
+          255
+        ]
+      },
+      "2": {
+        "candidates": 512,
+        "successes": 512,
+        "mean_max_progress": 0.7109739780426025,
+        "groups": {
+          "1": {
+            "candidates": 512,
+            "successes": 512
+          }
+        },
+        "palm_seen_each": [
+          0,
+          512
+        ]
+      },
+      "3": {
+        "candidates": 512,
+        "successes": 486,
+        "mean_max_progress": 0.9989949464797974,
+        "groups": {
+          "1": {
+            "candidates": 512,
+            "successes": 486
+          }
+        },
+        "palm_seen_each": [
+          0,
+          512
+        ]
+      }
+    },
+    "training_state_restore_max_error": 0.0
+  },
+  "full_chain": {
+    "kind": "full chain without reset",
+    "seed": 20461116,
+    "candidates": 256,
+    "successes": 255,
+    "failures": 0,
+    "success_rate": 0.99609375,
+    "object_write_attempts": 0,
+    "strict_stage4_palms": false,
+    "action_mode": "deterministic mean",
+    "holding_valid_samples": 143,
+    "holding_max_gap_samples": 5,
+    "entered": [
+      256,
+      256,
+      256,
+      256
+    ],
+    "stage_completions": [
+      256,
+      256,
+      256,
+      255
+    ],
+    "training_state_restore_max_error": 0.0
+  }
+}

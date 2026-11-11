@@ -1,4 +1,31 @@
-# SideMove / Joint LHTB Training
+# SideMove / Joint Training
+
+## Current deployment and frozen BBC
+
+The current RTX 4090 deployment is [SideHold v2](SideHold-v2/README.md), with palm **or spatially verified thumb side contact** and a 3 s holding window requiring at least 95% valid samples and no contact gap longer than 100 ms. The historical strict-palm experiment below remains documented separately. A [fresh random-weight replication](SideHold-v2/RandomInitialization/README.md) runs independently on the RTX 4070 Ti SUPER.
+
+The 4090 source was verified against all **60 deployed source fingerprints** on 2026-11-11. Its evaluated **U600** snapshot is archived as the Basic Behaviour Control (BBC) bundle at [`artifacts/SideMove/JointTraining/BBC-U600`](../../../artifacts/SideMove/JointTraining/BBC-U600). The receipt includes the complete deployed configuration, source and checkpoint hashes, calibrations, and evaluations. It contains four independent frozen policies, not a newly trained shared actor.
+
+| U600 evaluation | Result |
+| --- | ---: |
+| Uninterrupted deterministic global-start chains | 255 / 256 |
+| Deterministic held-out starts, stages 1 / 2 / 3 / 4 | 512 / 483 / 512 / 499 out of 512 each |
+| Object-state write attempts during chain evaluation | 0 |
+| Training physical-state restoration error after evaluation | 0 |
+
+These are rule-scheduled BBC results; they are not results for the learned TSC. The exported bundle omits optimizer state and is intended for evaluation and frozen control. U500 had been evaluated successfully but rotated out of the running checkpoint retention before export; U600 is the actual archived snapshot. Existing training continues independently of this immutable export.
+
+Reproduce the deployed joint training from random weights with:
+
+```bash
+python scripts/side_move/joint.py train --headless \
+  --config configs/SideMoveJointSideHoldRandom.json --num-envs 4096 \
+  --output outputs/sidemove/joint/sidehold-random
+```
+
+The separate `Hybrid` branch adds task-specific control over this BBC; see its root README for the algorithm and training command.
+
+## Original strict-palm experiment
 
 Train **Push/Receive → Open/Insert → Lift → Hold** in one vectorized native PhysX environment pool. This implementation adapts the user-owned [LHTB algorithm](https://github.com/jiamandu/LHTB/blob/main/docs/algorithm.md), pinned to `e698aed02980aa5e02ab99617c601c8c020332ea`, to the AR5/B06 robot and the validated SideMove probes.
 
