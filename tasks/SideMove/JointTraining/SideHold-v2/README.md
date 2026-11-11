@@ -81,3 +81,18 @@ After the three local PPO updates, matched held-out holding evaluation passed **
 The isolated user unit is `ar5-sidemove-joint-sidehold-20261111-v2.service`; the run root is `/home/xb/dexlab-ar5-experiments/sidemove-joint-sidehold-20261111-v2`. Source commit `edd67bb2b437e03457d18ac2d6f007e4b3a1c81a`, all 60 source fingerprints, the robot USD, bank and parent checkpoint were verified before launch. The original 4070 source fingerprint remains unchanged and its learner remains active. The pre-existing inference process retains PID 3041192 and its original start time.
 
 At the recorded U7 startup snapshot, the new run had collected 1,835,008 transitions, used about 6.5 GiB for its process and left about 17 GiB GPU memory free. Early Stage4 training success was 87.6% overall, including 94.2% on direct physical handoffs. These are early rolling training statistics, not a final 4090 evaluation. The [startup receipt](../../../../reports/SideMoveJointSideHold-v2-startup.json) records initialization, resource use and both preserved processes.
+
+## SSH logout persistence and U49 recovery
+
+The initial deployment missed **user lingering**. At 10:20:28 on 2026-11-11 the last SSH session disconnected; at 10:20:39 logind stopped the entire `xb` user manager because `Linger=no`. The transient training unit received SIGTERM and saved a complete U49 checkpoint normally. This was a deployment error, not a PPO crash, GPU-memory failure or completed training budget.
+
+Recovery enables `loginctl enable-linger xb` and installs a persistent unit under `~/.config/systemd/user`, enabled for `default.target`. The [unit](deployment/ar5-sidemove-joint-sidehold-20261111-v2.service) uses `Restart=on-failure` and the [resume worker](deployment/worker-resume.sh) loads `training/latest.pt`; it does not rerun `--fork-from` or reinitialize Stage4. The U49 checkpoint and original metadata are archived before recovery. The inference process and 4070 learner remain untouched. These files document this host's paths; adjust them when deploying elsewhere.
+
+A real logout test closed the sole SSH control connection, waited 20 seconds, then reconnected. The user-manager PID, training PID and invocation ID were unchanged; training advanced **U53 → U55** with zero service restarts. This validates the previously failing condition. The [recovery receipt](../../../../reports/SideMoveJointSideHold-v2-recovery.json) records the checkpoint checksum, persistence settings and before/after state. Training counters and optimizers resume; ongoing simulator episodes reset normally, and the existing per-process full-chain counters begin anew after restart.
+
+```bash
+loginctl enable-linger xb
+systemctl --user daemon-reload
+systemctl --user enable --now ar5-sidemove-joint-sidehold-20261111-v2.service
+systemctl --user status ar5-sidemove-joint-sidehold-20261111-v2.service
+```

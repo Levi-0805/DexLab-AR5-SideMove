@@ -1,0 +1,18 @@
+[Unit]
+Description=SideMove joint Stage4 side-support retention v2 (persistent resume)
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=/home/xb/dexlab-ar5-experiments/sidemove-joint-sidehold-20261111-v2/source
+ExecStart=/bin/bash /home/xb/dexlab-ar5-experiments/sidemove-joint-sidehold-20261111-v2/worker-resume.sh
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=120
+KillMode=control-group
+Nice=10
+OOMScoreAdjust=500
+
+[Install]
+WantedBy=default.target
