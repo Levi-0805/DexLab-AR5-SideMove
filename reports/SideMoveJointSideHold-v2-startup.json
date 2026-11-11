@@ -1304,5 +1304,15 @@
     "source_unchanged": true
   },
   "captured_at_iso": "2026-11-11T10:09:05.312352+08:00",
-  "deployed_source_commit": "edd67bb2b437e03457d18ac2d6f007e4b3a1c81a"
+  "deployed_source_commit": "edd67bb2b437e03457d18ac2d6f007e4b3a1c81a",
+  "holding_exploration_calibration": {
+    "nominal_arm_budget_parameter_mm": 4.0,
+    "existing_joint_floor_rad": 0.005,
+    "initial_ready_jacobian_rms_mm_per_arm": [
+      4.8757862076614,
+      5.316753243126096
+    ],
+    "supported_grasp_factor_min": 0.5,
+    "explanation": "The existing 5 mrad per-joint floor raises the nominal 4 mm budget. These are initial Jacobian-based RMS values, not measured physical motion or an action filter."
+  }
 }
