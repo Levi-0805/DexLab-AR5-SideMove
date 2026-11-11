@@ -1,19 +1,18 @@
 """A single full-task MDP over four immutable native BBCs."""
 import torch
-from ..joint import holding
 from ..joint.state import capture
-from .control import Transition
 
 
 class HybridEnv:
-    observation_dim=408
+    observation_dim=354
     def __init__(self,joint,bbc,seed=20261118):
         self.env=joint;self.bbc=bbc;self.n=joint.num_envs;self.device=joint.device
-        self.control=Transition(self.n,self.device,joint.base.limits)
+        self.skill=torch.full((self.n,),-1,dtype=torch.long,device=self.device)
+        self.command_velocity=torch.zeros(self.n,26,device=self.device)
+        self.switch_age=torch.zeros(self.n,device=self.device)
         self.best=torch.zeros(self.n,4,device=self.device)
         self.age=torch.zeros(self.n,device=self.device,dtype=torch.long)
         self.origin=torch.zeros_like(self.age);self.reset_index=self.origin.clone()
-        self.force=torch.ones(self.n,dtype=torch.bool,device=self.device)
         self.generator=torch.Generator().manual_seed(seed)
         self.episodes=torch.zeros(4,dtype=torch.long);self.wins=self.episodes.clone()
         self.milestones=torch.zeros(4,dtype=torch.long)
@@ -37,20 +36,19 @@ class HybridEnv:
                     states[chosen]=ring[pick]
         e.restore(states,ids,stage.to(self.device))
         self.origin[ids]=stage.to(self.device);self.reset_index[ids]=ix.to(self.device)
-        self.control.reset(ids,e.base.targets[ids]);self.age[ids]=0;self.force[ids]=True
+        self.skill[ids]=-1;self.command_velocity[ids]=0;self.switch_age[ids]=0;self.age[ids]=0
         self.best[ids]=0
         score=self.scores(e.state());self.best[ids,e.stage[ids]]=score[ids]
         return self.observation()
 
     def observation(self,state=None):
-        e=self.env;c=self.control
+        e=self.env
         history=e.hold_window.history.roll(-e.hold_window.cursor,dims=1).float()
-        last=torch.nn.functional.one_hot(c.skill.clamp_min(0),4).float()*(c.skill>=0)[:,None]
-        out=torch.cat((e.observation(state),last,c.velocity/2,self.best,
-            (self.age/1800)[:,None],(c.switch_age/1.)[:,None],history,
+        last=torch.nn.functional.one_hot(self.skill.clamp_min(0),4).float()*(self.skill>=0)[:,None]
+        out=torch.cat((e.observation(state),last,self.command_velocity/2,self.best,
+            (self.age/1800)[:,None],self.switch_age[:,None],history,
             (e.hold_window.count/150)[:,None],(e.hold_window.gap/5)[:,None],
-            c.start/torch.pi,c.start_velocity/2,(c.duration/.08)[:,None],
-            (c.elapsed/.08)[:,None],(self.origin/3)[:,None]),-1)
+            (self.origin/3)[:,None]),-1)
         assert out.shape[1]==self.observation_dim
         return out.clamp(-10,10)
 
@@ -66,17 +64,24 @@ class HybridEnv:
         scores=torch.stack((push,insert,lift,hold),-1)
         return scores.gather(1,e.stage[:,None]).squeeze(1)
 
-    def select(self,ids,skills,parameters):
-        changed=self.control.select(ids,skills,parameters,self.force[ids])
-        self.force[ids]=False
+    def select(self,ids,skills):
+        changed=self.skill[ids]!=skills
+        self.switch_age[ids[changed]]=0
+        self.skill[ids]=skills
         return changed
 
     @torch.no_grad()
-    def tick(self,hard=False):
-        e=self.env;c=self.control;phase=e.stage.clone()
-        targets=self.bbc.targets(e,c.skill)
-        q,accel=c.step(targets,hard=hard)
+    def tick(self):
+        e=self.env;phase=e.stage.clone()
+        if ((self.skill<0)|(self.skill>3)).any():raise RuntimeError('Select a BBC before advancing physics')
+        q=self.bbc.targets(e,self.skill)
+        velocity=(q-e.base.targets)/.02
+        accel=(velocity-self.command_velocity)/.02
+        self.command_velocity=velocity;self.switch_age+=.02
+        # Direct BBC command: this is only a unit conversion for JointEnv's
+        # stage-normalized API. No interpolation, filter or added action exists.
         _,success,failed,timeout,info=e.advance(q/e.scale[phase])
+        direct_error=(e.base.targets-q).abs().amax(-1)
         self.age+=1
         valid=success&~failed
         final=valid&(phase==3)
@@ -99,11 +104,12 @@ class HybridEnv:
                     self.online[k+1].append(capture(e.base,ids))
                     # Batches are capped without altering any captured state.
                     while len(self.online[k+1])>1 and sum(len(x) for x in self.online[k+1][1:])>=8192:self.online[k+1].pop(0)
-                e.enter(ids,torch.full_like(ids,k+1));self.force[ids]=True
+                e.enter(ids,torch.full_like(ids,k+1))
                 self.best[ids,k+1]=self.scores(e.state())[ids]
         self.milestones[3]+=int(final.sum())
         return self.observation(),reward,done,dict(final=final,phase=phase,milestone=milestone,
-            state=info['state'],terms=terms,acceleration=accel,gate=info['gate'])
+            state=info['state'],terms=terms,acceleration=accel,gate=info['gate'],
+            direct_command_max_error=direct_error)
 
     def record(self,ids,success):
         o=self.origin[ids].cpu()

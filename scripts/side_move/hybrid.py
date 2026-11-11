@@ -1,4 +1,4 @@
-"""Train or evaluate a learned hybrid TSC over immutable SideMove BBCs."""
+"""Train or evaluate a discrete TSC that directly selects frozen SideMove BBCs."""
 import argparse
 import json
 import os
@@ -15,8 +15,6 @@ def main():
     p.add_argument('--num-envs',type=int)
     p.add_argument('--control-steps',type=int)
     p.add_argument('--checkpoint',type=Path)
-    p.add_argument('--hard-switch',action='store_true')
-    p.add_argument('--transition-seconds',type=float,default=.04)
     from isaaclab.app import AppLauncher
     AppLauncher.add_app_launcher_args(p)
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)

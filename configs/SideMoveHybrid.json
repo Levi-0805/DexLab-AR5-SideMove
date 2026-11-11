@@ -1,5 +1,5 @@
 {
-  "recipe": "sidemove-hybrid-mpdqn-v1",
+  "recipe": "sidemove-hybrid-dqn-direct-v2",
   "seed": 20261118,
   "num_envs": 1024,
   "bbc_path": "artifacts/SideMove/JointTraining/BBC-U600/policy.pt",
@@ -13,16 +13,14 @@
   "warmup_decisions": 16384,
   "batch_size": 1024,
   "gradient_steps": 4,
-  "actor_lr": 0.0001,
   "critic_lr": 0.0003,
   "target_tau": 0.005,
   "epsilon_start": 0.25,
   "epsilon_end": 0.02,
   "epsilon_decisions": 2000000,
-  "parameter_noise": 0.1,
   "log_every": 250,
-  "save_every": 5000,
-  "eval_every": 10000,
+  "save_every": 1000,
+  "eval_every": 5000,
   "eval_envs": 64,
   "min_free_gpu_gb": 10
 }

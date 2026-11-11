@@ -12,7 +12,7 @@ from ..joint.runner import load_banks,atomic_json,save
 from ..joint.state import capture
 from .bbc import FrozenBBC,views
 from .env import HybridEnv
-from .mpdqn import Agent,Replay
+from .dqn import Agent,Replay
 
 
 def setup(cfg,n,device):
@@ -28,7 +28,7 @@ def setup(cfg,n,device):
 
 
 @torch.no_grad()
-def evaluate(h,payload,agent=None,rule=False,hard=False,seconds=.04,count=64,decision_ticks=10):
+def evaluate(h,payload,agent=None,rule=False,count=64,decision_ticks=10):
     """Distinct held-out global starts; no reset, state restore, or hidden router.
 
     Reuses training rows but restores full physical AND task/scheduler/RNG state.
@@ -39,14 +39,14 @@ def evaluate(h,payload,agent=None,rule=False,hard=False,seconds=.04,count=64,dec
     estate={k:v.clone() for k,v in vars(e).items() if torch.is_tensor(v)}
     bstate={k:getattr(e.base,k).clone() for k in ('age','dwell','had_push','had_receive','actions')}
     hstate={k:v.clone() for k,v in vars(h).items() if torch.is_tensor(v)}
-    cstate={k:v.clone() for k,v in vars(h.control).items() if torch.is_tensor(v)}
     window=e.hold_window.state_dict();rng=torch.get_rng_state();crng=torch.cuda.get_rng_state_all()
     oldcollect=getattr(h,'collect_online',True);h.collect_online=False
     count=min(count,n)
     if count>len(payload['holdout'][0]):raise ValueError('Evaluation count exceeds distinct held-out starts')
     states=payload['holdout'][0,torch.arange(n)%count]
     e.restore(states,ids,torch.zeros(n,dtype=torch.long,device=dev))
-    h.control.reset(ids,e.base.targets);h.age.zero_();h.origin.zero_();h.best.zero_();h.force.fill_(True)
+    h.skill.fill_(-1);h.command_velocity.zero_();h.switch_age.zero_()
+    h.age.zero_();h.origin.zero_();h.best.zero_()
     h.best[:,0]=h.scores(e.state())
     active=torch.arange(n,device=dev)<count;won=torch.zeros_like(active)
     failed=torch.zeros_like(active);due=torch.ones_like(active);remaining=torch.zeros_like(h.age)
@@ -56,20 +56,22 @@ def evaluate(h,payload,agent=None,rule=False,hard=False,seconds=.04,count=64,dec
     def forbidden(*args,**kwargs):writes[0]+=1;raise RuntimeError('Object assistance during TSC evaluation')
     for k in names:setattr(box,k,forbidden)
     switch_count=torch.zeros(n,device=dev);vel=[];acc=[];contactloss=[];completions=torch.zeros(4,dtype=torch.long)
+    direct_error=0.
     try:
         for tick in range(1800):
-            choose=(due|h.force).nonzero().flatten()
+            choose=due.nonzero().flatten()
             if len(choose):
                 if rule:
-                    skills=e.stage[choose];param=torch.full((len(choose),),max(-1.,min(1.,(seconds-.02)/.03-1)),device=dev)
+                    skills=e.stage[choose]
                 else:
-                    skill,params=agent.act(h.observation()[choose]);skills=skill;param=params.gather(1,skill[:,None]).squeeze(1)
-                changes=h.select(choose,skills,param);switch_count[choose]+=changes.float()
+                    skills=agent.act(h.observation()[choose])
+                changes=h.select(choose,skills);switch_count[choose]+=changes.float()
                 remaining[choose]=decision_ticks
-            obs,reward,done,info=h.tick(hard=hard);remaining-=1
+            obs,reward,done,info=h.tick();remaining-=1
+            direct_error=max(direct_error,float(info['direct_command_max_error'].max()))
             selected=active.clone()
             if selected.any():
-                vel.append(h.control.velocity[selected].abs().flatten().cpu())
+                vel.append(h.command_velocity[selected].abs().flatten().cpu())
                 acc.append(info['acceleration'][selected].abs().flatten().cpu())
                 s=info['state'];need=selected&(info['phase']>=2)
                 if need.any():contactloss.append((s['bottom_load'][need]<.07*s['weight'][need,None]).any(-1).float().cpu())
@@ -80,7 +82,7 @@ def evaluate(h,payload,agent=None,rule=False,hard=False,seconds=.04,count=64,dec
         result=dict(kind='rule BBC baseline' if rule else 'learned TSC',candidates=count,successes=int(won.sum()),
             failures=int(failed.sum()),timeouts=int(active.sum()),full_chain_rate=float(won.sum()/count),
             stage_completions=completions.tolist(),control_ticks=tick+1,object_write_attempts=writes[0],
-            hard_switch=hard,transition_seconds=seconds if rule else None,
+            direct_switch=True,continuous_action_parameters=0,direct_command_max_error_rad=direct_error,
             mean_switches=float(switch_count[:count].mean()),
             command_velocity_p95=float(torch.quantile(torch.cat(vel),.95)),
             command_acceleration_p95=float(torch.quantile(torch.cat(acc),.95)),
@@ -92,7 +94,6 @@ def evaluate(h,payload,agent=None,rule=False,hard=False,seconds=.04,count=64,dec
         for k,v in bstate.items():setattr(e.base,k,v)
         e.hold_window.load_state_dict(window)
         for k,v in hstate.items():setattr(h,k,v)
-        for k,v in cstate.items():setattr(h.control,k,v)
         h.collect_online=oldcollect
         torch.set_rng_state(rng);torch.cuda.set_rng_state_all(crng)
     error=float((capture(e.base,ids)-physical).abs().max())
@@ -132,7 +133,8 @@ def run(args,cfg):
         bbc_frozen=all(not p.requires_grad for p in h.bbc.bundle.parameters()),
         tsc_random_initialization=not bool(args.checkpoint),bbc_noise=False,
         rule_scheduler_used_for_training=False,task_observation_dim=h.observation_dim,
-        reference='PA-MDP cb7254b272c3149642609d471ec7cfe83f5825fa; MP-DQN 1905.04388')
+        algorithm='Double DQN',q_outputs=4,tsc_optimizers=1,transition_module=False,continuous_action_parameters=0,
+        reference='Double DQN 1509.06461; PA-MDP cb7254b reviewed as action-space context')
     atomic_json(args.output/'manifest.json',manifest)
     start_tick=0;decisions=0
     if args.checkpoint:
@@ -144,14 +146,14 @@ def run(args,cfg):
         torch.set_rng_state(c['rng'].cpu());torch.cuda.set_rng_state_all([s.cpu() for s in c['cuda_rng']])
         # Learner resume deliberately starts fresh physical episodes and replay.
     if args.mode=='baseline':
-        result=evaluate(h,payload,rule=True,hard=args.hard_switch,seconds=args.transition_seconds,decision_ticks=cfg['decision_ticks'])
+        result=evaluate(h,payload,rule=True,decision_ticks=cfg['decision_ticks'])
         atomic_json(args.output/'baseline.json',result);print('HYBRID BASELINE',json.dumps(result),flush=True);return
     if args.mode=='evaluate':
         if not args.checkpoint:raise ValueError('A trained TSC checkpoint is required')
         result=evaluate(h,payload,agent=agent,decision_ticks=cfg['decision_ticks']);atomic_json(args.output/'evaluation.json',result)
         print('HYBRID EVALUATION',json.dumps(result),flush=True);return
     replay=Replay(cfg['replay_capacity'],h.observation_dim,args.device)
-    obs=h.observation();pending=obs.clone();params=torch.zeros(n,4,device=args.device)
+    obs=h.observation();pending=obs.clone()
     skills=torch.zeros(n,dtype=torch.long,device=args.device)
     returns=torch.zeros(n,device=args.device);duration=skills.clone();remaining=skills.clone()
     gamma=cfg['gamma_per_decision']**(1/cfg['decision_ticks'])
@@ -160,7 +162,7 @@ def run(args,cfg):
     signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
     limit=args.control_steps or (50 if args.mode=='check' else cfg['control_steps'])
     total=time.monotonic();last=total;stats={};selections=torch.zeros(4,dtype=torch.long,device=args.device)
-    weighted={};reward_second={};reward_count=0
+    weighted={};reward_second={};reward_count=0;direct_error=0.
     phase_terms={};phase_second={};phase_count=torch.zeros(4,device=args.device)
     def checkpoint(tick):
         fingerprint=h.bbc.fingerprint()
@@ -178,17 +180,19 @@ def run(args,cfg):
         if len(ids):
             progress=min(1.,decisions/cfg['epsilon_decisions'])
             epsilon=cfg['epsilon_start']+(cfg['epsilon_end']-cfg['epsilon_start'])*progress
-            with torch.no_grad():k,p=agent.act(obs[ids],epsilon,cfg['parameter_noise'])
-            pending[ids]=obs[ids];params[ids]=p;skills[ids]=k
-            h.select(ids,k,p.gather(1,k[:,None]).squeeze(1))
+            with torch.no_grad():k=agent.act(obs[ids],epsilon)
+            pending[ids]=obs[ids];skills[ids]=k
+            h.select(ids,k)
             remaining[ids]=cfg['decision_ticks'];returns[ids]=0;duration[ids]=0
             selections+=torch.bincount(k,minlength=4);decisions+=len(ids)
         with torch.no_grad():next_obs,reward,done,info=h.tick()
+        direct_error=max(direct_error,float(info['direct_command_max_error'].max()))
+        if direct_error>2e-6:raise AssertionError('BBC physical target was changed beyond unit-conversion roundoff')
         returns+=gamma**duration*reward;duration+=1;remaining-=1
         end=(remaining<=0)|info['milestone']|done
         ix=end.nonzero().flatten()
         if len(ix):
-            replay.add(pending[ix],skills[ix],params[ix],returns[ix],next_obs[ix],gamma**duration[ix],done[ix])
+            replay.add(pending[ix],skills[ix],returns[ix],next_obs[ix],gamma**duration[ix],done[ix])
             remaining[ix]=0
         # Preserve terminal observations in replay before any physical reset.
         ended=done.nonzero().flatten()
@@ -209,6 +213,7 @@ def run(args,cfg):
                 episodes_by_origin=h.episodes.tolist(),wins_by_origin=h.wins.tolist(),
                 success_by_origin=(h.wins/h.episodes.clamp_min(1)).tolist(),milestones=h.milestones.tolist(),
                 selected_skills=selections.tolist(),gpu_free_mb=torch.cuda.mem_get_info()[0]/2**20,
+                direct_command_max_error_rad=direct_error,
                 reward_mean={k:v/reward_count for k,v in weighted.items()},
                 reward_std={k:max(0,reward_second[k]/reward_count-(v/reward_count)**2)**.5 for k,v in weighted.items()},**stats)
             row['reward_mean_by_phase']={k:(v/phase_count.clamp_min(1)).tolist() for k,v in phase_terms.items()}
@@ -228,4 +233,4 @@ def run(args,cfg):
     if args.mode=='check':
         atomic_json(args.output/'check.json',dict(**manifest,actual_tsc_updates=agent.updates,
             bbc_unchanged=h.bbc.fingerprint()==initial,finite=bool(torch.isfinite(obs).all()),
-            replay_entries=replay.count,all_four_skills_available=True))
+            replay_entries=replay.count,all_four_skills_available=True,direct_command_max_error_rad=direct_error))
