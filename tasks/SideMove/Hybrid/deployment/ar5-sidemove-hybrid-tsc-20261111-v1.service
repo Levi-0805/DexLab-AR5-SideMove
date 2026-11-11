@@ -1,0 +1,30 @@
+[Unit]
+Description=SideMove frozen BBC / MP-DQN TSC on local RTX 5060 Ti
+After=default.target
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=/home/jiamandu/projects/DexLab-AR5-hybrid-20261111
+Environment=AR5_HYBRID_REPO=/home/jiamandu/projects/DexLab-AR5-hybrid-20261111
+Environment=AR5_HYBRID_RUN=/home/jiamandu/dexlab-ar5-experiments/sidemove-hybrid-tsc-20261111-v1
+Environment=AR5_HYBRID_PYTHON=/home/jiamandu/miniconda3/envs/env_isaaclab/bin/python
+Environment=CUDA_VISIBLE_DEVICES=GPU-4e1fef9d-da8b-b3d9-122a-9e27eba02e8c
+Environment=OMNI_KIT_ACCEPT_EULA=YES
+Environment=ACCEPT_EULA=Y
+Environment=ISAACSIM_ACCEPT_EULA=Y
+Environment=OMP_NUM_THREADS=4
+Environment=MKL_NUM_THREADS=4
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/jiamandu/projects/DexLab-AR5-hybrid-20261111/tasks/SideMove/Hybrid/deployment/worker-resume.sh
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=180
+Nice=5
+OOMScoreAdjust=400
+StandardOutput=append:/home/jiamandu/dexlab-ar5-experiments/sidemove-hybrid-tsc-20261111-v1/worker.log
+StandardError=append:/home/jiamandu/dexlab-ar5-experiments/sidemove-hybrid-tsc-20261111-v1/worker.log
+
+[Install]
+WantedBy=default.target
