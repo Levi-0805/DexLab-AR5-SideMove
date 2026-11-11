@@ -181,3 +181,10 @@ completed every subsequent physical milestone. Actual command targets matched
 the BBC's decoded targets exactly on this baseline, with zero object writes,
 zero lift/hold underside-contact loss and zero physical restoration error.
 This is a frozen-BBC feasibility result, not the new TSC's learned success rate.
+
+The [startup receipt](../../../reports/SideMoveHybrid/startup.json) verifies a
+fresh empty TSC Adam state, online/target Q equality at initialization, empty
+new successor buffers, matching source hashes, an active v2 service and the
+stopped/disabled v1 service. At tick 500 the new learner had performed **136 Q
+updates**, with wins by reset origin `[0,2,4,4]`. Full global-start success was
+still zero; these early exploration outcomes are not a convergence result.
