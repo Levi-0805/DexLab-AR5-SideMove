@@ -9,12 +9,13 @@ from ..stage2_probe import logic as s2
 from ..lift_probe import logic as lift
 from ..stage3_probe_v1_side import logic as s3
 from .state import DWELL, SECONDS, capture, unpack
+from . import holding
 
 
 class JointEnv:
     observation_dim=165
 
-    def __init__(self,num_envs=2048,device='cuda:0',seed=20261115,banks=None):
+    def __init__(self,num_envs=2048,device='cuda:0',seed=20261115,banks=None,holding_ready=None):
         self.base=Stage1Env(num_envs,device,seed,reward_version='v7')
         self.num_envs,self.device,self.seed=num_envs,device,seed
         b=self.base
@@ -29,6 +30,9 @@ class JointEnv:
         self.bank_index=torch.zeros_like(self.stage)
         self.bank_group=torch.full_like(self.stage,-1)
         self.banks=banks
+        self.holding_ready=holding_ready
+        self.side_hold=holding_ready is not None
+        self.hold_window=holding.HoldWindow(num_envs,device) if self.side_hold else None
         self.completed=[]
         self.chain_attempts=self.chain_successes=0
         self.dwell_required=torch.tensor(DWELL,device=device)
@@ -47,13 +51,15 @@ class JointEnv:
                     sl=slice(i*13,i*13+7);T,_=kin.fk_jac(q[None,sl])
                     q[sl]=kin.solve(q[None,sl],T[:,:3,3]+q.new_tensor([0.,-.020,0.]),T[:,:3,:3],iterations=16)[0][0]
             readies.append(q)
+        if self.side_hold:readies[3]=torch.tensor(self.holding_ready,device=self.device)
         scales,stds,levers=[],[],[]
         original=b.ready.clone();original_noise=b.arm_noise_mm
         for k,ready in enumerate(readies):
-            b.ready=ready;b.arm_noise_mm=(30.,15.,20.,8.)[k]
+            b.ready=ready;b.arm_noise_mm=(30.,15.,20.,4. if self.side_hold else 8.)[k]
             scale,std,lever=Stage1Env.calibrate_actions(b)
             if k>=2:
                 hand=std.new_tensor([.020,.060,.060,.060,.060,.060] if k==2 else [.012,.040,.035,.035,.035,.035])
+                if k==3 and self.side_hold:hand=std.new_tensor([.008,.020,.020,.020,.020,.020])
                 for offset in (7,20):std[offset:offset+6]=hand/scale[offset:offset+6]
             scales.append(scale);stds.append(std);levers.append(lever)
         b.ready=original;b.arm_noise_mm=original_noise
@@ -64,6 +70,7 @@ class JointEnv:
         """Set skill references only. Never advance or overwrite physics."""
         b=self.base
         self.stage[ids]=stages.clone()
+        if self.hold_window is not None:self.hold_window.reset(ids)
         b.age[ids]=0;b.dwell[ids]=0;b.had_push[ids]=False;b.had_receive[ids]=False
         self.opened[ids]=False
         state=b.state()
@@ -156,7 +163,11 @@ class JointEnv:
             com=b.table.data.root_pos_w[:,1]-origin-.320-(b.box.data.root_pos_w[:,1]-origin)
         else:com=s['com_edge']
         x=((com+.100)/.110).clamp(0,1)
-        return torch.where(self.stage==0,1-.8*x.square()*(3-2*x),1.)
+        factor=torch.where(self.stage==0,1-.8*x.square()*(3-2*x),1.)
+        if self.side_hold:
+            s=self.state() if s is None else s
+            factor=torch.where(self.stage==3,holding.noise_factor(s),factor)
+        return factor
 
     def advance(self,actions):
         """Advance native physics once; return the pre-handoff skill outcome."""
@@ -174,6 +185,12 @@ class JointEnv:
         gate=gates.gather(1,self.stage[:,None]).squeeze(1)
         b.dwell=torch.where(gate,b.dwell+1,0)
         success=b.dwell>=self.dwell_required[self.stage]
+        if self.side_hold:
+            hard,soft=holding.gates(s);active=self.stage==3
+            held=self.hold_window.update(hard,soft,active)
+            gate=torch.where(active,hard&soft,gate)
+            b.dwell=torch.where(active,self.hold_window.elapsed,b.dwell)
+            success=torch.where(active,held,success)
         q=b.robot.data.joint_pos[:,b.ids]
         finite=torch.isfinite(b.robot.data.joint_pos).all(-1)
         finite &= ((q>=b.limits[:,0]-.15)&(q<=b.limits[:,1]+.15)).all(-1)
@@ -185,7 +202,8 @@ class JointEnv:
             if not len(ids):continue
             state={name:value[ids] for name,value in s.items()}
             arguments=(state,b.robot.data.joint_vel[ids][:,b.ids],success[ids],(failed|(timeout&~success))[ids])
-            r,t=(s1.reward_v7(*arguments) if k==0 else s2.reward(*arguments) if k==1 else lift.reward(*arguments,k+1))
+            r,t=(s1.reward_v7(*arguments) if k==0 else s2.reward(*arguments) if k==1 else
+                 holding.reward(*arguments) if k==3 and self.side_hold else lift.reward(*arguments,k+1))
             reward[ids]=r;progress[ids]=t['progress']
             terms[k]={name:torch.stack((value.sum(),value.square().sum(),value.new_tensor(len(ids)))).detach() for name,value in t.items()}
         return reward,success,failed,timeout,dict(state=s,gate=gate,progress=progress,terms=terms)

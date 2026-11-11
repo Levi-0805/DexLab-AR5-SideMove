@@ -15,9 +15,12 @@ def main():
     p.add_argument('--num-envs',type=int)
     p.add_argument('--updates',type=int)
     p.add_argument('--checkpoint',type=Path)
+    p.add_argument('--fork-from',type=Path,help='New side-hold experiment: retain Stage1-3, initialize Stage4 anew.')
     from isaaclab.app import AppLauncher
     AppLauncher.add_app_launcher_args(p)
-    a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
+    a=p.parse_args()
+    if a.fork_from and (a.checkpoint or a.mode!='train'):p.error('--fork-from is for a new training run, without --checkpoint')
+    a.output.mkdir(parents=True,exist_ok=True)
     cfg=json.loads(a.config.read_text());app=AppLauncher(a);status=0
     try:
         if a.mode in ('probe-chain','probe-check','build-banks'):

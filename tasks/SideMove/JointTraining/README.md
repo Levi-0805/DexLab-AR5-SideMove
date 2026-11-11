@@ -107,3 +107,7 @@ python scripts/side_move/joint.py build-banks --headless \
 ```
 
 This captures actual Stage1 and Stage3 terminals and constructs the mixed banks. A recollected file has its own checksum; update `bank_path` to that file before starting a new random run. `probe-check` compares native observations with the original probe implementations, and `probe-chain` evaluates the frozen probes without resetting between skills.
+
+## Stage4 retention follow-up
+
+The isolated [SideHold v2 experiment](SideHold-v2/README.md) addresses evolving Stage3 terminal states, palm-or-thumb holding, brief contact chatter, and matched noisy/mean-action evaluation. It forks Stage1–3 and initializes Stage4 anew; it does not modify the running original 4070 experiment.

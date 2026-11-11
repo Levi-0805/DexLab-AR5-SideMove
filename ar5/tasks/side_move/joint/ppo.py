@@ -86,8 +86,10 @@ def gae(rewards,values,boundaries,last_value,gamma=.995,lam=.95):
 class IndependentPPO:
     def __init__(self,bundle,cfg):
         self.bundle,self.cfg=bundle,cfg
+        self.base_lrs=cfg.get('actor_lr_by_stage',[cfg['actor_lr']]*4)
+        self.min_lrs=cfg.get('min_actor_lr_by_stage',[5e-6]*4)
         self.actor_params=[list(p.actor.parameters())+[p.log_std] for p in bundle.policies]
-        self.actor_opts=[torch.optim.Adam(v,lr=cfg['actor_lr'],eps=1e-5) for v in self.actor_params]
+        self.actor_opts=[torch.optim.Adam(v,lr=self.base_lrs[k],eps=1e-5) for k,v in enumerate(self.actor_params)]
         self.critic_opts=[torch.optim.Adam(p.critic.parameters(),lr=cfg['critic_lr'],eps=1e-5) for p in bundle.policies]
         self.samples=torch.zeros(4,dtype=torch.long)
         self.actor_steps=torch.zeros(4,dtype=torch.long)
@@ -103,6 +105,7 @@ class IndependentPPO:
             equivalent=float(self.samples[k])/131072
             entropy_coef=.001*max(0.,1-equivalent/500.)
             actor_opt,critic_opt=self.actor_opts[k],self.critic_opts[k]
+            minimum_lr=self.min_lrs[k]
             p.popart(batch['returns'][ids],critic_opt)
             advantages=batch['advantage'][ids]
             advantages=(advantages-advantages.mean())/advantages.std(unbiased=False).clamp_min(1e-4)
@@ -140,10 +143,10 @@ class IndependentPPO:
                             with torch.no_grad():
                                 for param,old in zip(self.actor_params[k],parameters):param.copy_(old)
                             actor_opt.load_state_dict(optimizer);rollbacks+=1
-                            if trial_lr<=5e-6:
+                            if trial_lr<=minimum_lr:
                                 for group in actor_opt.param_groups:group['lr']=trial_lr
                                 break
-                            trial_lr=max(5e-6,trial_lr*.5)
+                            trial_lr=max(minimum_lr,trial_lr*.5)
                             for group in actor_opt.param_groups:group['lr']=trial_lr
                         if not accepted:actor_stopped=True;policy=obs.new_zeros(())
                     value=p.value(obs)
@@ -155,8 +158,8 @@ class IndependentPPO:
                     nn.utils.clip_grad_norm_(p.critic.parameters(),1.);critic_opt.step();critic_steps+=1
                     losses.append((float(policy.detach()),float(loss_v.detach())))
             maximum=max(observed_kl,default=0.);lr=actor_opt.param_groups[0]['lr']
-            if maximum>2*cfg['target_kl']:lr=max(5e-6,lr/1.5)
-            elif maximum<.5*cfg['target_kl']:lr=min(cfg['actor_lr'],lr*1.05)
+            if maximum>2*cfg['target_kl']:lr=max(minimum_lr,lr/1.5)
+            elif maximum<.5*cfg['target_kl']:lr=min(self.base_lrs[k],lr*1.05)
             for group in actor_opt.param_groups:group['lr']=lr
             p.noise_ceiling_factor=2.-.8*min(1.,equivalent/1500.)
             with torch.no_grad():

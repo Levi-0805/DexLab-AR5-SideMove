@@ -14,7 +14,7 @@ def score(report):
 
 
 @torch.no_grad()
-def evaluate(env,bundle,payload,seed,chain=False):
+def evaluate(env,bundle,payload,seed,chain=False,stochastic=False):
     from .bootstrap import guards,unguard
     ids=torch.arange(env.num_envs,device=env.device)
     saved_physics=capture(env.base,ids)
@@ -23,7 +23,9 @@ def evaluate(env,bundle,payload,seed,chain=False):
     saved={name:getattr(env,name).clone() for name in names}
     base_names=('age','dwell','had_push','had_receive')
     saved_base={name:getattr(env.base,name).clone() for name in base_names}
+    saved_hold=env.hold_window.state_dict() if env.hold_window is not None else None
     rng,crng=torch.get_rng_state(),torch.cuda.get_rng_state_all()
+    if stochastic:torch.manual_seed(seed+7);torch.cuda.manual_seed_all(seed+7)
     generator=torch.Generator().manual_seed(seed)
     pools=payload['holdout'];pool_groups=payload['holdout_groups']
     states=[];stages=[];families=[]
@@ -57,7 +59,7 @@ def evaluate(env,bundle,payload,seed,chain=False):
     try:
         for _ in range(max_steps):
             old_stage=env.stage.clone();s=env.state()
-            action=bundle.act(env.observation(s),env.noise_factor(s),deterministic=True)[0]
+            action=bundle.act(env.observation(s),env.noise_factor(s),deterministic=not stochastic)[0]
             action[~alive]=env.base.targets[~alive]/env.scale[env.stage[~alive]]
             _,success,failed,timeout,info=env.advance(action)
             current=alive&success&~failed
@@ -81,7 +83,10 @@ def evaluate(env,bundle,payload,seed,chain=False):
             if not alive.any():break
         result=dict(kind='full chain without reset' if chain else 'stratified held-out skill starts',
             seed=seed,candidates=scored,successes=int(wins[:scored].sum()),failures=int(failed_ever[:scored].sum()),
-            success_rate=float(wins[:scored].float().mean()),object_write_attempts=len(attempted),strict_stage4_palms=True)
+            success_rate=float(wins[:scored].float().mean()),object_write_attempts=len(attempted),strict_stage4_palms=not env.side_hold,
+            action_mode='training Gaussian noise' if stochastic else 'deterministic mean',
+            holding_valid_samples=env.hold_window.required if env.side_hold else 150,
+            holding_max_gap_samples=env.hold_window.max_gap if env.side_hold else 0)
         if chain:
             result.update(entered=entered,stage_completions=completions)
         else:
@@ -100,6 +105,13 @@ def evaluate(env,bundle,payload,seed,chain=False):
         env.restore(saved_physics,ids,saved['stage'])
         for name,value in saved.items():getattr(env,name).copy_(value)
         for name,value in saved_base.items():getattr(env.base,name).copy_(value)
+        if saved_hold is not None:
+            env.hold_window.load_state_dict(saved_hold)
+            for name,value in saved_hold.items():
+                restored=getattr(env.hold_window,name)
+                if torch.is_tensor(value):
+                    if not torch.equal(restored,value):raise AssertionError('Holding window changed during evaluation')
+                elif restored!=value:raise AssertionError('Holding cursor changed during evaluation')
         actual=capture(env.base,ids)
         error=float((actual-saved_physics).abs().max())
         if error>5e-5:raise AssertionError(f'Training state restoration error: {error}')

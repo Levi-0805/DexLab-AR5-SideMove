@@ -12,6 +12,8 @@ from .bank import ResetBank
 from .env import JointEnv
 from .ppo import IndependentBundle,IndependentPPO,gae
 from .state import capture,STAGE_NAMES
+from . import holding
+from .migration import fork_three
 
 
 def atomic_json(path,value):
@@ -26,10 +28,12 @@ def load_banks(path):
     path=Path(path);receipt=json.loads(path.with_suffix('.json').read_text())
     if hashlib.sha256(path.read_bytes()).hexdigest()!=receipt['bank_sha256']:raise ValueError('Bank checksum mismatch')
     p=torch.load(path,map_location='cpu',weights_only=False)
-    if p['recipe']!='sidemove-joint-lhtb-v1' or not p['validated'] or p['seeds'].shape[1]<8192:
+    if p['recipe'] not in ('sidemove-joint-lhtb-v1','sidemove-joint-sidehold-v2') or not p['validated'] or p['seeds'].shape[1]<8192:
         raise ValueError('Four qualified banks of at least 8192 states required')
-    if p['provenance']['stage4_success']!='Original strict bilateral palm gate, fixed 3 seconds':
+    if p['recipe']=='sidemove-joint-lhtb-v1' and p['provenance']['stage4_success']!='Original strict bilateral palm gate, fixed 3 seconds':
         raise ValueError('Stage4 palm requirement changed')
+    if p['recipe']=='sidemove-joint-sidehold-v2' and len(p.get('holding_ready',[]))!=26:
+        raise ValueError('A measured Stage3 holding motor target is required')
     return p,receipt
 
 
@@ -88,7 +92,8 @@ def check(env,bundle,ppo,payload,output):
     result=dict(finite=True,observation_dim=env.observation_dim,actions=26,onehot=4,
         private_actor_critic_pairs=4,independent_adam_optimizers=8,handoff_physics_unchanged=True,
         partial_reset_isolated=True,critic_storage_max_error=error,standalone_export_exact=True,
-        strict_stage4_palms=True,actual_ppo_updates=stats,gpu_free_mb=torch.cuda.mem_get_info()[0]/2**20)
+        strict_stage4_palms=not env.side_hold,holding_contract=holding.CONTRACT if env.side_hold else None,
+        actual_ppo_updates=stats,gpu_free_mb=torch.cuda.mem_get_info()[0]/2**20)
     atomic_json(output/'check.json',result);print('JOINT CHECK',json.dumps(result),flush=True)
 
 
@@ -96,7 +101,8 @@ def run(args,cfg):
     torch.set_num_threads(4);torch.manual_seed(cfg['seed']);torch.cuda.manual_seed_all(cfg['seed'])
     n=args.num_envs or cfg['num_envs'];payload,receipt=load_banks(cfg['bank_path'])
     bank=ResetBank(payload['seeds'],payload['groups'],seed=cfg['seed'])
-    env=JointEnv(n,args.device,cfg['seed'],bank)
+    if cfg['recipe']!=payload['recipe']:raise ValueError('Training recipe and reset bank differ')
+    env=JointEnv(n,args.device,cfg['seed'],bank,holding_ready=payload.get('holding_ready'))
     if env.base.robot.joint_names!=payload['joint_names']:raise ValueError('Robot joint order differs from seed states')
     bundle=IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std,cfg['seed']).to(env.device)
     ppo=IndependentPPO(bundle,cfg)
@@ -108,8 +114,18 @@ def run(args,cfg):
         onehot_in_actor_and_critic=True,physics_hz=300,control_hz=50,
         action_mapping='clamp(action * per-stage scale, native joint limits), absolute from robot zero',
         ready=env.ready.tolist(),action_scale=env.scale.tolist(),initial_std_rad=(env.initial_std*env.scale).tolist(),
-        strict_stage4_palms=True,holding_seconds=[.3,.3,.5,3.],gpu=torch.cuda.get_device_name(),
-        seed_states_only_from_probes=True,pretrained_weights_loaded=False,imitation=False)
+        strict_stage4_palms=not env.side_hold,holding_contract=holding.CONTRACT if env.side_hold else None,
+        holding_seconds=[.3,.3,.5,3.],gpu=torch.cuda.get_device_name(),
+        seed_states_only_from_probes=not env.side_hold,pretrained_weights_loaded=False,imitation=False)
+    fork=getattr(args,'fork_from',None);migration=None
+    if fork:
+        if not env.side_hold:raise ValueError('The new Stage4 fork requires the side-hold recipe')
+        parent=torch.load(fork,map_location=env.device,weights_only=False)
+        migration=fork_three(bundle,ppo,bank,parent,env.scale)
+        migration.update(parent_path=str(fork),parent_sha256=hashlib.sha256(Path(fork).read_bytes()).hexdigest())
+        manifest.update(pretrained_weights_loaded=True,transferred_stages=[1,2,3],fresh_stages=[4],migration=migration,
+                        seed_states_only_from_probes=False)
+        atomic_json(args.output/'migration.json',migration)
     atomic_json(args.output/'manifest.json',manifest)
     if args.mode=='check':check(env,bundle,ppo,payload,args.output);return
     iteration=samples=0
@@ -120,6 +136,10 @@ def run(args,cfg):
         if args.mode=='train' and saved['manifest']['source_sha256']!=hashes:raise ValueError('Changed source requires a fresh learner')
         bundle.load_state_dict(saved['model']);ppo.load_state_dict(saved['ppo'])
         iteration=saved['iteration'];samples=saved['samples']
+        migration=saved['manifest'].get('migration')
+        if migration:
+            manifest.update(migration=migration,pretrained_weights_loaded=True,transferred_stages=[1,2,3],fresh_stages=[4])
+            atomic_json(args.output/'manifest.json',manifest)
         if args.mode=='train':
             bank.load_state_dict(saved['bank']);torch.set_rng_state(saved['rng'].cpu())
             torch.cuda.set_rng_state_all([v.cpu() for v in saved['cuda_rng']])
@@ -131,7 +151,8 @@ def run(args,cfg):
         atomic_json(args.output/'evaluation.json',dict(skills=skill,full_chain=chain));print('JOINT EVAL',json.dumps(dict(skills=skill,full_chain=chain)),flush=True);return
     obs=env.reset(None if args.checkpoint else cfg['seed'])
     if not args.checkpoint:
-        for k,p in enumerate(bundle.policies):p.norm.update(obs[obs[:,-4:].argmax(-1)==k,:-4])
+        for k,p in enumerate(bundle.policies):
+            if not fork or k==3:p.norm.update(obs[obs[:,-4:].argmax(-1)==k,:-4])
     stopping=False
     def stop(*unused):
         nonlocal stopping
@@ -143,7 +164,8 @@ def run(args,cfg):
     checkpoint('initial.pt' if not args.checkpoint else 'resumed.pt')
     atomic_json(args.output/'fresh-start-proof.json',dict(checkpoint=str(args.checkpoint) if args.checkpoint else None,
         iteration=iteration,samples=samples,actor_optimizer_states=[len(o.state) for o in ppo.actor_opts],
-        critic_optimizer_states=[len(o.state) for o in ppo.critic_opts],random_actor_and_critic=not bool(args.checkpoint),
+        critic_optimizer_states=[len(o.state) for o in ppo.critic_opts],random_actor_and_critic=not bool(args.checkpoint or fork),
+        migration=migration,random_stages=[4] if fork else [1,2,3,4] if not args.checkpoint else [],
         copied_probe_weights=False,initial_private_model_sha256=[hashlib.sha256(b''.join(v.detach().cpu().numpy().tobytes() for v in p.state_dict().values())).hexdigest() for p in bundle.policies]))
     from torch.utils.tensorboard import SummaryWriter
     writer=SummaryWriter(str(args.output/'tensorboard'));began=time.time();recent=[];best=(-1.,-1.,-1.)
@@ -165,6 +187,13 @@ def run(args,cfg):
                     reward_std=float(raw.std(unbiased=False)) if len(raw) else 0.,
                     rolling_episodes=len(episodes),rolling_success=sum(v[1] for v in episodes)/max(1,len(episodes)),
                     rollout_fraction=float((stage==k).float().mean()))
+                cohorts={}
+                for label,source,family in [('seed_generated',0,0),('seed_predecessor',0,1),
+                                           ('online_predecessor_bank',1,1),('physical_handoff',-1,1)]:
+                    part=[v for v in episodes if v[2]==source and v[3]==family]
+                    cohorts[label]=dict(episodes=len(part),successes=sum(v[1] for v in part),
+                                        success_rate=sum(v[1] for v in part)/len(part) if part else None)
+                groups[k]['cohorts']=cohorts
             terms_out={}
             for (k,name),values in terms.items():
                 z=torch.stack(values);count=z[:,2].sum();mean=z[:,0].sum()/count
@@ -179,6 +208,9 @@ def run(args,cfg):
             for k,row in groups.items():
                 for name,value in row.items():
                     if isinstance(value,(int,float)):writer.add_scalar(f'stage{k+1}/{name}',value,iteration)
+                for cohort,values in row['cohorts'].items():
+                    if values['success_rate'] is not None:
+                        writer.add_scalar(f'stage{k+1}/success_by_start/{cohort}',values['success_rate'],iteration)
             if iteration==1 or iteration%10==0:
                 print('JOINT',iteration,'success',[round(groups[k]['rolling_success'],3) for k in range(4)],
                     'occupancy',[round(groups[k]['rollout_fraction'],3) for k in range(4)],'sec',round(record['seconds'],2),flush=True)
@@ -192,15 +224,24 @@ def run(args,cfg):
             if cfg['eval_every'] and iteration%cfg['eval_every']==0:
                 from .evaluation import evaluate,score
                 report,obs=evaluate(env,bundle,payload,cfg['seed']+100000)
-                if iteration%(cfg['eval_every']*5)==0:
+                for k,row in report['stages'].items():
+                    writer.add_scalar(f'evaluation/stage{k+1}/deterministic',row['successes']/row['candidates'],iteration)
+                if cfg.get('eval_stochastic',False):
+                    noisy,obs=evaluate(env,bundle,payload,cfg['seed']+100000,stochastic=True)
+                    atomic_json(args.output/f'eval-noisy-{iteration}.json',noisy)
+                    for k,row in noisy['stages'].items():
+                        writer.add_scalar(f'evaluation/stage{k+1}/training_noise',row['successes']/row['candidates'],iteration)
+                if iteration%cfg.get('chain_eval_every',cfg['eval_every']*5)==0:
                     chain,obs=evaluate(env,bundle,payload,cfg['seed']+200000,chain=True)
                     atomic_json(args.output/f'chain-{iteration}.json',chain)
+                    writer.add_scalar('evaluation/full_chain/deterministic',chain['success_rate'],iteration)
                 atomic_json(args.output/f'eval-{iteration}.json',report)
                 ranking=score(report)
                 if ranking>best:best=ranking;checkpoint('best.pt');atomic_json(args.output/'best.json',dict(iteration=iteration,**report))
                 print('JOINT EVAL',iteration,json.dumps(report),flush=True)
-            if torch.cuda.mem_get_info()[0]<2*1024**3:
-                stopping=True;print('Own joint learner stopping below 2 GiB free VRAM',flush=True)
+            minimum=cfg.get('min_free_gpu_gb',2.)
+            if torch.cuda.mem_get_info()[0]<minimum*1024**3:
+                stopping=True;print(f'Own joint learner stopping below {minimum} GiB free VRAM',flush=True)
     finally:
         checkpoint('latest.pt');writer.close()
         atomic_json(args.output/'exit.json',dict(iteration=iteration,samples=samples,signal_requested=stopping,elapsed=time.time()-began))
