@@ -217,6 +217,11 @@ The formal local process is the persistent user unit
 [`deployment/`](deployment/). User lingering is enabled, so closing the
 terminal does not terminate training. Its output root is
 `/home/jiamandu/dexlab-ar5-experiments/sidemove-hybrid-tsc-20261111-v1`.
+The [startup receipt](../../../reports/SideMoveHybrid/startup.json) verifies
+empty initial TSC Adam states and source hashes. At control tick 750 the new
+learner had completed **236 optimizer updates**, with 16 successes from Lift
+starts and 13 from Hold starts. Global-start complete-chain successes were
+still **zero**. These early exploration results are not a convergence claim.
 
 ```bash
 systemctl --user status ar5-sidemove-hybrid-tsc-20261111-v1.service

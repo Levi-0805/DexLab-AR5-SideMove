@@ -1,0 +1,192 @@
+{
+  "date": "2026-11-11",
+  "git_code_commit": "49936e8a534f74a46ccca6b419b3bea5c927ab55",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "num_envs": 1024,
+  "config": {
+    "recipe": "sidemove-hybrid-mpdqn-v1",
+    "seed": 20261118,
+    "num_envs": 1024,
+    "bbc_path": "artifacts/SideMove/JointTraining/BBC-U600/policy.pt",
+    "bbc_sha256": "ab49abe44d092e790a6724b269f2fe18ce8edad244e56efb77af5edc64322188",
+    "bank_path": "assets/reset_banks/SideMoveJointSideHold-v2.pt",
+    "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+    "control_steps": 500000,
+    "decision_ticks": 10,
+    "gamma_per_decision": 0.995,
+    "replay_capacity": 262144,
+    "warmup_decisions": 16384,
+    "batch_size": 1024,
+    "gradient_steps": 4,
+    "actor_lr": 0.0001,
+    "critic_lr": 0.0003,
+    "target_tau": 0.005,
+    "epsilon_start": 0.25,
+    "epsilon_end": 0.02,
+    "epsilon_decisions": 2000000,
+    "parameter_noise": 0.1,
+    "log_every": 250,
+    "save_every": 5000,
+    "eval_every": 10000,
+    "eval_envs": 64,
+    "min_free_gpu_gb": 10
+  },
+  "bbc_sha256": "ab49abe44d092e790a6724b269f2fe18ce8edad244e56efb77af5edc64322188",
+  "bbc_fingerprint": "83d565701d518d2b5160a821e283ae88e46e615bcbccbcd206c5840798ff04f9",
+  "tsc_initial_weights_random": true,
+  "tsc_optimizer_states_initially_empty": true,
+  "tsc_initial_updates": 0,
+  "bbc_frozen": true,
+  "bbc_noise": false,
+  "rule_scheduler_used_for_training": false,
+  "native_bbc_view_max_error": 0.0,
+  "native_bbc_action_max_error": 0.0,
+  "service": "MainPID=657366\nNRestarts=0\nActiveState=active\n",
+  "linger": "Linger=yes",
+  "latest_training_status": {
+    "tick": 750,
+    "decisions": 78898,
+    "replay_size": 78024,
+    "updates": 236,
+    "elapsed": 162.05722660699394,
+    "control_fps": 4739.066662312332,
+    "epsilon": 0.240937195,
+    "episodes_by_origin": [
+      1302,
+      578,
+      570,
+      579
+    ],
+    "wins_by_origin": [
+      0,
+      0,
+      16,
+      13
+    ],
+    "success_by_origin": [
+      0.0,
+      0.0,
+      0.028070176020264626,
+      0.022452503442764282
+    ],
+    "milestones": [
+      11,
+      10,
+      438,
+      29
+    ],
+    "selected_skills": [
+      12529,
+      10251,
+      33518,
+      22600
+    ],
+    "gpu_free_mb": 11643.8125,
+    "reward_mean": {
+      "progress": 0.0002483896837220527,
+      "milestone": 0.000251953125,
+      "success": 0.000625,
+      "failure": -0.00853125,
+      "time": -0.00039999998989515007,
+      "acceleration": -1.5114104193344246e-05
+    },
+    "reward_std": {
+      "progress": 0.0020234821740780745,
+      "milestone": 0.01122109986243785,
+      "success": 0.07905447093618426,
+      "failure": 0.1597528333815632,
+      "time": 0.0,
+      "acceleration": 1.682404955414416e-05
+    },
+    "q_loss": 0.06347602605819702,
+    "actor_loss": 0.17567449808120728,
+    "q": -0.12027546763420105,
+    "target": -0.13335415720939636,
+    "q_grad_norm": 0.13241839408874512,
+    "actor_grad_norm": 0.16343113780021667,
+    "reward_mean_by_phase": {
+      "progress": [
+        0.00034448233782313764,
+        0.00014551322965417057,
+        0.0007056881440803409,
+        0.00010690444469219074
+      ],
+      "milestone": [
+        1.892434011097066e-05,
+        0.0,
+        0.002520907437428832,
+        0.0
+      ],
+      "success": [
+        0.0,
+        0.0,
+        0.0,
+        0.001798985875211656
+      ],
+      "failure": [
+        -0.009916353970766068,
+        -0.0076424600556492805,
+        -0.008162938989698887,
+        -0.008027974516153336
+      ],
+      "time": [
+        -0.0004001763300038874,
+        -0.0004000802291557193,
+        -0.00039995310362428427,
+        -0.00040021626045927405
+      ],
+      "acceleration": [
+        -1.6356863852706738e-05,
+        -1.8002223441726528e-05,
+        -1.3653477253683377e-05,
+        -1.2379506188153755e-05
+      ]
+    },
+    "reward_std_by_phase": {
+      "progress": [
+        0.0016550051514059305,
+        0.0017480873502790928,
+        0.004996930249035358,
+        0.0002753782900981605
+      ],
+      "milestone": [
+        0.0030760057270526886,
+        0.0,
+        0.03541325777769089,
+        0.0
+      ],
+      "success": [
+        0.0,
+        0.0,
+        0.0,
+        0.13411420583724976
+      ],
+      "failure": [
+        0.17219386994838715,
+        0.15122491121292114,
+        0.15627597272396088,
+        0.15498217940330505
+      ],
+      "time": [
+        0.0,
+        6.170160304463934e-06,
+        3.2928530799836153e-06,
+        0.0
+      ],
+      "acceleration": [
+        1.6799238437670283e-05,
+        1.7392590962117538e-05,
+        1.6233190763159655e-05,
+        1.613455606275238e-05
+      ]
+    }
+  },
+  "source_hashes_match": true,
+  "cpu_tests_passed": 99,
+  "interpretation": "Early noisy training outcomes by reset origin; no learned full-chain success claimed.",
+  "remote_4090_training_active": true,
+  "remote_4070_training_active": true,
+  "remote_inference_pid_preserved": 3041192,
+  "output_root": "/home/jiamandu/dexlab-ar5-experiments/sidemove-hybrid-tsc-20261111-v1",
+  "checkpoint_resume": "Exact learner/optimizers, fresh physical episodes/replay"
+}
