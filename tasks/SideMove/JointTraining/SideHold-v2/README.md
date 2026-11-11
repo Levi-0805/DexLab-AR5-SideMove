@@ -96,3 +96,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now ar5-sidemove-joint-sidehold-20261111-v2.service
 systemctl --user status ar5-sidemove-joint-sidehold-20261111-v2.service
 ```
+
+## Random-initialization reproduction
+
+The [separate RTX 4070 experiment](RandomInitialization/README.md) uses the same numerical configuration with all four Actors/Critics and eight optimizers initialized afresh. It retains only the physical reset-state and ready-pose priors, and verifies the U0 parameters against independently seeded networks. The 4090 warm-start experiment continues separately.
