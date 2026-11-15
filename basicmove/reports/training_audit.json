@@ -1,0 +1,95 @@
+{
+  "scope": "Static source audit only; no simulation, checkpoint, or hardware execution",
+  "worktree_head_at_audit": "c86a2a5c9b04dc67a7425404d1f350702ba34a35",
+  "checks": {
+    "small_box_gravity_calls": true,
+    "stage1_physics_gravity_calls": true,
+    "joint_constructs_stage1": true,
+    "joint_advances_stage1_physics": true
+  },
+  "files_sha256": {
+    "ar5/tasks/small_box_holding.py": "050c3f333702087dcea3b3a7f1ed2b6c6fae4e471c25d8d1c756366dd41e78fc",
+    "ar5/tasks/side_move/stage1_probe/env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+    "ar5/tasks/side_move/joint/env.py": "c09749f9da3403b23fb68304d2aab4be13f1290f212504c369b75cd81084ac54",
+    "ar5/control.py": "867c4008494521b9ea7ca16c5c1c8c80ab966433270583bb1a6997e1ddd54741",
+    "assets/AR5/joint_config.json": "c37112b97a0745435e4b6f54ed9c947f825648c310eb327bd2cb56cd4bcbcbc9"
+  },
+  "configured_simulation_arm_parameters_not_hardware_specifications": {
+    "L": {
+      "name": [
+        "L_joint1",
+        "L_joint2",
+        "L_joint3",
+        "L_joint4",
+        "L_joint5",
+        "L_joint6",
+        "L_joint7"
+      ],
+      "kp": [
+        600,
+        600,
+        600,
+        600,
+        120,
+        120,
+        120
+      ],
+      "kd": [
+        38,
+        38,
+        38,
+        38,
+        8,
+        8,
+        8
+      ],
+      "effort": [
+        108.0,
+        108.0,
+        66.0,
+        66.0,
+        19.0,
+        19.0,
+        19.0
+      ]
+    },
+    "R": {
+      "name": [
+        "R_joint1",
+        "R_joint2",
+        "R_joint3",
+        "R_joint4",
+        "R_joint5",
+        "R_joint6",
+        "R_joint7"
+      ],
+      "kp": [
+        600,
+        600,
+        600,
+        600,
+        120,
+        120,
+        120
+      ],
+      "kd": [
+        38,
+        38,
+        38,
+        38,
+        8,
+        8,
+        8
+      ],
+      "effort": [
+        108.0,
+        108.0,
+        66.0,
+        66.0,
+        19.0,
+        19.0,
+        19.0
+      ]
+    }
+  }
+}

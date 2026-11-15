@@ -2,6 +2,10 @@
 
 Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous hands. Policies command 26 **absolute joint positions relative to model zero**: left arm 7, left hand 6, right arm 7, right hand 6. Twenty additional joints retain the asset's PhysX mimic constraints.
 
+## AR5 basic motion research (`basicmove` branch)
+
+See [基础运控与资料索引](basicmove/README.md) for the Chinese SDK/ROS 2 survey, control-mode and gravity/friction findings, current training audit, and independent C++ commissioning examples. These examples do not import or change the training framework. The audited `main` revision already adds PhysX gravity feedforward; see [the source audit](basicmove/docs/TRAINING_AUDIT.md).
+
 ## Tasks
 
 | Task | Purpose | Entry point |
