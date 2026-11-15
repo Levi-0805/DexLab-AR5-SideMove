@@ -46,6 +46,8 @@
 | [YanjunLIU-ac 动力学辨识](https://github.com/YanjunLIU-ac/Dynamic_Parameter_Identification_for_Rokae_xMate/tree/d5855f4731b00fc90061c838d66cc40c59f88c7d) | MATLAB 激励轨迹、最小参数、滤波、最小二乘与 Newton–Euler；未发现根 LICENSE | 方法学参考；旧 xMate 激励轨迹不直接在 AR5 执行 |
 | [destroy314/rokae_imitation](https://github.com/destroy314/rokae_imitation/tree/ef03e99407293ed16368b143d635c3792e6cf4e5) | xMateER7Pro + 大寰夹爪，ZMQ、遥操作/策略部署；依赖旧 SDK 0.4.1.b；未发现根 LICENSE | 仅架构参考，不作为新 AR5 的基础依赖 |
 | [3NTERS/Rokae_sim2real](https://github.com/3NTERS/Rokae_sim2real/tree/e5c39afcc15d3b07f2b436aea9199f44d100b11a) | ROS 2、标定、联调与使用说明；未发现根 LICENSE | 作为联调资料索引，未验证与本机型/策略兼容 |
+| [cka-team/isaacsim_rokae_arm](https://github.com/cka-team/isaacsim_rokae_arm/tree/5cfd45fcebeb31bb6c9e10c6d2abbeac181fed53) | README 面向 `AR5_5_08L_W4C1C5` + Robotiq，Isaac Sim 差分 IK、轨迹插值；未确认根许可证 | 可参考七轴仿真路径规划；不是 AR5 真机力矩驱动，也不是本项目的 B06 双臂资产 |
+| [SOLASOLAo/ServoJRTDemo](https://github.com/SOLASOLAo/ServoJRTDemo/tree/afeb023ddd15ed6647a38d8d45c7f86e806adef0) | 面向 SR5 的 SDK 0.7.1 ServoJ 框架、规划与发送线程分离；README 限定内部使用 | 仅作为调度设计与问题记录的资料线索，未复制代码；其 10 ms ServoJ 路线不能当成 AR5 1 ms 直接力矩环 |
 
 “未发现根 LICENSE”是本次仓库树及 GitHub 元数据的结果，不对作者其他授权作法律判断。本分支只记录链接、来源及摘要，没有复制这些实现或模型。
 
@@ -61,5 +63,7 @@
 ## 检索范围和未解决事项
 
 检索包含 `ROKAE AR5 xCore SDK torque gravity friction`、`珞石 AR5 开源 控制 SDK`、`AR5 ros2`、`rokae control`、`ROKAE_SR4_PD`、`Dynamic Parameter Identification Rokae` 等，以及官方组织和 GitHub 仓库 API。没有承诺“全网所有结果均已收录”。
+
+补查 GitHub 仓库搜索 `AR5 rokae`、`rokae control`、`rokae torque` 和 `rokae SDK`。其中命中的 `Kane1440/lerobot_rokae` 在查询时仓库大小为零、提交接口返回 HTTP 409 `Git Repository is empty`，因此没有把搜索结果的“AR5 适配”描述当成可下载控制代码。新增结果及此排除原因记于锁定文件。
 
 到货后仍需补全：完整型号/腕型/左右臂、固件与 SDK 配套、授权、AR5 专用力矩与变化率限制、RT 摩擦参数作用域、动力学模型和侧装标定。以上均不是从另一个机型的示例即可确定的参数。

@@ -15,6 +15,7 @@
 | 官方 SDK、ROS 2、社区控制库、模型及辨识资料的选择依据 | [RESOURCES.md](docs/RESOURCES.md) |
 | 位置 / 阻抗 / 力矩模式，重力与摩擦补偿由谁处理 | [CONTROL_MODES.md](docs/CONTROL_MODES.md) |
 | 现有训练实际做了什么、后续迁移需要对齐什么 | [TRAINING_AUDIT.md](docs/TRAINING_AUDIT.md) |
+| 三种部署路线、具体训练改进与对照实验顺序 | [TRAINING_PLAN.md](docs/TRAINING_PLAN.md) |
 | SDK 版本、型号、负载检查与实机命令步骤 | [BRINGUP.md](docs/BRINGUP.md) |
 | 检索时的仓库 SHA、日期与许可分类 | [sources.lock.json](sources.lock.json) |
 | 本地验证范围和结果 | [VALIDATION.md](docs/VALIDATION.md) |
@@ -34,6 +35,15 @@ basicmove/build-offline/trajectory_preview --delta-rad 0.01 --duration-s 4 --csv
 ```
 
 预览的是 **相对角位移**，CSV 不是真机绝对目标。采用五次多项式，起终点速度、加速度为零；固定起终点的示例不能直接用作每 20 ms 重置一次的在线策略插补器。在线目标需要连续继承速度、加速度，可参考 Ruckig。
+
+另有仅依赖标准 Python 的 PD / 重力补偿算例，不使用 SDK：
+
+```bash
+python3 basicmove/scripts/preview_pd_torque.py basicmove/examples/pd_torque.json
+python3 basicmove/tests/test_pd_torque.py
+```
+
+输出仿真 `PD+g`、SDK 应发送的 PD 残差，以及重复加入重力后的差额。算例值为假设数据，输出没有限幅、滤波或硬件有效性保证，不能直接作为电机命令。完整训练建议见 [TRAINING_PLAN.md](docs/TRAINING_PLAN.md)。
 
 ## 独立 C++ 示例
 

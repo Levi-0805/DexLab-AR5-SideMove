@@ -14,6 +14,15 @@ add_test(NAME motion_bounds COMMAND motion_test)
 add_test(NAME preview_rejects_nan COMMAND trajectory_preview --delta-rad nan)
 set_tests_properties(preview_rejects_nan PROPERTIES WILL_FAIL TRUE)
 
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME pd_torque_semantics
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pd_torque.py")
+  add_test(NAME pd_torque_preview
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/preview_pd_torque.py"
+      "${CMAKE_CURRENT_SOURCE_DIR}/examples/pd_torque.json")
+endif()
+
 option(BASICMOVE_WITH_SDK "Build the hardware example; requires the vendor SDK" OFF)
 if(BASICMOVE_WITH_SDK)
   if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")

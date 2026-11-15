@@ -12,18 +12,22 @@
     "release": "v0.7.1",
     "robot_class_compiled": "xMateErProRobot",
     "ArRobot_profile_compiled": false,
-    "static_link_succeeded": true
+    "static_link_succeeded": true,
+    "eigen_include_source": "System /usr/include/eigen3"
   },
   "offline_build": {
-    "ctest_passed": 2,
-    "ctest_failed": 0
+    "ctest_passed": 4,
+    "ctest_failed": 0,
+    "python_interpreter_available": true
   },
   "sdk_build": {
-    "ctest_passed": 5,
+    "ctest_passed": 7,
     "ctest_failed": 0,
     "tests": [
       "motion_bounds",
       "preview_rejects_nan",
+      "pd_torque_semantics",
+      "pd_torque_preview",
       "sdk_help",
       "sdk_rejects_unidentified_execution",
       "sdk_rejects_wrong_axis"
@@ -43,5 +47,13 @@
   "robot_connection_attempted": false,
   "hardware_motion_tested": false,
   "isaac_sim_training_run": false,
-  "scope_note": "Software build, source inspection and offline tests only. No physical timing, model calibration, load capability or firmware compatibility certification."
+  "scope_note": "Software build, source inspection and offline tests only. No physical timing, model calibration, load capability or firmware compatibility certification.",
+  "offline_pd_arithmetic": {
+    "unittest_passed": 6,
+    "sdk_residual_first_axis_nm": 1,
+    "estimated_correct_total_first_axis_nm": 4.1,
+    "estimated_double_gravity_total_first_axis_nm": 7.1,
+    "hypothetical_inputs_not_hardware_parameters": true
+  },
+  "reviewed_existing_basicmove_sha": "c1710b45f008d550b7937b17f86884c4c758eb40"
 }
