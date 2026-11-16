@@ -1,0 +1,28 @@
+{
+  "inspection_date": "2026-11-16",
+  "source": "Official xCoreSDK-CPP v0.7.1 Linux x86_64 release, locally extracted",
+  "release_url": "https://github.com/RokaeRobot/xCoreSDK-CPP/releases/tag/v0.7.1",
+  "artifact": "lib/Linux/x86_64/libxMateModel.a",
+  "bytes": 3597342,
+  "sha256": "105cb52b311d55b2023739911c55323bd7020fea4dabfcb331e3f5ba5777f400",
+  "method": "Read archive members and defined demangled symbols with ar/nm; did not run library code, connect hardware, decrypt backup or disassemble controller firmware",
+  "selected_defined_symbols": [
+    "0000000000004010 T Model::RobotModel::GetGravityTrq(KDL::JntArray const&, KDL::JntArray&, LoadInertia const&)",
+    "0000000000003c10 T Model::RobotModel::GetGravityTrq(KDL::JntArray const&, std::vector<double, std::allocator<double> >&, LoadInertia const&)",
+    "0000000000006e00 T Model::LinearInverseDynamicSolver::GetTauNoFrictionXmate_7(LoadInertia const&, KDL::JntArray const&, KDL::JntArray const&, KDL::JntArray const&, KDL::JntArray&)",
+    "0000000000006b10 T Model::LinearInverseDynamicSolver::GetTauWithFrictionXmate_7(LoadInertia const&, KDL::JntArray const&, KDL::JntArray const&, KDL::JntArray const&, KDL::JntArray&)",
+    "0000000000006650 T Model::LinearInverseDynamicSolver::GetAllDynamicsNoFrictionXmate_7(LoadInertia const&, KDL::JntArray const&, KDL::JntArray const&, KDL::JntArray const&, KDL::JntArray&, KDL::JntArray&, KDL::JntArray&, KDL::JntArray&)",
+    "0000000000006250 T Model::LinearInverseDynamicSolver::GetDynamicsGravityAndFriction7Axis(LoadInertia const&, KDL::JntArray const&, KDL::JntArray const&, KDL::JntArray&, KDL::JntArray&, KDL::JntArray&)"
+  ],
+  "inferences": [
+    "The static archive contains model implementation symbols for gravity and friction-related calculations",
+    "Internal symbols are not stable or supported public SDK APIs",
+    "These names do not establish AR5 support, model calibration correctness or equivalence to controller firmware"
+  ],
+  "not_established": [
+    "AR5-specific parameter export",
+    "Factory position/velocity/current servo implementation",
+    "Successful backup decryption",
+    "Successful simulation or hardware validation"
+  ]
+}
