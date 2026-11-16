@@ -1,0 +1,171 @@
+{
+  "retrieved_date": "2026-11-16",
+  "method": "Primary papers, author project pages, git shallow snapshots, source inspection; no third-party code executed and no hardware connected",
+  "limitations": [
+    "Search is not exhaustive; private and unindexed work may exist",
+    "No factory AR5 servo source or calibrated actuator model confirmed",
+    "URDF/MJCF parameters and simulator gains are not certified hardware parameters",
+    "Some project dependencies and LFS meshes were not downloaded or executed"
+  ],
+  "existing_source_lock": "../sources.lock.json",
+  "projects": [
+    {
+      "repository": "THU-VCLab/Part-Guided-3D-RL-for-Sim2Real-Articulated-Object-Manipulation",
+      "commit": "43635c6910e214675b2841d2e091f7943713bfe9",
+      "commit_date": "2024-12-27T15:00:15+08:00",
+      "robot": "xMate3 Pro",
+      "finding": "SAC; author-reported sim2real, training and real execution scripts public, external impedance controller required",
+      "license_note": "MIT",
+      "inspected_paths": [
+        "arti_mani/algorithms/rl_iam/sac/sac_train_segpts_PNfeat.py",
+        "arti_mani/assets/descriptions/fixed_xmate3_robotiq.urdf",
+        "arti_mani/assets/configs/fixed_xmate3_robotiq_sensors_low_res.yml",
+        "arti_mani/agents/controllers/general_pd_joint_pos.py",
+        "arti_mani/agents/controllers/combined_controller.py",
+        "arti_mani/test/real_exps/SB3_opencabinet.py",
+        "arti_mani/test/real_exps/xmate3Robotiq.py"
+      ],
+      "snapshot_url": "https://github.com/THU-VCLab/Part-Guided-3D-RL-for-Sim2Real-Articulated-Object-Manipulation/tree/43635c6910e214675b2841d2e091f7943713bfe9"
+    },
+    {
+      "repository": "haosulab/ManiSkill",
+      "commit": "493be36121a9dd06071a57172274babe617b789f",
+      "commit_date": "2023-09-21T18:21:22-07:00",
+      "robot": "xMate3 Pro",
+      "finding": "RL sim2real reported in paper; simulation code and asset download definition inspected; hardware execution dependency not reproduced",
+      "license_note": "see LICENSE",
+      "inspected_paths": [
+        "mani_skill2/agents/configs/xmate3/defaults.py",
+        "mani_skill2/agents/controllers/pd_joint_pos.py",
+        "mani_skill2/utils/download_asset.py"
+      ],
+      "snapshot_url": "https://github.com/haosulab/ManiSkill/tree/493be36121a9dd06071a57172274babe617b789f"
+    },
+    {
+      "repository": "linker-bot/linker-sim-assets",
+      "commit": "d0224b8da58802fe7cb2e35dcc9771693c4543b6",
+      "commit_date": "2026-11-02T19:52:48+08:00",
+      "robot": "AR5-07 and AR5-08 L/R",
+      "finding": "Public URDF/MJCF assets; model parameters are not certified factory actuator parameters",
+      "license_note": null,
+      "inspected_paths": [
+        "README.md",
+        "docs/ar5-o6-physics.zh-CN.md",
+        "src/linker_robot_assets/assets/components/arms/ar5_08/meta.yaml",
+        "src/linker_robot_assets/assets/components/arms/ar5_08/variants/left/arm.mjcf",
+        "src/linker_robot_assets/assets/components/arms/ar5_08/variants/left/arm.urdf"
+      ],
+      "snapshot_url": "https://github.com/linker-bot/linker-sim-assets/tree/d0224b8da58802fe7cb2e35dcc9771693c4543b6"
+    },
+    {
+      "repository": "linker-bot/linker-sim-isaac",
+      "commit": "119f600a4120639f340355bb1a8499e1236d5388",
+      "commit_date": "2026-11-06T18:31:43+08:00",
+      "robot": "AR5-08 L/R",
+      "finding": "Isaac/PhysX and Newton simulation and controllers; not verified as an RL hardware deployment pipeline",
+      "license_note": "MIT",
+      "inspected_paths": [
+        "README_zh.md",
+        "configs/controllers/physx/arm_controller.yaml",
+        "configs/controllers/newton/arm_controller.yaml",
+        "configs/robots/ar5_08_l.yaml",
+        "src/linkerbot_sim/controllers/joint_controller.py",
+        "docs/zh-CN/guides/control-and-trajectories.md"
+      ],
+      "snapshot_url": "https://github.com/linker-bot/linker-sim-isaac/tree/119f600a4120639f340355bb1a8499e1236d5388"
+    },
+    {
+      "repository": "TsinghuaC3I/HandsOn",
+      "commit": "c9598b53fc2a01355e74837de397bd7b2b1ab602",
+      "commit_date": "2026-11-12T11:05:41+08:00",
+      "robot": "AR5-08 with Wuji Hand",
+      "finding": "IL/VLA/WAM benchmark with qualitative physical transfer; not classified as RL sim2real",
+      "license_note": "MIT (third-party assets have separate records)",
+      "inspected_paths": [
+        "README.md",
+        "docs/robot-assets.md",
+        "handson/handson/assets/robots/rokae_ar5/SOURCE.json",
+        "handson/handson/assets/robots/rokae_ar5/model_left.urdf",
+        "handson/handson/robots/dynamics.py",
+        "handson/handson/robots/simulation.py"
+      ],
+      "snapshot_url": "https://github.com/TsinghuaC3I/HandsOn/tree/c9598b53fc2a01355e74837de397bd7b2b1ab602"
+    },
+    {
+      "repository": "yzjjx/ROKAE_SR4_PD",
+      "commit": "e5e8845b52129b06995bfc645e3cc1d4e9ffdf54",
+      "commit_date": "2026-09-24T23:04:02+08:00",
+      "robot": "SR4 six-axis",
+      "finding": "PD, RT torque example, RNEA utility and MuJoCo; no RL; RNEA_PD.cpp empty",
+      "license_note": null,
+      "inspected_paths": [
+        "README.md",
+        "src/PD_con.cpp",
+        "src/PD_CON_SR4.cpp",
+        "src/rnea.cpp",
+        "src/RNEA_PD.cpp",
+        "Python_code/simulate_pd.py"
+      ],
+      "snapshot_url": "https://github.com/yzjjx/ROKAE_SR4_PD/tree/e5e8845b52129b06995bfc645e3cc1d4e9ffdf54"
+    },
+    {
+      "repository": "wangjun268/mujoco_arm_ppo",
+      "commit": "51785e6b17e0a4f5c8f093b5d94ada08092290ea",
+      "commit_date": "2026-09-23T18:14:57+08:00",
+      "robot": "xMate Pro7",
+      "finding": "PPO simulation present; inspected ROS docs disclaim hardware command path; not verified real deployment",
+      "license_note": null,
+      "inspected_paths": [
+        "README.md",
+        "ros2_ws/README.md",
+        "assets/rokae_xmate_pro7_real.xml",
+        "assets/rokae_xmate_pro7_pick_real.xml"
+      ],
+      "snapshot_url": "https://github.com/wangjun268/mujoco_arm_ppo/tree/51785e6b17e0a4f5c8f093b5d94ada08092290ea"
+    },
+    {
+      "repository": "wenjw666/hil-serl-for-rokae",
+      "commit": "433852ab0c237c21af90f3af3c0d29630f9756bd",
+      "commit_date": "2024-11-19T12:20:43-08:00",
+      "robot": "Unconfirmed Rokae adaptation",
+      "finding": "Inspected README and server still use Franka; repository name is not evidence of Rokae deployment",
+      "license_note": "Apache-2.0",
+      "inspected_paths": [
+        "README.md",
+        "serl_robot_infra/README.md",
+        "serl_robot_infra/robot_servers/franka_server.py"
+      ],
+      "snapshot_url": "https://github.com/wenjw666/hil-serl-for-rokae/tree/433852ab0c237c21af90f3af3c0d29630f9756bd"
+    }
+  ],
+  "papers": [
+    {
+      "title": "Part-Guided 3D RL for Sim2Real Articulated Object Manipulation",
+      "url": "https://arxiv.org/abs/2404.17302",
+      "pdf": "https://arxiv.org/pdf/2404.17302",
+      "classification": "RL, xMate3 Pro, author-reported physical evaluation"
+    },
+    {
+      "title": "ManiSkill2: A Unified Benchmark for Generalizable Manipulation Skills",
+      "url": "https://arxiv.org/abs/2302.04659",
+      "pdf": "https://arxiv.org/pdf/2302.04659",
+      "classification": "RL PickCube, xMate3 Pro, paper section 5.3"
+    },
+    {
+      "title": "HandsOn: A Large-Scale Simulation Benchmark for Generalizable Dexterous Manipulation",
+      "url": "https://arxiv.org/abs/2610.26765",
+      "pdf": "https://arxiv.org/pdf/2610.26765",
+      "classification": "AR5-08, IL/VLA/WAM, qualitative physical transfer"
+    },
+    {
+      "title": "Real-Time Constrained Visual Servoing for Agricultural Harvesting Robots via MPC-Guided Reinforcement Learning",
+      "url": "https://www.mdpi.com/2673-2688/7/4/124",
+      "classification": "xMate SR5, BC+PPO, no accompanying public repository confirmed"
+    },
+    {
+      "title": "Gen2Dex: Learning Dexterous Manipulation from Simulation-Initialized Generated Video Demonstrations",
+      "url": "https://arxiv.org/abs/2610.24392",
+      "classification": "Excluded as Rokae evidence: xArm physical setup"
+    }
+  ]
+}

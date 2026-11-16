@@ -12,6 +12,7 @@
 
 | 内容 | 入口 |
 | --- | --- |
+| 珞石 RL 真机案例、AR5 MuJoCo/Isaac 模型、底层控制源码及未解决缺口（2026-11-16） | [RL_SIM2REAL_SURVEY.md](docs/RL_SIM2REAL_SURVEY.md) |
 | 官方 SDK、ROS 2、社区控制库、模型及辨识资料的选择依据 | [RESOURCES.md](docs/RESOURCES.md) |
 | 位置 / 阻抗 / 力矩模式，重力与摩擦补偿由谁处理 | [CONTROL_MODES.md](docs/CONTROL_MODES.md) |
 | 现有训练实际做了什么、后续迁移需要对齐什么 | [TRAINING_AUDIT.md](docs/TRAINING_AUDIT.md) |

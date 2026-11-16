@@ -1,5 +1,7 @@
 # 开源控制库与资料检索
 
+2026-11-16 补充：[强化学习真机部署与 AR5 仿真模型专项调研](RL_SIM2REAL_SURVEY.md)，包含 Part-Guided、ManiSkill2、LinkerBot、HandsOn 的源码入口与适用边界。
+
 检索时间：2026-11-15。使用中文/英文搜索、官方文档、GitHub 仓库搜索 API，并核对仓库默认分支、README、关键接口和 Release。完整仓库 SHA 见 [sources.lock.json](../sources.lock.json)。以下均为项目自身的资料；未以博客或搜索摘要替代控制接口定义。
 
 ## 优先使用的官方资料
