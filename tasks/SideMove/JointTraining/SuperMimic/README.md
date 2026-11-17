@@ -1,9 +1,16 @@
 # SideMove Joint Training with analytic world-model gradients
 
-The `super` branch adds `configs/SideMoveJointSuperMimic.json`. The four independent
-Actors and Critics learn through **one shared differentiable world model**. Native
+The `super` branch supports shared and per-skill differentiable world models.
+`SideMoveJointSuperMimicTaskModels.json` gives each of the four skills its own
+complete model, normalizers and optimizer; `SideMoveJointSuperMimicSharedBalanced.json`
+is the shared-model control with the same total fitting budget. See the
+[research and controlled experiment protocol](WORLD_MODEL_STUDY.md).
+`SideMoveJointSuperMimic.json` retains the pooled shared-model recipe. Native
 PhysX remains the source of training transitions and every reported task success.
 The existing PPO configuration remains available as the comparison experiment.
+
+V4 checkpoints record model ownership and use a new schema. Audit/evaluate R3
+checkpoints with their preserved R3 source; they are not a fresh V4 initialization.
 
 ```bash
 python scripts/side_move/joint.py check --headless \
@@ -55,13 +62,13 @@ gates and straight-through sigmoid derivatives. This differs from the manipulati
 reference's analytic geometric reward adapter: PhysX contact-derived rewards are
 learned here, as permitted by the original paper's learned-head formulation.
 
-One model covers the full 46-DOF physical state, including mimic deflections and
+Each model covers the full 46-DOF physical state, including mimic deflections and
 velocities. Its inputs include executed, clipped 26-joint motor commands, the
 table pose and all six actual randomization parameters. Transitions are captured
 **before handoffs and automatic resets**. Replay windows include the terminating
 transition and mask subsequent rows. Five percent of scene indices are held out
 from fitting and normalization for model validation. Actors remain frozen during
-the initial 64 iterations and whenever validation error exceeds configured limits, including 15 mm
+the initial 64 iterations and whenever their own skill's validation error exceeds configured limits, including 15 mm
 open-loop object-position RMSE. Critics learn from native data during warmup too.
 Real successes, evaluation starts and real-handoff bank promotion rules are unchanged.
 

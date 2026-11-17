@@ -8,7 +8,7 @@ import copy
 import torch
 from torch import nn
 from torch.nn import functional as F
-from .networks import WorldModel, Bundle, fixed_parameters
+from .networks import WorldModels, Bundle, fixed_parameters
 from .adapter import frozen_frame
 
 
@@ -28,9 +28,16 @@ def finite(name, value):
 class Agent:
     def __init__(self, adapter, ready, std, cfg, device):
         self.adapter, self.cfg = adapter, cfg
-        self.model = WorldModel(adapter, cfg['wm_hidden'], cfg.get('amp', True)).to(device)
+        scope, sampling = cfg.get('wm_scope', 'shared'), cfg.get('wm_sampling', 'pooled')
+        if sampling not in ('pooled', 'balanced') or (scope == 'per_stage' and sampling != 'balanced'):
+            raise ValueError('Private world models require balanced stage sampling')
+        if sampling == 'balanced' and (cfg['wm_batches'] % 4 or cfg['wm_batches'] < 4):
+            raise ValueError('Balanced fitting needs a positive multiple of four TOTAL batches')
+        self.model = WorldModels(adapter, cfg['wm_hidden'], cfg.get('amp', True), scope, cfg['seed']).to(device)
         self.bundle = Bundle(adapter, ready, std, cfg['seed'], cfg.get('amp', True)).to(device)
-        self.model_opt = torch.optim.Adam(self.model.parameters(), lr=cfg['wm_lr'])
+        self.model_opts = [torch.optim.Adam(m.parameters(), lr=cfg['wm_lr']) for m in self.model.members]
+        self.model_opt = self.model_opts[0]  # legacy diagnostic convenience
+        self.model_updates_by_stage = [0] * 4
         self.actor_opts = [torch.optim.Adam(p.actor.parameters(), lr=lr) for p, lr in
                            zip(self.bundle.policies, cfg['actor_lr_by_stage'])]
         self.critic_opts = [torch.optim.Adam(p.critic.parameters(), lr=cfg['critic_lr']) for p in self.bundle.policies]
@@ -46,8 +53,11 @@ class Agent:
         valid = record['valid'][:train_worlds].bool()
         frame = {k: record[k][:train_worlds][valid] for k in ('s', 'aux', 'c', 'ref', 'stage')}
         command, _ = self.adapter.command(record['action'][:train_worlds][valid], frame['stage'])
-        self.model.in_norm.update(self.adapter.inputs(frame, command))
-        self.model.out_norm.update(self.adapter.targets(frame['s'], record['next_s'][:train_worlds][valid]))
+        inputs = self.adapter.inputs(frame, command)
+        targets = self.adapter.targets(frame['s'], record['next_s'][:train_worlds][valid])
+        for k, model in enumerate(self.model.members):
+            mask = frame['stage'] == k if self.model.scope == 'per_stage' else torch.ones_like(frame['stage'], dtype=torch.bool)
+            model.in_norm.update(inputs[mask]); model.out_norm.update(targets[mask])
         if fit_actor_norm:
             for k, policy in enumerate(self.bundle.policies):
                 mask = frame['stage'] == k
@@ -56,15 +66,16 @@ class Agent:
                     policy.norm.update(self.adapter.observation(sub, k))
                     policy.critic_norm.update(self.adapter.critic_input(sub, k))
 
-    def model_loss(self, window):
+    def model_loss(self, window, stage=None):
         frame = {key: window[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
+        model = self.model.for_stage(stage) if stage is not None else self.model
         active = torch.ones_like(window['dense'][0])
         losses = []; state_errors = []; head_errors = []; weights = []
-        scale = torch.maximum(self.model.out_norm.std(), self.adapter.error_floor)
+        scale = torch.maximum(self.model.scales(frame['stage']), self.adapter.error_floor)
         for t in range(len(window['action'])):
             # The last valid transition is retained; only later rows are masked.
             valid = active * window['valid'][t]
-            frame, _, _, heads = self.model(frame, window['action'][t])
+            frame, _, _, heads = model(frame, window['action'][t])
             truth = window['next_s'][t]
             error = self.adapter.targets(truth, frame['s'])
             error = torch.cat((error[:, :104], error[:, 104:] - truth[:, 107:]), -1)
@@ -79,66 +90,90 @@ class Agent:
         total = torch.stack(weights).sum().clamp_min(1)
         return torch.stack(losses).sum() / total, torch.stack(state_errors).sum() / total, torch.stack(head_errors).sum() / total
 
-    def fit(self, replay):
-        rows = []
-        used_batches = self.fit_batches
-        for _ in range(used_batches):
-            window = replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'])
-            loss, state_loss, head_loss = self.model_loss(window)
-            finite('world-model loss', loss)
-            self.model_opt.zero_grad(set_to_none=True); loss.backward()
-            grad = nn.utils.clip_grad_norm_(self.model.parameters(), 1.)
-            finite('world-model gradient', grad); self.model_opt.step()
-            self.model_updates += 1
-            rows.append((float(loss.detach()), float(state_loss), float(head_loss)))
-        self.model_opt.zero_grad(set_to_none=True)
-        with torch.no_grad():
-            validation = replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'], validation=True)
-            val, val_state, val_head = self.model_loss(validation)
-            first = {k: v[:1] for k, v in validation.items()}
-            _, val_step, _ = self.model_loss(first)
-            frame = {key: validation[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
-            prediction, _, _, heads = self.model(frame, validation['action'][0])
-            truth = validation['next_s'][0]
-            error = self.adapter.targets(truth, prediction['s'])
-            error = torch.cat((error[:, :104], error[:, 104:] - truth[:, 107:]), -1)
-            error = error / torch.maximum(self.model.out_norm.std(), self.adapter.error_floor)
-            valid = validation['valid'][0]
-            reward_rmse = .1 * (((heads[:, 0] - validation['dense'][0]).square() * valid).sum() / valid.sum().clamp_min(1)).sqrt()
-            predicted_gate = heads[:, 1].sigmoid() >= .5
-            native_gate = validation['events'][0, :, 0] >= .5
-            negative = (~native_gate).float() * valid; positive = native_gate.float() * valid
-            gate_false_positive = (predicted_gate.float() * negative).sum() / negative.sum().clamp_min(1)
-            gate_false_negative = ((~predicted_gate).float() * positive).sum() / positive.sum().clamp_min(1)
-            audit = {key: validation[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
-            alive = torch.ones_like(valid); position_error = torch.zeros_like(valid); position_count = 0.
-            for t in range(len(validation['action'])):
-                audit, _, _, _ = self.model(audit, validation['action'][t])
-                mask = alive * validation['valid'][t]
-                position_error += (audit['s'][:, 92:95] - validation['next_s'][t, :, 92:95]).square().mean(-1) * mask
-                position_count += mask.sum()
-                alive = mask * (~validation['boundary'][t]).float()
-            position_rmse = (position_error.sum() / position_count.clamp_min(1)).sqrt()
-        result = dict(wm_loss=sum(x[0] for x in rows) / len(rows),
-                      wm_state_loss=sum(x[1] for x in rows) / len(rows),
-                      wm_head_loss=sum(x[2] for x in rows) / len(rows),
-                      wm_val_loss=float(val), wm_val_state_loss=float(val_state),
-                      wm_val_head_loss=float(val_head), wm_val_step_loss=float(val_step),
-                      wm_val_dense_reward_rmse=float(reward_rmse),
-                      wm_val_gate_false_positive_rate=float(gate_false_positive),
-                      wm_val_gate_false_negative_rate=float(gate_false_negative),
-                      wm_val_position_rollout_rmse=float(position_rmse),
-                      wm_updates=self.model_updates, wm_fit_batches=used_batches)
+    @torch.no_grad()
+    def validate_model(self, validation, stage=None):
+        model = self.model.for_stage(stage) if stage is not None else self.model
+        val, val_state, val_head = self.model_loss(validation, stage)
+        first = {k: v[:1] for k, v in validation.items()}
+        _, val_step, _ = self.model_loss(first, stage)
+        frame = {key: validation[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
+        prediction, _, _, heads = model(frame, validation['action'][0])
+        truth = validation['next_s'][0]
+        error = self.adapter.targets(truth, prediction['s'])
+        error = torch.cat((error[:, :104], error[:, 104:] - truth[:, 107:]), -1)
+        error = error / torch.maximum(self.model.scales(frame['stage']), self.adapter.error_floor)
+        valid = validation['valid'][0]
+        reward_rmse = .1 * (((heads[:, 0] - validation['dense'][0]).square() * valid).sum() / valid.sum().clamp_min(1)).sqrt()
+        predicted_gate = heads[:, 1].sigmoid() >= .5
+        native_gate = validation['events'][0, :, 0] >= .5
+        negative = (~native_gate).float() * valid; positive = native_gate.float() * valid
+        gate_false_positive = (predicted_gate.float() * negative).sum() / negative.sum().clamp_min(1)
+        gate_false_negative = ((~predicted_gate).float() * positive).sum() / positive.sum().clamp_min(1)
+        audit = {key: validation[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
+        alive = torch.ones_like(valid); position_error = torch.zeros_like(valid); position_count = 0.
+        for t in range(len(validation['action'])):
+            audit, _, _, _ = model(audit, validation['action'][t])
+            mask = alive * validation['valid'][t]
+            position_error += (audit['s'][:, 92:95] - validation['next_s'][t, :, 92:95]).square().mean(-1) * mask
+            position_count += mask.sum()
+            alive = mask * (~validation['boundary'][t]).float()
+        position_rmse = (position_error.sum() / position_count.clamp_min(1)).sqrt()
+        result = dict(wm_val_loss=float(val), wm_val_state_loss=float(val_state),
+                  wm_val_head_loss=float(val_head), wm_val_step_loss=float(val_step),
+                  wm_val_dense_reward_rmse=float(reward_rmse),
+                  wm_val_gate_false_positive_rate=float(gate_false_positive),
+                  wm_val_gate_false_negative_rate=float(gate_false_negative),
+                  wm_val_position_rollout_rmse=float(position_rmse))
         for name, lo, hi in [('q', 0, 46), ('qd', 46, 92), ('position', 92, 95),
-                             ('rotation', 95, 98), ('velocity', 98, 104), ('contact', 104, 118)]:
+                         ('rotation', 95, 98), ('velocity', 98, 104), ('contact', 104, 118)]:
             result['wm_val_' + name + '_loss'] = float((error[:, lo:hi].square().mean(-1) * valid).sum() / valid.sum().clamp_min(1))
         finite('world-model validation', val)
-        reliable = (float(val_step) < self.cfg['max_wm_val_step_loss'] and
+        result['ready'] = (float(val_step) < self.cfg['max_wm_val_step_loss'] and
                     float(val_state) < self.cfg['max_wm_val_rollout_loss'] and
                     float(reward_rmse) < self.cfg.get('max_wm_val_dense_rmse', 1.) and
                     float(position_rmse) < self.cfg['max_wm_position_rmse'])
-        self.fit_batches = (max(self.cfg['wm_batches'], used_batches // 2) if reliable else
-                            min(self.cfg.get('wm_max_batches', used_batches), used_batches * 2))
+        return result
+
+    def fit(self, replay):
+        rows = []; used_batches = self.fit_batches
+        balanced = self.cfg.get('wm_sampling', 'pooled') == 'balanced'
+        for batch in range(used_batches):
+            stage = batch % 4 if balanced else None
+            window = replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'], stage=stage)
+            if window is None: continue
+            member = self.model.for_stage(stage or 0)
+            opt = self.model_opts[stage if self.model.scope == 'per_stage' else 0]
+            loss, state_loss, head_loss = self.model_loss(window, stage)
+            finite('world-model loss', loss)
+            opt.zero_grad(set_to_none=True); loss.backward()
+            grad = nn.utils.clip_grad_norm_(member.parameters(), 1.)
+            finite('world-model gradient', grad); opt.step(); opt.zero_grad(set_to_none=True)
+            self.model_updates += 1
+            if stage is not None: self.model_updates_by_stage[stage] += 1
+            rows.append((float(loss.detach()), float(state_loss), float(head_loss)))
+        if not rows: raise ValueError('No valid world-model training windows')
+        by_stage = {}
+        for stage in range(4):
+            window = replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'], validation=True, stage=stage)
+            by_stage[stage] = self.validate_model(window, stage) if window is not None else dict(ready=False)
+        if balanced:
+            present = [row for row in by_stage.values() if 'wm_val_loss' in row]
+            result = {key: sum(row[key] for row in present) / len(present)
+                      for key in present[0] if key != 'ready'} if present else {}
+        else:
+            result = self.validate_model(replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'], validation=True))
+            result.pop('ready')
+        result.update(wm_loss=sum(x[0] for x in rows) / len(rows),
+                      wm_state_loss=sum(x[1] for x in rows) / len(rows),
+                      wm_head_loss=sum(x[2] for x in rows) / len(rows),
+                      wm_by_stage=by_stage, wm_ready_by_stage=[by_stage[k]['ready'] for k in range(4)],
+                      wm_updates=self.model_updates, wm_updates_by_stage=list(self.model_updates_by_stage),
+                      wm_fit_batches=len(rows), wm_requested_batches=used_batches)
+        reliable = all(result['wm_ready_by_stage'])
+        if self.cfg.get('wm_adaptive_batches', True):
+            self.fit_batches = (max(self.cfg['wm_batches'], used_batches // 2) if reliable else
+                                min(self.cfg.get('wm_max_batches', used_batches), used_batches * 2))
+            if balanced: self.fit_batches = max(4, self.fit_batches // 4 * 4)
         return result
 
     def fit_critics(self, replay):
@@ -189,10 +224,12 @@ class Agent:
                             critic_native_successes=int((before * window['valid'] * window['success']).sum()))
         return result
 
-    def improve(self, replay):
+    def improve(self, replay, ready=None):
         cfg, mdp = self.cfg, self.adapter
         stats = {}
         for k, policy in enumerate(self.bundle.policies):
+            if ready is not None and not ready[k]: continue
+            model = self.model.for_stage(k) if hasattr(self.model, 'for_stage') else self.model
             initial = replay.starts(k, cfg['imagination_batch_size'])
             if initial is None: continue
             frame = initial
@@ -207,10 +244,10 @@ class Agent:
             saved_adam = copy.deepcopy(actor_opt.state_dict())
             actor_opt.zero_grad(set_to_none=True)
             self.critic_opts[k].zero_grad(set_to_none=True)
-            with fixed_parameters(self.model, policy.target_critic):
+            with fixed_parameters(model, policy.target_critic):
                 for _ in range(cfg['imagination_horizon']):
                     action = policy(mdp.observation(frame, k))
-                    frame, reward, done, _ = self.model(frame, action)
+                    frame, reward, done, _ = model(frame, action)
                     finite('imagined state', frame['s'])
                     objective = objective + discount * survival * reward
                     survival = survival * (1 - done)
@@ -290,14 +327,17 @@ class Agent:
 
     def state_dict(self):
         return dict(model=self.model.state_dict(), bundle=self.bundle.state_dict(),
-                    model_opt=self.model_opt.state_dict(), actor_opts=[o.state_dict() for o in self.actor_opts],
+                    model_opts=[o.state_dict() for o in self.model_opts], actor_opts=[o.state_dict() for o in self.actor_opts],
                     critic_opts=[o.state_dict() for o in self.critic_opts], model_updates=self.model_updates,
                     policy_updates=self.policy_updates, fit_batches=self.fit_batches,
+                    model_updates_by_stage=self.model_updates_by_stage,
                     critic_updates=self.critic_updates, guard_best=self.guard_best, guard_rollbacks=self.guard_rollbacks)
 
     def load_state_dict(self, state):
         self.model.load_state_dict(state['model']); self.bundle.load_state_dict(state['bundle'])
-        self.model_opt.load_state_dict(state['model_opt'])
+        if len(state['model_opts']) != len(self.model_opts): raise ValueError('World-model ownership differs')
+        for opt, saved in zip(self.model_opts, state['model_opts']): opt.load_state_dict(saved)
+        self.model_updates_by_stage = list(state['model_updates_by_stage'])
         for opt, saved in zip(self.actor_opts, state['actor_opts']): opt.load_state_dict(saved)
         for opt, saved in zip(self.critic_opts, state['critic_opts']): opt.load_state_dict(saved)
         self.model_updates, self.policy_updates = state['model_updates'], list(state['policy_updates'])

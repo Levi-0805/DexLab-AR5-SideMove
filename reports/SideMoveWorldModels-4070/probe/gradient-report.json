@@ -1,0 +1,2986 @@
+{
+  "protocol": "Paired native action-bias probe; common frozen policy/critic; not convergence evidence",
+  "seed": 20261118,
+  "models": [
+    {
+      "variant": "private_full",
+      "seed": 17,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-17.pt",
+      "checkpoint_sha256": "a6d7e579d087ad45fa2f53986fbdb36cde654eedba3eb5912459c6f8374b850a"
+    },
+    {
+      "variant": "private_full",
+      "seed": 29,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-29.pt",
+      "checkpoint_sha256": "f37584e562cb89fe652f7e30fcb45884ceac10621536e1221c7f20e60ab69c99"
+    },
+    {
+      "variant": "private_full",
+      "seed": 43,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-43.pt",
+      "checkpoint_sha256": "dac399f912c6db95bd5e536983f76bcf26bfbfa2e7ae10ee44241bb8570814e3"
+    },
+    {
+      "variant": "private_matched",
+      "seed": 17,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-17.pt",
+      "checkpoint_sha256": "96a1615e3079b58536b5ab5279c58467453e62562b1f7ba2d94ee5ea3a481b92"
+    },
+    {
+      "variant": "private_matched",
+      "seed": 29,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-29.pt",
+      "checkpoint_sha256": "946e6056d0340a1b9c29119534e6452286841883a2d8e2ac684fbc3bd30b1900"
+    },
+    {
+      "variant": "private_matched",
+      "seed": 43,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-43.pt",
+      "checkpoint_sha256": "812251ad2b916c74b46472078650f89e6ea548d4b128f6cafe5a6f123116feff"
+    },
+    {
+      "variant": "shared_balanced",
+      "seed": 17,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-17.pt",
+      "checkpoint_sha256": "1d48dbf6e016b2557bd3b12a158f5f8e6bef3d6b2bfcca10adf204388dbca158"
+    },
+    {
+      "variant": "shared_balanced",
+      "seed": 29,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-29.pt",
+      "checkpoint_sha256": "563b29abd415274cc3de5fa7554055c5681c3a1350f4327e4ace26fd721379df"
+    },
+    {
+      "variant": "shared_balanced",
+      "seed": 43,
+      "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-43.pt",
+      "checkpoint_sha256": "48e78ed8eaa4e96af2f99432cdfdd2c31c1de0a88838ecae17934491ef5d3096"
+    }
+  ],
+  "physical_worlds": 4096,
+  "base_states": 32,
+  "clones_per_state": 128,
+  "warmup": 5,
+  "horizon": 8,
+  "fd_radii_std": [
+    0.25,
+    0.125
+  ],
+  "direction_radius_rms_std": 0.15,
+  "neural_inference": "FP32 for every condition and native control",
+  "eligibility": "No boundary in any clone; warm position spread <2mm, joint RMS spread <.01rad, context <1e-4",
+  "finite_difference_limitation": "Contact changes and floating point noise make local FD scale-dependent; inspect duplicate/radius controls",
+  "objective": "discounted dense reward; and native reward + common EMA critic at H (separate comparisons)",
+  "object_write_attempts": 0,
+  "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+  "stages": {
+    "0": {
+      "candidates": 8,
+      "eligible": 0,
+      "zero_bias_dense_difference": {
+        "n": 8,
+        "mean": 0.00013483315706253052,
+        "median": 0.0,
+        "positive_fraction": 0.25,
+        "ci95": [
+          0.0,
+          0.0003908555954694748
+        ]
+      },
+      "zero_bias_full_difference": {
+        "n": 8,
+        "mean": 0.007053479552268982,
+        "median": 0.0,
+        "positive_fraction": 0.25,
+        "ci95": [
+          0.0,
+          0.014688894152641296
+        ]
+      },
+      "pre_probe_position_spread_m": {
+        "n": 8,
+        "mean": 0.013008542358875275,
+        "median": 0.012310562655329704,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.011432788334786892,
+          0.014837988652288914
+        ]
+      },
+      "pre_probe_joint_spread_rad": {
+        "n": 8,
+        "mean": 0.023160526528954506,
+        "median": 0.02330554835498333,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.02042856439948082,
+          0.025667821988463402
+        ]
+      },
+      "fd_dense_radius_cosine": {
+        "n": 0,
+        "mean": null,
+        "ci95": null
+      },
+      "fd_full_radius_cosine": {
+        "n": 0,
+        "mean": null,
+        "ci95": null
+      },
+      "models": [
+        {
+          "variant": "private_full",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-17.pt",
+          "checkpoint_sha256": "a6d7e579d087ad45fa2f53986fbdb36cde654eedba3eb5912459c6f8374b850a",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_full",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-29.pt",
+          "checkpoint_sha256": "f37584e562cb89fe652f7e30fcb45884ceac10621536e1221c7f20e60ab69c99",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_full",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-43.pt",
+          "checkpoint_sha256": "dac399f912c6db95bd5e536983f76bcf26bfbfa2e7ae10ee44241bb8570814e3",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-17.pt",
+          "checkpoint_sha256": "96a1615e3079b58536b5ab5279c58467453e62562b1f7ba2d94ee5ea3a481b92",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-29.pt",
+          "checkpoint_sha256": "946e6056d0340a1b9c29119534e6452286841883a2d8e2ac684fbc3bd30b1900",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-43.pt",
+          "checkpoint_sha256": "812251ad2b916c74b46472078650f89e6ea548d4b128f6cafe5a6f123116feff",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-17.pt",
+          "checkpoint_sha256": "1d48dbf6e016b2557bd3b12a158f5f8e6bef3d6b2bfcca10adf204388dbca158",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-29.pt",
+          "checkpoint_sha256": "563b29abd415274cc3de5fa7554055c5681c3a1350f4327e4ace26fd721379df",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-43.pt",
+          "checkpoint_sha256": "48e78ed8eaa4e96af2f99432cdfdd2c31c1de0a88838ecae17934491ef5d3096",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        }
+      ],
+      "random_directions": [
+        {
+          "full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        }
+      ]
+    },
+    "1": {
+      "candidates": 8,
+      "eligible": 4,
+      "zero_bias_dense_difference": {
+        "n": 8,
+        "mean": 0.001986374147236347,
+        "median": 0.0,
+        "positive_fraction": 0.375,
+        "ci95": [
+          9.853672236204147e-05,
+          0.0052928803488612175
+        ]
+      },
+      "zero_bias_full_difference": {
+        "n": 8,
+        "mean": 0.013925686478614807,
+        "median": 0.0,
+        "positive_fraction": 0.375,
+        "ci95": [
+          0.0012089051306247711,
+          0.030587173998355865
+        ]
+      },
+      "pre_probe_position_spread_m": {
+        "n": 8,
+        "mean": 0.004521098919212818,
+        "median": 0.0007567324209958315,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.0015819125110283494,
+          0.007663065567612648
+        ]
+      },
+      "pre_probe_joint_spread_rad": {
+        "n": 8,
+        "mean": 0.01736598089337349,
+        "median": 0.0022491957060992718,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.006569904275238514,
+          0.028461331501603127
+        ]
+      },
+      "fd_dense_radius_cosine": {
+        "n": 4,
+        "mean": 0.27941495180130005,
+        "median": 0.2562348544597626,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.1545582115650177,
+          0.42037272453308105
+        ]
+      },
+      "fd_full_radius_cosine": {
+        "n": 4,
+        "mean": 0.09557680785655975,
+        "median": -0.031122848391532898,
+        "positive_fraction": 0.5,
+        "ci95": [
+          -0.05272836238145828,
+          0.2676057815551758
+        ]
+      },
+      "models": [
+        {
+          "variant": "private_full",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-17.pt",
+          "checkpoint_sha256": "a6d7e579d087ad45fa2f53986fbdb36cde654eedba3eb5912459c6f8374b850a",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.35140061378479004,
+              "median": 0.32854899764060974,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.2412036657333374,
+                0.48343539237976074
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.22257190942764282,
+              "median": 0.04010690376162529,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.0436960831284523,
+                0.4888399541378021
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.06240042299032211,
+              "median": 0.13650336861610413,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.11816659569740295,
+                0.17754068970680237
+              ]
+            },
+            {
+              "n": 4,
+              "mean": -0.017237843945622444,
+              "median": -0.07098522782325745,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.07130386680364609,
+                0.07076980173587799
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.04813428595662117,
+            "median": -0.06153976917266846,
+            "positive_fraction": 0.0,
+            "ci95": [
+              -0.06272236257791519,
+              -0.03354620933532715
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.0013783592730760574,
+            "median": 0.0016955509781837463,
+            "positive_fraction": 0.75,
+            "ci95": [
+              0.00019457004964351654,
+              0.0021338164806365967
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": 0.00793609768152237,
+            "median": -0.0023177117109298706,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.019449293613433838,
+              0.0350397452712059
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": 0.004318978637456894,
+            "median": 0.003227449953556061,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.002884596586227417,
+              0.006284458562731743
+            ]
+          }
+        },
+        {
+          "variant": "private_full",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-29.pt",
+          "checkpoint_sha256": "f37584e562cb89fe652f7e30fcb45884ceac10621536e1221c7f20e60ab69c99",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.2809382677078247,
+              "median": 0.24824056029319763,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.227008655667305,
+                0.3430618345737457
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.11785569787025452,
+              "median": -0.05323971062898636,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.10993963479995728,
+                0.3456510305404663
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": -0.042256906628608704,
+              "median": -0.07382512092590332,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.20324823260307312,
+                0.0949365645647049
+              ]
+            },
+            {
+              "n": 4,
+              "mean": -0.0012778230011463165,
+              "median": 0.008983194828033447,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.05540400743484497,
+                0.036775607615709305
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.014419164508581161,
+            "median": -0.02298879623413086,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.04100624844431877,
+              0.011151298880577087
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.0022591296583414078,
+            "median": 0.001756317913532257,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.0011593587696552277,
+              0.003358900547027588
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": 0.024502448737621307,
+            "median": 0.029226943850517273,
+            "positive_fraction": 0.75,
+            "ci95": [
+              0.0045803748071193695,
+              0.037299759685993195
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": 0.005567597225308418,
+            "median": 0.00499560683965683,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.00437978096306324,
+              0.006858602166175842
+            ]
+          }
+        },
+        {
+          "variant": "private_full",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-43.pt",
+          "checkpoint_sha256": "dac399f912c6db95bd5e536983f76bcf26bfbfa2e7ae10ee44241bb8570814e3",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.17923103272914886,
+              "median": 0.19101768732070923,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.015830516815185547,
+                0.3158460557460785
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.14040350914001465,
+              "median": -0.11539745330810547,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.12539124488830566,
+                0.40619826316833496
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": -0.08162250369787216,
+              "median": -0.1190946102142334,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.2150554209947586,
+                0.05152582749724388
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.10959748923778534,
+              "median": 0.10486042499542236,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.021538861095905304,
+                0.17859221994876862
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.03186450153589249,
+            "median": -0.06918451189994812,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.07144521176815033,
+              0.0182955339550972
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.0015965253114700317,
+            "median": 0.0013785883784294128,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.0010424517095088959,
+              0.0021254047751426697
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": 0.02962455153465271,
+            "median": 0.03414595127105713,
+            "positive_fraction": 0.75,
+            "ci95": [
+              0.0009130313992500305,
+              0.05198632925748825
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": 0.004385391250252724,
+            "median": 0.0043749138712882996,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.0030314642935991287,
+              0.005558483302593231
+            ]
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-17.pt",
+          "checkpoint_sha256": "96a1615e3079b58536b5ab5279c58467453e62562b1f7ba2d94ee5ea3a481b92",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.2569064497947693,
+              "median": 0.22749055922031403,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.12824159860610962,
+                0.41118788719177246
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.2035941630601883,
+              "median": -0.08874069899320602,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.1061287447810173,
+                0.5133171081542969
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": -0.07481138408184052,
+              "median": -0.1348983347415924,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.23363524675369263,
+                0.08501376211643219
+              ]
+            },
+            {
+              "n": 4,
+              "mean": -0.0914478749036789,
+              "median": -0.15653270483016968,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.18682065606117249,
+                0.006366632878780365
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.030305754393339157,
+            "median": -0.04069310426712036,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.059279914945364,
+              -0.0015305951237678528
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.0009124446660280228,
+            "median": 0.000760197639465332,
+            "positive_fraction": 0.75,
+            "ci95": [
+              6.262212991714478e-05,
+              0.001660134643316269
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": 0.005702842026948929,
+            "median": 0.0040907710790634155,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.01866782084107399,
+              0.025608189404010773
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": 0.002183755859732628,
+            "median": 0.0016756802797317505,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.0013838615268468857,
+              0.0033805370330810547
+            ]
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-29.pt",
+          "checkpoint_sha256": "946e6056d0340a1b9c29119534e6452286841883a2d8e2ac684fbc3bd30b1900",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.2744666039943695,
+              "median": 0.2715722918510437,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.22658680379390717,
+                0.3154263496398926
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.24483992159366608,
+              "median": -0.01981297880411148,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.02476172149181366,
+                0.5144416093826294
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": -0.10156100988388062,
+              "median": -0.2103618085384369,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.2203047275543213,
+                0.023306982591748238
+              ]
+            },
+            {
+              "n": 4,
+              "mean": -0.04532641917467117,
+              "median": -0.034271590411663055,
+              "positive_fraction": 0.0,
+              "ci95": [
+                -0.07450281083583832,
+                -0.02774841897189617
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.045177895575761795,
+            "median": -0.064006507396698,
+            "positive_fraction": 0.0,
+            "ci95": [
+              -0.06978555768728256,
+              -0.020570233464241028
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.0015348829329013824,
+            "median": 0.0010860860347747803,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.0005686488002538681,
+              0.0028319861739873886
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": 0.042038314044475555,
+            "median": 0.0161982923746109,
+            "positive_fraction": 0.75,
+            "ci95": [
+              0.0038085654377937317,
+              0.09309868514537811
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": 0.00445626862347126,
+            "median": 0.0037637874484062195,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.0031542927026748657,
+              0.005758244544267654
+            ]
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-43.pt",
+          "checkpoint_sha256": "812251ad2b916c74b46472078650f89e6ea548d4b128f6cafe5a6f123116feff",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.2608703374862671,
+              "median": 0.18710854649543762,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.1627572774887085,
+                0.36766788363456726
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.22783267498016357,
+              "median": 0.08823023736476898,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.00886913388967514,
+                0.4645344614982605
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.02641482464969158,
+              "median": -0.016130628064274788,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.028787635266780853,
+                0.1055234894156456
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.13246256113052368,
+              "median": 0.12673485279083252,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.09425169229507446,
+                0.1642914116382599
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.02713332325220108,
+            "median": -0.032050132751464844,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.05194222927093506,
+              -0.004591710865497589
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.0013097487390041351,
+            "median": 0.0009879693388938904,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.000486571341753006,
+              0.0031531713902950287
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": 0.09467843919992447,
+            "median": 0.038599252700805664,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.022446736693382263,
+              0.19908243417739868
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": -0.002618001773953438,
+            "median": 0.0002414211630821228,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.014708323404192924,
+              0.005057487636804581
+            ]
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-17.pt",
+          "checkpoint_sha256": "1d48dbf6e016b2557bd3b12a158f5f8e6bef3d6b2bfcca10adf204388dbca158",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.1677328646183014,
+              "median": 0.15179111063480377,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.028926610946655273,
+                0.2916063666343689
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.18940964341163635,
+              "median": -0.01465341541916132,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.08359363675117493,
+                0.46241295337677
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.040056243538856506,
+              "median": -0.052678078413009644,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.05432771146297455,
+                0.21648702025413513
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.1514749526977539,
+              "median": 0.13670304417610168,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.05827813223004341,
+                0.23936688899993896
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.048490121960639954,
+            "median": -0.06646043062210083,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.07400758564472198,
+              -0.015936776995658875
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.0011755377054214478,
+            "median": 0.0010485649108886719,
+            "positive_fraction": 0.75,
+            "ci95": [
+              0.0003374814987182617,
+              0.0019041262567043304
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": 0.012256234884262085,
+            "median": 0.008505105972290039,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.005491636693477631,
+              0.02749665081501007
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": 0.0032372716814279556,
+            "median": 0.0020038411021232605,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.001811157912015915,
+              0.005124323070049286
+            ]
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-29.pt",
+          "checkpoint_sha256": "563b29abd415274cc3de5fa7554055c5681c3a1350f4327e4ace26fd721379df",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.2828141450881958,
+              "median": 0.24810463190078735,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.2249196171760559,
+                0.3407086730003357
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.28927820920944214,
+              "median": 0.05988023430109024,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.030970823019742966,
+                0.5475856065750122
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.014918478205800056,
+              "median": -0.06354837119579315,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.09735795855522156,
+                0.20206916332244873
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.12059888243675232,
+              "median": 0.13988596200942993,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.028330083936452866,
+                0.1823466718196869
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.06010911986231804,
+            "median": -0.07703977823257446,
+            "positive_fraction": 0.0,
+            "ci95": [
+              -0.08153583854436874,
+              -0.03564821928739548
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.0005608778446912766,
+            "median": 0.0003297552466392517,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.00018023140728473663,
+              0.001150287687778473
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": -0.0046602338552474976,
+            "median": -0.002173125743865967,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.04048779979348183,
+              0.021787136793136597
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": 0.002407241612672806,
+            "median": 0.002681419253349304,
+            "positive_fraction": 0.75,
+            "ci95": [
+              0.0005389843136072159,
+              0.003914570435881615
+            ]
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-43.pt",
+          "checkpoint_sha256": "48e78ed8eaa4e96af2f99432cdfdd2c31c1de0a88838ecae17934491ef5d3096",
+          "dense_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.19137829542160034,
+              "median": 0.14125744998455048,
+              "positive_fraction": 1.0,
+              "ci95": [
+                0.1275673806667328,
+                0.255848228931427
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.24310623109340668,
+              "median": -0.024728020653128624,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.029923582449555397,
+                0.5161360502243042
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 4,
+              "mean": 0.0697779506444931,
+              "median": -0.03520748391747475,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.07275234907865524,
+                0.2540353834629059
+              ]
+            },
+            {
+              "n": 4,
+              "mean": 0.14755135774612427,
+              "median": 0.1439458429813385,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.023763611912727356,
+                0.24846582114696503
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 4,
+            "mean": -0.05745825171470642,
+            "median": -0.04983969032764435,
+            "positive_fraction": 0.0,
+            "ci95": [
+              -0.10381549596786499,
+              -0.02612222731113434
+            ]
+          },
+          "native_dense_change": {
+            "n": 4,
+            "mean": 0.001711944118142128,
+            "median": 0.0015289932489395142,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.0009262766689062119,
+              0.00243406742811203
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 4,
+            "mean": -0.004422448575496674,
+            "median": -0.016243189573287964,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.032491300255060196,
+              0.02131468430161476
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 4,
+            "mean": 0.00403672456741333,
+            "median": 0.003524497151374817,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.0022168532013893127,
+              0.006107129156589508
+            ]
+          }
+        }
+      ],
+      "random_directions": [
+        {
+          "full_change": {
+            "n": 4,
+            "mean": -0.04827996343374252,
+            "median": -0.05882485210895538,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.09276600182056427,
+              -0.0006352774798870087
+            ]
+          },
+          "dense_change": {
+            "n": 4,
+            "mean": 0.00034673139452934265,
+            "median": -0.0004820972681045532,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.0005296915769577026,
+              0.0013152509927749634
+            ]
+          }
+        },
+        {
+          "full_change": {
+            "n": 4,
+            "mean": -0.05680202320218086,
+            "median": -0.06794537603855133,
+            "positive_fraction": 0.0,
+            "ci95": [
+              -0.09204736351966858,
+              -0.02428266778588295
+            ]
+          },
+          "dense_change": {
+            "n": 4,
+            "mean": -0.0005095787346363068,
+            "median": -0.0012027323246002197,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.0017177537083625793,
+              0.0009208060801029205
+            ]
+          }
+        }
+      ]
+    },
+    "2": {
+      "candidates": 8,
+      "eligible": 0,
+      "zero_bias_dense_difference": {
+        "n": 8,
+        "mean": 0.0023780986666679382,
+        "median": 0.0,
+        "positive_fraction": 0.375,
+        "ci95": [
+          0.0,
+          0.005078908056020737
+        ]
+      },
+      "zero_bias_full_difference": {
+        "n": 8,
+        "mean": 0.055300772190093994,
+        "median": 0.0,
+        "positive_fraction": 0.375,
+        "ci95": [
+          0.0,
+          0.11337727308273315
+        ]
+      },
+      "pre_probe_position_spread_m": {
+        "n": 8,
+        "mean": 0.003966877236962318,
+        "median": 0.003525001695379615,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.0031749813351780176,
+          0.004823090508580208
+        ]
+      },
+      "pre_probe_joint_spread_rad": {
+        "n": 8,
+        "mean": 0.015158767811954021,
+        "median": 0.011199199594557285,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.011408891528844833,
+          0.01921968348324299
+        ]
+      },
+      "fd_dense_radius_cosine": {
+        "n": 0,
+        "mean": null,
+        "ci95": null
+      },
+      "fd_full_radius_cosine": {
+        "n": 0,
+        "mean": null,
+        "ci95": null
+      },
+      "models": [
+        {
+          "variant": "private_full",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-17.pt",
+          "checkpoint_sha256": "a6d7e579d087ad45fa2f53986fbdb36cde654eedba3eb5912459c6f8374b850a",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_full",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-29.pt",
+          "checkpoint_sha256": "f37584e562cb89fe652f7e30fcb45884ceac10621536e1221c7f20e60ab69c99",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_full",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-43.pt",
+          "checkpoint_sha256": "dac399f912c6db95bd5e536983f76bcf26bfbfa2e7ae10ee44241bb8570814e3",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-17.pt",
+          "checkpoint_sha256": "96a1615e3079b58536b5ab5279c58467453e62562b1f7ba2d94ee5ea3a481b92",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-29.pt",
+          "checkpoint_sha256": "946e6056d0340a1b9c29119534e6452286841883a2d8e2ac684fbc3bd30b1900",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-43.pt",
+          "checkpoint_sha256": "812251ad2b916c74b46472078650f89e6ea548d4b128f6cafe5a6f123116feff",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-17.pt",
+          "checkpoint_sha256": "1d48dbf6e016b2557bd3b12a158f5f8e6bef3d6b2bfcca10adf204388dbca158",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-29.pt",
+          "checkpoint_sha256": "563b29abd415274cc3de5fa7554055c5681c3a1350f4327e4ace26fd721379df",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-43.pt",
+          "checkpoint_sha256": "48e78ed8eaa4e96af2f99432cdfdd2c31c1de0a88838ecae17934491ef5d3096",
+          "dense_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            },
+            {
+              "n": 0,
+              "mean": null,
+              "ci95": null
+            }
+          ],
+          "native_full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_full_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "native_dense_plus_minus": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        }
+      ],
+      "random_directions": [
+        {
+          "full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        },
+        {
+          "full_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          },
+          "dense_change": {
+            "n": 0,
+            "mean": null,
+            "ci95": null
+          }
+        }
+      ]
+    },
+    "3": {
+      "candidates": 8,
+      "eligible": 8,
+      "zero_bias_dense_difference": {
+        "n": 8,
+        "mean": 0.000680088996887207,
+        "median": 0.0,
+        "positive_fraction": 0.125,
+        "ci95": [
+          0.0,
+          0.002040266990661621
+        ]
+      },
+      "zero_bias_full_difference": {
+        "n": 8,
+        "mean": 0.026207685470581055,
+        "median": 0.0,
+        "positive_fraction": 0.125,
+        "ci95": [
+          0.0,
+          0.07862305641174316
+        ]
+      },
+      "pre_probe_position_spread_m": {
+        "n": 8,
+        "mean": 0.00027617483283393085,
+        "median": 0.0002628522925078869,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.00021617514721583575,
+          0.0003445164184086025
+        ]
+      },
+      "pre_probe_joint_spread_rad": {
+        "n": 8,
+        "mean": 0.0009598861797712743,
+        "median": 0.0008909813477657735,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.0008171921945177019,
+          0.0011239045998081565
+        ]
+      },
+      "fd_dense_radius_cosine": {
+        "n": 8,
+        "mean": 0.4083917438983917,
+        "median": 0.2977326214313507,
+        "positive_fraction": 1.0,
+        "ci95": [
+          0.26478099822998047,
+          0.5711763501167297
+        ]
+      },
+      "fd_full_radius_cosine": {
+        "n": 8,
+        "mean": 0.0916825383901596,
+        "median": 0.003937980160117149,
+        "positive_fraction": 0.625,
+        "ci95": [
+          -0.025828838348388672,
+          0.2140446901321411
+        ]
+      },
+      "models": [
+        {
+          "variant": "private_full",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-17.pt",
+          "checkpoint_sha256": "a6d7e579d087ad45fa2f53986fbdb36cde654eedba3eb5912459c6f8374b850a",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.11527621746063232,
+              "median": 0.13884735107421875,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.03714430704712868,
+                0.24976693093776703
+              ]
+            },
+            {
+              "n": 8,
+              "mean": 0.026931893080472946,
+              "median": -0.012291304767131805,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.10581522434949875,
+                0.15305444598197937
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.0815596953034401,
+              "median": 0.1010323017835617,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.06160251796245575,
+                0.18966928124427795
+              ]
+            },
+            {
+              "n": 8,
+              "mean": 0.09826500713825226,
+              "median": 0.04358027130365372,
+              "positive_fraction": 0.625,
+              "ci95": [
+                -0.049414411187171936,
+                0.26323503255844116
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": -0.03899431228637695,
+            "median": 0.10742378234863281,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.3517378568649292,
+              0.17730246484279633
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": -0.0014122724533081055,
+            "median": -0.0008893013000488281,
+            "positive_fraction": 0.375,
+            "ci95": [
+              -0.004232496023178101,
+              0.0010468363761901855
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": 0.09254109859466553,
+            "median": 0.1363697052001953,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.18056045472621918,
+              0.3044074475765228
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": -0.0039344727993011475,
+            "median": -0.0034755468368530273,
+            "positive_fraction": 0.0,
+            "ci95": [
+              -0.006812964100390673,
+              -0.0017898045480251312
+            ]
+          }
+        },
+        {
+          "variant": "private_full",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-29.pt",
+          "checkpoint_sha256": "f37584e562cb89fe652f7e30fcb45884ceac10621536e1221c7f20e60ab69c99",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.08901381492614746,
+              "median": 0.02394012361764908,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.002458905801177025,
+                0.181168794631958
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.08608435839414597,
+              "median": -0.09681292623281479,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.16443486511707306,
+                -0.011785920709371567
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.19511817395687103,
+              "median": 0.17232486605644226,
+              "positive_fraction": 0.875,
+              "ci95": [
+                0.09891863912343979,
+                0.30754128098487854
+              ]
+            },
+            {
+              "n": 8,
+              "mean": 0.017432577908039093,
+              "median": -0.049415215849876404,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.12843278050422668,
+                0.18561813235282898
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": 0.08752906322479248,
+            "median": 0.06789970397949219,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.01637229509651661,
+              0.18773038685321808
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": -0.0001430213451385498,
+            "median": -0.0005396604537963867,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.001988175790756941,
+              0.0018531829118728638
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": 0.4473562240600586,
+            "median": 0.3998870849609375,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.30740970373153687,
+              0.5752880573272705
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": -0.003084838390350342,
+            "median": -0.0037686824798583984,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.004778444766998291,
+              -0.0012174248695373535
+            ]
+          }
+        },
+        {
+          "variant": "private_full",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-43.pt",
+          "checkpoint_sha256": "dac399f912c6db95bd5e536983f76bcf26bfbfa2e7ae10ee44241bb8570814e3",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.039099738001823425,
+              "median": -0.013331450521945953,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.06900405883789062,
+                0.15783201158046722
+              ]
+            },
+            {
+              "n": 8,
+              "mean": 0.11248607933521271,
+              "median": 0.13658277690410614,
+              "positive_fraction": 0.625,
+              "ci95": [
+                -0.010292579419910908,
+                0.23591937124729156
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.10899100452661514,
+              "median": 0.11650513112545013,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.005867626518011093,
+                0.2072466015815735
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.03310241550207138,
+              "median": -0.07121370732784271,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.15854045748710632,
+                0.10348688066005707
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": -0.01989161968231201,
+            "median": 0.025188446044921875,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.19952188432216644,
+              0.14839401841163635
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": -0.0010267049074172974,
+            "median": -0.002504110336303711,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.002667441964149475,
+              0.0010568592697381973
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": 0.08883869647979736,
+            "median": -0.017488479614257812,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.05669403076171875,
+              0.2317938655614853
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": -0.0038242191076278687,
+            "median": -0.005221366882324219,
+            "positive_fraction": 0.125,
+            "ci95": [
+              -0.005471237935125828,
+              -0.0018395185470581055
+            ]
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-17.pt",
+          "checkpoint_sha256": "96a1615e3079b58536b5ab5279c58467453e62562b1f7ba2d94ee5ea3a481b92",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.06558367609977722,
+              "median": 0.05665040761232376,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.01986956223845482,
+                0.14210250973701477
+              ]
+            },
+            {
+              "n": 8,
+              "mean": 0.10094478726387024,
+              "median": 0.07680246233940125,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.006363087799400091,
+                0.20656728744506836
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.16609568893909454,
+              "median": 0.1404455602169037,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.03654448315501213,
+                0.29232725501060486
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.0563201829791069,
+              "median": -0.10937544703483582,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.16962842643260956,
+                0.0639849603176117
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": 0.133681058883667,
+            "median": 0.09936332702636719,
+            "positive_fraction": 0.875,
+            "ci95": [
+              0.00940437987446785,
+              0.24443140625953674
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": -0.0020309537649154663,
+            "median": -0.0018793344497680664,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.003682867158204317,
+              -0.0004894081503152847
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": 0.38201427459716797,
+            "median": 0.3755989074707031,
+            "positive_fraction": 1.0,
+            "ci95": [
+              0.32284796237945557,
+              0.4389355778694153
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": -0.0044052451848983765,
+            "median": -0.00371551513671875,
+            "positive_fraction": 0.125,
+            "ci95": [
+              -0.007224132306873798,
+              -0.0016958604101091623
+            ]
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-29.pt",
+          "checkpoint_sha256": "946e6056d0340a1b9c29119534e6452286841883a2d8e2ac684fbc3bd30b1900",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": -0.046964358538389206,
+              "median": -0.09178972989320755,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.1213284432888031,
+                0.04043833166360855
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.12955696880817413,
+              "median": -0.09855332970619202,
+              "positive_fraction": 0.125,
+              "ci95": [
+                -0.20214617252349854,
+                -0.06410747766494751
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.09415265917778015,
+              "median": 0.036898985505104065,
+              "positive_fraction": 0.625,
+              "ci95": [
+                -0.011737226508557796,
+                0.22927257418632507
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.00914585217833519,
+              "median": -0.049155205488204956,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.1267874836921692,
+                0.10573592782020569
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": 0.04068446159362793,
+            "median": 0.040630340576171875,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.08721793442964554,
+              0.20249657332897186
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": -0.0011044442653656006,
+            "median": -0.0016883611679077148,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.002467930316925049,
+              0.0005567827611230314
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": 0.11672079563140869,
+            "median": 0.13447189331054688,
+            "positive_fraction": 0.75,
+            "ci95": [
+              0.009737133979797363,
+              0.22210587561130524
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": -0.004775136709213257,
+            "median": -0.005257844924926758,
+            "positive_fraction": 0.0,
+            "ci95": [
+              -0.007598708383738995,
+              -0.002329811453819275
+            ]
+          }
+        },
+        {
+          "variant": "private_matched",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-43.pt",
+          "checkpoint_sha256": "812251ad2b916c74b46472078650f89e6ea548d4b128f6cafe5a6f123116feff",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.024556178599596024,
+              "median": 0.05049503967165947,
+              "positive_fraction": 0.75,
+              "ci95": [
+                -0.08280637115240097,
+                0.13355322182178497
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.030582593753933907,
+              "median": -0.06166897714138031,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.14382265508174896,
+                0.07936809957027435
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.08025107532739639,
+              "median": 0.03877566382288933,
+              "positive_fraction": 0.75,
+              "ci95": [
+                0.015522105619311333,
+                0.1486583650112152
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.021386105567216873,
+              "median": -0.028955556452274323,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.1526530385017395,
+                0.11141937971115112
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": -0.041039466857910156,
+            "median": 0.013242721557617188,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.22939513623714447,
+              0.11959803104400635
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": -0.0010101348161697388,
+            "median": -0.0011664628982543945,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.002498999238014221,
+              0.000524998118635267
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": 0.08045601844787598,
+            "median": 0.09118461608886719,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.05249738693237305,
+              0.20419324934482574
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": -0.003912061452865601,
+            "median": -0.005925774574279785,
+            "positive_fraction": 0.125,
+            "ci95": [
+              -0.006185898557305336,
+              -0.0011208206415176392
+            ]
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 17,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-17.pt",
+          "checkpoint_sha256": "1d48dbf6e016b2557bd3b12a158f5f8e6bef3d6b2bfcca10adf204388dbca158",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": -0.013062222860753536,
+              "median": -0.07395569235086441,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.08797144889831543,
+                0.07456356287002563
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.06514322757720947,
+              "median": -0.05531168729066849,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.21348151564598083,
+                0.0689203068614006
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.05578194931149483,
+              "median": 0.09416145831346512,
+              "positive_fraction": 0.625,
+              "ci95": [
+                -0.08725328743457794,
+                0.18482036888599396
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.060926638543605804,
+              "median": -0.11168360710144043,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.17044557631015778,
+                0.0514087937772274
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": -0.0047348737716674805,
+            "median": -0.07307052612304688,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.1341261863708496,
+              0.1287756711244583
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": 0.0008889883756637573,
+            "median": -6.222724914550781e-05,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.00033023988362401724,
+              0.0024095054250210524
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": 0.14321672916412354,
+            "median": 0.10930633544921875,
+            "positive_fraction": 0.875,
+            "ci95": [
+              0.03827020153403282,
+              0.2568582594394684
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": 0.00042013823986053467,
+            "median": 0.00012242794036865234,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.0004765871854033321,
+              0.001427891431376338
+            ]
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 29,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-29.pt",
+          "checkpoint_sha256": "563b29abd415274cc3de5fa7554055c5681c3a1350f4327e4ace26fd721379df",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": -0.039033498615026474,
+              "median": -0.11235613375902176,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.1059836745262146,
+                0.04234667867422104
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.04930926859378815,
+              "median": -0.06712731719017029,
+              "positive_fraction": 0.5,
+              "ci95": [
+                -0.2449992448091507,
+                0.12391741573810577
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": -0.0283841360360384,
+              "median": -0.08271630108356476,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.1274380385875702,
+                0.07961947470903397
+              ]
+            },
+            {
+              "n": 8,
+              "mean": 0.1079159677028656,
+              "median": 0.1270134449005127,
+              "positive_fraction": 0.875,
+              "ci95": [
+                0.006201545242220163,
+                0.19672557711601257
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": -0.1289302110671997,
+            "median": -0.14305877685546875,
+            "positive_fraction": 0.125,
+            "ci95": [
+              -0.25145822763442993,
+              -0.010233321227133274
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": 0.0008438080549240112,
+            "median": 0.0003222227096557617,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.0004887152463197708,
+              0.0023769184481352568
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": -0.2032489776611328,
+            "median": -0.23928070068359375,
+            "positive_fraction": 0.0,
+            "ci95": [
+              -0.2981396019458771,
+              -0.1196139007806778
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": -0.00012333691120147705,
+            "median": 0.0001882314682006836,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.0013270385097712278,
+              0.0010830112732946873
+            ]
+          }
+        },
+        {
+          "variant": "shared_balanced",
+          "seed": 43,
+          "checkpoint": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-43.pt",
+          "checkpoint_sha256": "48e78ed8eaa4e96af2f99432cdfdd2c31c1de0a88838ecae17934491ef5d3096",
+          "dense_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": -0.026350494474172592,
+              "median": -0.04323393851518631,
+              "positive_fraction": 0.25,
+              "ci95": [
+                -0.09406290203332901,
+                0.05280871316790581
+              ]
+            },
+            {
+              "n": 8,
+              "mean": -0.06999778002500534,
+              "median": -0.03111136518418789,
+              "positive_fraction": 0.375,
+              "ci95": [
+                -0.2402651309967041,
+                0.08291126042604446
+              ]
+            }
+          ],
+          "full_gradient_cosine": [
+            {
+              "n": 8,
+              "mean": 0.01971655711531639,
+              "median": 0.013463884592056274,
+              "positive_fraction": 0.625,
+              "ci95": [
+                -0.06760533154010773,
+                0.10583072155714035
+              ]
+            },
+            {
+              "n": 8,
+              "mean": 0.06716999411582947,
+              "median": 0.059431225061416626,
+              "positive_fraction": 0.875,
+              "ci95": [
+                -0.037323758006095886,
+                0.15131722390651703
+              ]
+            }
+          ],
+          "native_full_change": {
+            "n": 8,
+            "mean": -0.15719425678253174,
+            "median": -0.09819412231445312,
+            "positive_fraction": 0.375,
+            "ci95": [
+              -0.3494557738304138,
+              0.005822707898914814
+            ]
+          },
+          "native_dense_change": {
+            "n": 8,
+            "mean": 0.0005789101123809814,
+            "median": 0.0002884864807128906,
+            "positive_fraction": 0.75,
+            "ci95": [
+              -0.000334409240167588,
+              0.0014830136206001043
+            ]
+          },
+          "native_full_plus_minus": {
+            "n": 8,
+            "mean": -0.14265573024749756,
+            "median": -0.16050338745117188,
+            "positive_fraction": 0.125,
+            "ci95": [
+              -0.27818408608436584,
+              -0.00488046882674098
+            ]
+          },
+          "native_dense_plus_minus": {
+            "n": 8,
+            "mean": -9.08970832824707e-05,
+            "median": -5.829334259033203e-05,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.0010825097560882568,
+              0.0010104168904945254
+            ]
+          }
+        }
+      ],
+      "random_directions": [
+        {
+          "full_change": {
+            "n": 8,
+            "mean": -0.053409576416015625,
+            "median": -0.003421783447265625,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.26892781257629395,
+              0.13128745555877686
+            ]
+          },
+          "dense_change": {
+            "n": 8,
+            "mean": 0.000704452395439148,
+            "median": 0.00046753883361816406,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.0026660915464162827,
+              0.003615686437115073
+            ]
+          }
+        },
+        {
+          "full_change": {
+            "n": 8,
+            "mean": 0.0019378662109375,
+            "median": 0.04954338073730469,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.09511204063892365,
+              0.09727716445922852
+            ]
+          },
+          "dense_change": {
+            "n": 8,
+            "mean": 0.0006472021341323853,
+            "median": 0.0007370710372924805,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.0012995566939935088,
+              0.002754863817244768
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

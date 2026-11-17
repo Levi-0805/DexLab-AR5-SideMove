@@ -95,6 +95,60 @@ class WorldModel(nn.Module):
         return next_frame, reward, done, heads
 
 
+class WorldModels(nn.Module):
+    """Known skill routes one complete model, not an uncertainty ensemble.
+
+    Private members own their parameters AND normalization buffers. Initialize
+    copies identically without consuming the collector's random stream, so a
+    shared/private comparison can use the same initial policies and native data.
+    """
+    def __init__(self, adapter, hidden, amp, scope='shared', seed=0):
+        super().__init__()
+        if scope not in ('shared', 'per_stage'):
+            raise ValueError('wm_scope must be shared or per_stage')
+        self.scope = scope
+        with torch.random.fork_rng(devices=[]):
+            torch.default_generator.manual_seed(seed + 53699)
+            first = WorldModel(adapter, hidden, amp)
+        self.members = nn.ModuleList([first] +
+            [copy.deepcopy(first) for _ in range(3 if scope == 'per_stage' else 0)])
+
+    def for_stage(self, stage):
+        return self.members[stage if self.scope == 'per_stage' else 0]
+
+    @property
+    def in_norm(self):
+        if self.scope != 'shared': raise ValueError('Private models have private input statistics')
+        return self.members[0].in_norm
+
+    @property
+    def out_norm(self):
+        if self.scope != 'shared': raise ValueError('Private models have private output statistics')
+        return self.members[0].out_norm
+
+    def scales(self, stage):
+        return torch.stack([self.for_stage(k).out_norm.std() for k in range(4)])[stage]
+
+    def forward(self, frame, action):
+        if self.scope == 'shared': return self.members[0](frame, action)
+        # Used for mixed-stage diagnostics. BPTT/fitting call for_stage directly.
+        if ((frame['stage'] < 0) | (frame['stage'] > 3)).any():
+            raise ValueError('Unknown world-model stage')
+        next_s, next_aux = torch.zeros_like(frame['s']), torch.zeros_like(frame['aux'])
+        reward, done = action.new_zeros(len(action)), action.new_zeros(len(action))
+        heads = action.new_zeros(len(action), 6)
+        for k, model in enumerate(self.members):
+            ix = (frame['stage'] == k).nonzero().flatten()
+            if not len(ix): continue
+            sub = {name: value[ix] for name, value in frame.items()}
+            predicted, r, d, h = model(sub, action[ix])
+            next_s = next_s.index_copy(0, ix, predicted['s'])
+            next_aux = next_aux.index_copy(0, ix, predicted['aux'])
+            reward = reward.index_copy(0, ix, r); done = done.index_copy(0, ix, d)
+            heads = heads.index_copy(0, ix, h)
+        return dict(frame, s=next_s, aux=next_aux), reward, done, heads
+
+
 class Policy(nn.Module):
     def __init__(self, width, ready_action, std, hidden=(512, 256, 128), amp=True):
         super().__init__()

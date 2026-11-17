@@ -66,12 +66,18 @@ def run(args, cfg):
     source = sorted((ROOT / 'ar5').rglob('*.py')) + [ROOT / 'scripts/side_move/joint.py']
     source += [ROOT / 'assets/AR5/joint_config.json', ROOT / 'configs/SidePivotKinematics.json']
     hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source}
-    manifest = dict(algorithm='supermimic_native_value_bptt_v3', recipe=cfg['recipe'], config=cfg,
+    manifest = dict(algorithm='supermimic_native_value_bptt_v4', recipe=cfg['recipe'], config=cfg,
                     source_sha256=hashes, bank_sha256=receipt['bank_sha256'],
                     gpu=torch.cuda.get_device_name(), num_envs=env.num_envs,
                     policy_input_dimensions=POLICY_DIMS, internal_observation_schema=OBS_SCHEMA,
                     actor_stage_onehot=False, independent_actors=4, independent_critics=4,
-                    shared_world_models=1, physics_hz=300, control_hz=50,
+                    world_model_scope=agent.model.scope, world_models=len(agent.model.members),
+                    world_model_sampling=cfg.get('wm_sampling', 'pooled'),
+                    world_model_parameters=sum(p.numel() for p in agent.model.parameters()),
+                    world_model_parameters_per_member=[sum(p.numel() for p in m.parameters()) for m in agent.model.members],
+                    world_model_batch_budget='TOTAL across all stages; never multiplied by number of models',
+                    world_model_routing='known native stage; stop at every stage boundary',
+                    physics_hz=300, control_hz=50,
                     native_reward_and_success_unchanged=True, holding_contract=holding.CONTRACT,
                     pretrained_weights_loaded=False, copied_probe_weights=False,
                     critic_targets='Native deterministic-policy TD(lambda), EMA bootstrap, upper return bound 40.2',
@@ -130,7 +136,8 @@ def run(args, cfg):
     atomic_json(output / 'fresh-start-proof.json', dict(checkpoint=str(args.checkpoint) if args.checkpoint else None,
         random_initialization=not bool(args.checkpoint), probe_weights_loaded=False,
         actor_optimizer_states=[len(o.state) for o in agent.actor_opts],
-        critic_optimizer_states=[len(o.state) for o in agent.critic_opts], model_optimizer_states=len(agent.model_opt.state),
+        critic_optimizer_states=[len(o.state) for o in agent.critic_opts],
+        model_optimizer_states=[len(o.state) for o in agent.model_opts],
         policy_updates=agent.policy_updates, model_updates=agent.model_updates))
     from torch.utils.tensorboard import SummaryWriter
     writer = SummaryWriter(str(output / 'tensorboard'))
@@ -173,12 +180,10 @@ def run(args, cfg):
             torch.cuda.synchronize(); model_seconds = time.monotonic() - fitting
             policy_start = time.monotonic()
             critic_stats = agent.fit_critics(replay)
-            model_ready = (model_stats['wm_val_step_loss'] < cfg['max_wm_val_step_loss'] and
-                           model_stats['wm_val_state_loss'] < cfg['max_wm_val_rollout_loss'] and
-                           model_stats['wm_val_dense_reward_rmse'] < cfg.get('max_wm_val_dense_rmse', 1.) and
-                           model_stats['wm_val_position_rollout_rmse'] < cfg['max_wm_position_rmse'])
+            ready_by_stage = model_stats['wm_ready_by_stage']
+            model_ready = all(ready_by_stage)
             warmed = iteration >= cfg['warmup_iterations'] or args.mode == 'check'
-            policy_stats = agent.improve(replay) if warmed and model_ready else {}
+            policy_stats = agent.improve(replay, ready_by_stage) if warmed else {}
             torch.cuda.synchronize(); policy_seconds = time.monotonic() - policy_start
             iteration += 1; samples += env.num_envs * cfg['collect_steps']
             for row in env.completed:
