@@ -1,5 +1,10 @@
 # World-model sharing experiment on the 4070 Ti SUPER
 
+**Interpretation update:** U200 is an early pilot, not a convergence verdict.
+The original PPO's slow Push/Receive breakthrough occurred around ten hours;
+WM U200 has only the real samples of PPO U25. The three configurations are now
+in [long continuation on both GPUs](../SideMoveWorldModels-Long/README.md).
+
 Implementation/protocol:
 [WORLD_MODEL_STUDY.md](../../tasks/SideMove/JointTraining/SuperMimic/WORLD_MODEL_STUDY.md).
 The model/learner implementation is commit `c57499d` on `super`. The source,
@@ -124,8 +129,8 @@ The reports are archived in `fresh-validation/`.
 All physical/process/context/reference input hashes match across arms for both
 validation kinds. Every runtime source fingerprint matches its checkpoint;
 there are zero object-write attempts and zero packed-state restoration error.
-Both training pilots and all fresh validations have ended normally; no learner
-is left running. `initial.pt`, `latest.pt`, `best.pt`, fitted offline models,
+Both U200 training pilots and their fresh validations ended normally. Their
+ongoing long continuation is tracked separately. `initial.pt`, `latest.pt`, `best.pt`, fitted offline models,
 raw native direction probes and the fixed dataset remain on the server.
 
 This is an early-learning pilot with **one paired online seed**, not a full

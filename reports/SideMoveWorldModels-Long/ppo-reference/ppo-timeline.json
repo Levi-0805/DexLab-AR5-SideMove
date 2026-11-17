@@ -1,0 +1,2725 @@
+{
+  "source": "/home/d123/dexlab-ar5-experiments/sidemove-joint-sidehold-random-20261111-v1/training",
+  "config": {
+    "recipe": "sidemove-joint-sidehold-v2",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 8192,
+    "epochs": 5,
+    "updates": 5000,
+    "save_every": 50,
+    "eval_every": 100,
+    "actor_lr": 5e-05,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.025,
+    "bank_path": "assets/reset_banks/SideMoveJointSideHold-v2.pt",
+    "seed_banks": [
+      "outputs/sidemove/joint/inputs/stage1/global-bank.pt",
+      "outputs/sidemove/joint/inputs/stage2/stage2-bank.pt",
+      "outputs/sidemove/joint/inputs/stage3/stage3-bank.pt",
+      "outputs/sidemove/joint/inputs/stage4/stage4-bank.pt"
+    ],
+    "holdout_banks": [
+      "outputs/sidemove/joint/inputs/stage1/global-bank.pt",
+      "outputs/sidemove/joint/inputs/stage2/stage2-bank.pt",
+      "outputs/sidemove/joint/inputs/stage3-holdout/stage3-bank.pt",
+      "outputs/sidemove/joint/inputs/stage4/stage4-bank.pt"
+    ],
+    "probe_checkpoints": [
+      "artifacts/SideMove/Stage1Probe/policy.pt",
+      "artifacts/SideMove/Stage2Probe/policy.pt",
+      "artifacts/SideMove/Stage3Probe/policy.pt",
+      "artifacts/SideMove/Stage4Probe/policy.pt"
+    ],
+    "lhtb_reference": {
+      "repository": "https://github.com/jiamandu/LHTB",
+      "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+      "independent_actor_critic_optimizers": true
+    },
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 6.0,
+    "initialization": "All four Actors and Critics randomly initialized; eight empty Adam optimizers and empty online reservoirs; frozen physical reset-state bank only",
+    "actor_lr_by_stage": [
+      5e-05,
+      5e-05,
+      5e-05,
+      1e-05
+    ],
+    "min_actor_lr_by_stage": [
+      5e-06,
+      5e-06,
+      5e-06,
+      5e-07
+    ],
+    "chain_eval_every": 100
+  },
+  "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+  "ppo_real_steps_per_update": 64,
+  "wm_real_steps_per_update": 8,
+  "ppo_samples_per_update": 262144,
+  "wm_samples_per_update": 32768,
+  "wm_U200_ppo_sample_equivalent": 25,
+  "elapsed_reset_iterations": [
+    3221
+  ],
+  "evaluations": [
+    {
+      "iteration": 100,
+      "samples": 26214400,
+      "elapsed_lower_seconds": 1997.6534428596497,
+      "elapsed_upper_seconds": 2439.3345341682434,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 466,
+      "candidates": 2048,
+      "success_rate": 0.2275390625,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.2702677249908447
+        },
+        "1": {
+          "successes": 1,
+          "candidates": 512,
+          "success_rate": 0.001953125,
+          "mean_max_progress": 0.35412412881851196
+        },
+        "2": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.6078352928161621
+        },
+        "3": {
+          "successes": 465,
+          "candidates": 512,
+          "success_rate": 0.908203125,
+          "mean_max_progress": 0.9989164471626282
+        }
+      }
+    },
+    {
+      "iteration": 200,
+      "samples": 52428800,
+      "elapsed_lower_seconds": 4467.664360284805,
+      "elapsed_upper_seconds": 4914.754484176636,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1454,
+      "candidates": 2048,
+      "success_rate": 0.7099609375,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.47574806213378906
+        },
+        "1": {
+          "successes": 471,
+          "candidates": 512,
+          "success_rate": 0.919921875,
+          "mean_max_progress": 0.8658976554870605
+        },
+        "2": {
+          "successes": 509,
+          "candidates": 512,
+          "success_rate": 0.994140625,
+          "mean_max_progress": 0.6849802732467651
+        },
+        "3": {
+          "successes": 474,
+          "candidates": 512,
+          "success_rate": 0.92578125,
+          "mean_max_progress": 0.9989021420478821
+        }
+      }
+    },
+    {
+      "iteration": 300,
+      "samples": 78643200,
+      "elapsed_lower_seconds": 6964.964549541473,
+      "elapsed_upper_seconds": 7410.420257091522,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1236,
+      "candidates": 2048,
+      "success_rate": 0.603515625,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.6162046194076538
+        },
+        "1": {
+          "successes": 479,
+          "candidates": 512,
+          "success_rate": 0.935546875,
+          "mean_max_progress": 0.8708752393722534
+        },
+        "2": {
+          "successes": 281,
+          "candidates": 512,
+          "success_rate": 0.548828125,
+          "mean_max_progress": 0.6738060712814331
+        },
+        "3": {
+          "successes": 476,
+          "candidates": 512,
+          "success_rate": 0.9296875,
+          "mean_max_progress": 0.9989048838615417
+        }
+      }
+    },
+    {
+      "iteration": 400,
+      "samples": 104857600,
+      "elapsed_lower_seconds": 9464.043372392654,
+      "elapsed_upper_seconds": 9909.082337856293,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1326,
+      "candidates": 2048,
+      "success_rate": 0.6474609375,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.7397257685661316
+        },
+        "1": {
+          "successes": 450,
+          "candidates": 512,
+          "success_rate": 0.87890625,
+          "mean_max_progress": 0.8506343364715576
+        },
+        "2": {
+          "successes": 394,
+          "candidates": 512,
+          "success_rate": 0.76953125,
+          "mean_max_progress": 0.6997894048690796
+        },
+        "3": {
+          "successes": 482,
+          "candidates": 512,
+          "success_rate": 0.94140625,
+          "mean_max_progress": 0.9989064931869507
+        }
+      }
+    },
+    {
+      "iteration": 500,
+      "samples": 131072000,
+      "elapsed_lower_seconds": 11950.80297422409,
+      "elapsed_upper_seconds": 12395.987211227417,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1466,
+      "candidates": 2048,
+      "success_rate": 0.7158203125,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.8100650906562805
+        },
+        "1": {
+          "successes": 473,
+          "candidates": 512,
+          "success_rate": 0.923828125,
+          "mean_max_progress": 0.9033172726631165
+        },
+        "2": {
+          "successes": 508,
+          "candidates": 512,
+          "success_rate": 0.9921875,
+          "mean_max_progress": 0.6917136907577515
+        },
+        "3": {
+          "successes": 485,
+          "candidates": 512,
+          "success_rate": 0.947265625,
+          "mean_max_progress": 0.9988955855369568
+        }
+      }
+    },
+    {
+      "iteration": 600,
+      "samples": 157286400,
+      "elapsed_lower_seconds": 14432.203376054764,
+      "elapsed_upper_seconds": 14894.618308782578,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1474,
+      "candidates": 2048,
+      "success_rate": 0.7197265625,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.8484677076339722
+        },
+        "1": {
+          "successes": 475,
+          "candidates": 512,
+          "success_rate": 0.927734375,
+          "mean_max_progress": 0.9170820713043213
+        },
+        "2": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.7016254663467407
+        },
+        "3": {
+          "successes": 488,
+          "candidates": 512,
+          "success_rate": 0.953125,
+          "mean_max_progress": 0.9988851547241211
+        }
+      }
+    },
+    {
+      "iteration": 700,
+      "samples": 183500800,
+      "elapsed_lower_seconds": 16970.672075510025,
+      "elapsed_upper_seconds": 17430.67441034317,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1495,
+      "candidates": 2048,
+      "success_rate": 0.72998046875,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.8718868494033813
+        },
+        "1": {
+          "successes": 493,
+          "candidates": 512,
+          "success_rate": 0.962890625,
+          "mean_max_progress": 0.9628730416297913
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7019941210746765
+        },
+        "3": {
+          "successes": 490,
+          "candidates": 512,
+          "success_rate": 0.95703125,
+          "mean_max_progress": 0.9988778829574585
+        }
+      }
+    },
+    {
+      "iteration": 800,
+      "samples": 209715200,
+      "elapsed_lower_seconds": 19490.443692922592,
+      "elapsed_upper_seconds": 19935.577471733093,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1500,
+      "candidates": 2048,
+      "success_rate": 0.732421875,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.885168194770813
+        },
+        "1": {
+          "successes": 501,
+          "candidates": 512,
+          "success_rate": 0.978515625,
+          "mean_max_progress": 0.9720197319984436
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7018874287605286
+        },
+        "3": {
+          "successes": 487,
+          "candidates": 512,
+          "success_rate": 0.951171875,
+          "mean_max_progress": 0.9988910555839539
+        }
+      }
+    },
+    {
+      "iteration": 900,
+      "samples": 235929600,
+      "elapsed_lower_seconds": 21932.21929883957,
+      "elapsed_upper_seconds": 22376.38423848152,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1504,
+      "candidates": 2048,
+      "success_rate": 0.734375,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.892270565032959
+        },
+        "1": {
+          "successes": 504,
+          "candidates": 512,
+          "success_rate": 0.984375,
+          "mean_max_progress": 0.9795792698860168
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7006726264953613
+        },
+        "3": {
+          "successes": 488,
+          "candidates": 512,
+          "success_rate": 0.953125,
+          "mean_max_progress": 0.9988926649093628
+        }
+      }
+    },
+    {
+      "iteration": 1000,
+      "samples": 262144000,
+      "elapsed_lower_seconds": 24381.458433389664,
+      "elapsed_upper_seconds": 24839.236670732498,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1501,
+      "candidates": 2048,
+      "success_rate": 0.73291015625,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.898504376411438
+        },
+        "1": {
+          "successes": 500,
+          "candidates": 512,
+          "success_rate": 0.9765625,
+          "mean_max_progress": 0.9652280211448669
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7066271305084229
+        },
+        "3": {
+          "successes": 489,
+          "candidates": 512,
+          "success_rate": 0.955078125,
+          "mean_max_progress": 0.9989219903945923
+        }
+      }
+    },
+    {
+      "iteration": 1100,
+      "samples": 288358400,
+      "elapsed_lower_seconds": 26866.020636081696,
+      "elapsed_upper_seconds": 27309.328194856644,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1496,
+      "candidates": 2048,
+      "success_rate": 0.73046875,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.9017325639724731
+        },
+        "1": {
+          "successes": 507,
+          "candidates": 512,
+          "success_rate": 0.990234375,
+          "mean_max_progress": 0.970868706703186
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7112569808959961
+        },
+        "3": {
+          "successes": 477,
+          "candidates": 512,
+          "success_rate": 0.931640625,
+          "mean_max_progress": 0.9989012479782104
+        }
+      }
+    },
+    {
+      "iteration": 1200,
+      "samples": 314572800,
+      "elapsed_lower_seconds": 29283.46277308464,
+      "elapsed_upper_seconds": 29726.196385622025,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1500,
+      "candidates": 2048,
+      "success_rate": 0.732421875,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.9082435369491577
+        },
+        "1": {
+          "successes": 506,
+          "candidates": 512,
+          "success_rate": 0.98828125,
+          "mean_max_progress": 0.9673228859901428
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7121198177337646
+        },
+        "3": {
+          "successes": 482,
+          "candidates": 512,
+          "success_rate": 0.94140625,
+          "mean_max_progress": 0.998911440372467
+        }
+      }
+    },
+    {
+      "iteration": 1300,
+      "samples": 340787200,
+      "elapsed_lower_seconds": 31700.629462957382,
+      "elapsed_upper_seconds": 32143.307561397552,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1509,
+      "candidates": 2048,
+      "success_rate": 0.73681640625,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.9151778221130371
+        },
+        "1": {
+          "successes": 507,
+          "candidates": 512,
+          "success_rate": 0.990234375,
+          "mean_max_progress": 0.9639499187469482
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7174714207649231
+        },
+        "3": {
+          "successes": 490,
+          "candidates": 512,
+          "success_rate": 0.95703125,
+          "mean_max_progress": 0.9989232420921326
+        }
+      }
+    },
+    {
+      "iteration": 1400,
+      "samples": 367001600,
+      "elapsed_lower_seconds": 34079.028792858124,
+      "elapsed_upper_seconds": 34523.38749265671,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1510,
+      "candidates": 2048,
+      "success_rate": 0.7373046875,
+      "stages": {
+        "0": {
+          "successes": 0,
+          "candidates": 512,
+          "success_rate": 0.0,
+          "mean_max_progress": 0.9301677346229553
+        },
+        "1": {
+          "successes": 508,
+          "candidates": 512,
+          "success_rate": 0.9921875,
+          "mean_max_progress": 0.9628943800926208
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7202978730201721
+        },
+        "3": {
+          "successes": 490,
+          "candidates": 512,
+          "success_rate": 0.95703125,
+          "mean_max_progress": 0.998907208442688
+        }
+      }
+    },
+    {
+      "iteration": 1500,
+      "samples": 393216000,
+      "elapsed_lower_seconds": 36507.29936981201,
+      "elapsed_upper_seconds": 37010.158482551575,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1580,
+      "candidates": 2048,
+      "success_rate": 0.771484375,
+      "stages": {
+        "0": {
+          "successes": 75,
+          "candidates": 512,
+          "success_rate": 0.146484375,
+          "mean_max_progress": 0.9443354606628418
+        },
+        "1": {
+          "successes": 505,
+          "candidates": 512,
+          "success_rate": 0.986328125,
+          "mean_max_progress": 0.9684804677963257
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7213890552520752
+        },
+        "3": {
+          "successes": 488,
+          "candidates": 512,
+          "success_rate": 0.953125,
+          "mean_max_progress": 0.9988718628883362
+        }
+      }
+    },
+    {
+      "iteration": 1600,
+      "samples": 419430400,
+      "elapsed_lower_seconds": 39070.46643948555,
+      "elapsed_upper_seconds": 39564.96239423752,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 1847,
+      "candidates": 2048,
+      "success_rate": 0.90185546875,
+      "stages": {
+        "0": {
+          "successes": 345,
+          "candidates": 512,
+          "success_rate": 0.673828125,
+          "mean_max_progress": 0.9533292651176453
+        },
+        "1": {
+          "successes": 507,
+          "candidates": 512,
+          "success_rate": 0.990234375,
+          "mean_max_progress": 0.971778392791748
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7235988974571228
+        },
+        "3": {
+          "successes": 483,
+          "candidates": 512,
+          "success_rate": 0.943359375,
+          "mean_max_progress": 0.9988529682159424
+        }
+      }
+    },
+    {
+      "iteration": 1700,
+      "samples": 445644800,
+      "elapsed_lower_seconds": 41665.78072667122,
+      "elapsed_upper_seconds": 42132.09164452553,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2004,
+      "candidates": 2048,
+      "success_rate": 0.978515625,
+      "stages": {
+        "0": {
+          "successes": 506,
+          "candidates": 512,
+          "success_rate": 0.98828125,
+          "mean_max_progress": 0.9602130651473999
+        },
+        "1": {
+          "successes": 508,
+          "candidates": 512,
+          "success_rate": 0.9921875,
+          "mean_max_progress": 0.9803407192230225
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7245117425918579
+        },
+        "3": {
+          "successes": 478,
+          "candidates": 512,
+          "success_rate": 0.93359375,
+          "mean_max_progress": 0.9988551139831543
+        }
+      }
+    },
+    {
+      "iteration": 1800,
+      "samples": 471859200,
+      "elapsed_lower_seconds": 44242.85639548302,
+      "elapsed_upper_seconds": 44663.068774461746,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2008,
+      "candidates": 2048,
+      "success_rate": 0.98046875,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9651632308959961
+        },
+        "1": {
+          "successes": 507,
+          "candidates": 512,
+          "success_rate": 0.990234375,
+          "mean_max_progress": 0.9770326614379883
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7274659276008606
+        },
+        "3": {
+          "successes": 477,
+          "candidates": 512,
+          "success_rate": 0.931640625,
+          "mean_max_progress": 0.9988209009170532
+        }
+      }
+    },
+    {
+      "iteration": 1900,
+      "samples": 498073600,
+      "elapsed_lower_seconds": 46771.153869628906,
+      "elapsed_upper_seconds": 47091.05082702637,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2011,
+      "candidates": 2048,
+      "success_rate": 0.98193359375,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9669142961502075
+        },
+        "1": {
+          "successes": 508,
+          "candidates": 512,
+          "success_rate": 0.9921875,
+          "mean_max_progress": 0.9798470139503479
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.725609302520752
+        },
+        "3": {
+          "successes": 479,
+          "candidates": 512,
+          "success_rate": 0.935546875,
+          "mean_max_progress": 0.9988582134246826
+        }
+      }
+    },
+    {
+      "iteration": 2000,
+      "samples": 524288000,
+      "elapsed_lower_seconds": 49196.199687957764,
+      "elapsed_upper_seconds": 49471.737887859344,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2002,
+      "candidates": 2048,
+      "success_rate": 0.9775390625,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9662802219390869
+        },
+        "1": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.9775355458259583
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7288424968719482
+        },
+        "3": {
+          "successes": 467,
+          "candidates": 512,
+          "success_rate": 0.912109375,
+          "mean_max_progress": 0.9988269805908203
+        }
+      }
+    },
+    {
+      "iteration": 2100,
+      "samples": 550502400,
+      "elapsed_lower_seconds": 51581.34925079346,
+      "elapsed_upper_seconds": 51851.88911962509,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2001,
+      "candidates": 2048,
+      "success_rate": 0.97705078125,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9660463333129883
+        },
+        "1": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9801157712936401
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7258086204528809
+        },
+        "3": {
+          "successes": 465,
+          "candidates": 512,
+          "success_rate": 0.908203125,
+          "mean_max_progress": 0.998827338218689
+        }
+      }
+    },
+    {
+      "iteration": 2200,
+      "samples": 576716800,
+      "elapsed_lower_seconds": 53967.83880066872,
+      "elapsed_upper_seconds": 54237.725712537766,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2005,
+      "candidates": 2048,
+      "success_rate": 0.97900390625,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9648126363754272
+        },
+        "1": {
+          "successes": 510,
+          "candidates": 512,
+          "success_rate": 0.99609375,
+          "mean_max_progress": 0.9773963689804077
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7322094440460205
+        },
+        "3": {
+          "successes": 471,
+          "candidates": 512,
+          "success_rate": 0.919921875,
+          "mean_max_progress": 0.9988245964050293
+        }
+      }
+    },
+    {
+      "iteration": 2300,
+      "samples": 602931200,
+      "elapsed_lower_seconds": 56369.70367360115,
+      "elapsed_upper_seconds": 56638.98172330856,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2005,
+      "candidates": 2048,
+      "success_rate": 0.97900390625,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9672999382019043
+        },
+        "1": {
+          "successes": 510,
+          "candidates": 512,
+          "success_rate": 0.99609375,
+          "mean_max_progress": 0.9829093217849731
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7388195395469666
+        },
+        "3": {
+          "successes": 471,
+          "candidates": 512,
+          "success_rate": 0.919921875,
+          "mean_max_progress": 0.9988159537315369
+        }
+      }
+    },
+    {
+      "iteration": 2400,
+      "samples": 629145600,
+      "elapsed_lower_seconds": 58793.30093097687,
+      "elapsed_upper_seconds": 59061.02771615982,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2013,
+      "candidates": 2048,
+      "success_rate": 0.98291015625,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9672343730926514
+        },
+        "1": {
+          "successes": 505,
+          "candidates": 512,
+          "success_rate": 0.986328125,
+          "mean_max_progress": 0.9692188501358032
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7380460500717163
+        },
+        "3": {
+          "successes": 484,
+          "candidates": 512,
+          "success_rate": 0.9453125,
+          "mean_max_progress": 0.9988030791282654
+        }
+      }
+    },
+    {
+      "iteration": 2500,
+      "samples": 655360000,
+      "elapsed_lower_seconds": 61217.19851398468,
+      "elapsed_upper_seconds": 61483.87089371681,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2025,
+      "candidates": 2048,
+      "success_rate": 0.98876953125,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9671702980995178
+        },
+        "1": {
+          "successes": 509,
+          "candidates": 512,
+          "success_rate": 0.994140625,
+          "mean_max_progress": 0.9758840799331665
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7417865991592407
+        },
+        "3": {
+          "successes": 492,
+          "candidates": 512,
+          "success_rate": 0.9609375,
+          "mean_max_progress": 0.9987831115722656
+        }
+      }
+    },
+    {
+      "iteration": 2600,
+      "samples": 681574400,
+      "elapsed_lower_seconds": 63638.75008940697,
+      "elapsed_upper_seconds": 63904.702503442764,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2032,
+      "candidates": 2048,
+      "success_rate": 0.9921875,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9693113565444946
+        },
+        "1": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.9816759824752808
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7456815242767334
+        },
+        "3": {
+          "successes": 497,
+          "candidates": 512,
+          "success_rate": 0.970703125,
+          "mean_max_progress": 0.9988025426864624
+        }
+      }
+    },
+    {
+      "iteration": 2700,
+      "samples": 707788800,
+      "elapsed_lower_seconds": 66056.65907788277,
+      "elapsed_upper_seconds": 66323.54370594025,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2036,
+      "candidates": 2048,
+      "success_rate": 0.994140625,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9652631282806396
+        },
+        "1": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9885246753692627
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7448747754096985
+        },
+        "3": {
+          "successes": 500,
+          "candidates": 512,
+          "success_rate": 0.9765625,
+          "mean_max_progress": 0.9987786412239075
+        }
+      }
+    },
+    {
+      "iteration": 2800,
+      "samples": 734003200,
+      "elapsed_lower_seconds": 68477.19809103012,
+      "elapsed_upper_seconds": 68743.0186419487,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2034,
+      "candidates": 2048,
+      "success_rate": 0.9931640625,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9636805057525635
+        },
+        "1": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.9846969842910767
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7416105270385742
+        },
+        "3": {
+          "successes": 499,
+          "candidates": 512,
+          "success_rate": 0.974609375,
+          "mean_max_progress": 0.998763382434845
+        }
+      }
+    },
+    {
+      "iteration": 2900,
+      "samples": 760217600,
+      "elapsed_lower_seconds": 70894.60856604576,
+      "elapsed_upper_seconds": 71159.31035065651,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2035,
+      "candidates": 2048,
+      "success_rate": 0.99365234375,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.96347576379776
+        },
+        "1": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.9835416078567505
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7434553503990173
+        },
+        "3": {
+          "successes": 500,
+          "candidates": 512,
+          "success_rate": 0.9765625,
+          "mean_max_progress": 0.9988043308258057
+        }
+      }
+    },
+    {
+      "iteration": 3000,
+      "samples": 786432000,
+      "elapsed_lower_seconds": 73314.49144721031,
+      "elapsed_upper_seconds": 73578.39284610748,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2037,
+      "candidates": 2048,
+      "success_rate": 0.99462890625,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9660046696662903
+        },
+        "1": {
+          "successes": 510,
+          "candidates": 512,
+          "success_rate": 0.99609375,
+          "mean_max_progress": 0.9822934865951538
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7452513575553894
+        },
+        "3": {
+          "successes": 503,
+          "candidates": 512,
+          "success_rate": 0.982421875,
+          "mean_max_progress": 0.9987739324569702
+        }
+      }
+    },
+    {
+      "iteration": 3100,
+      "samples": 812646400,
+      "elapsed_lower_seconds": 75738.54000401497,
+      "elapsed_upper_seconds": 76003.07791805267,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2040,
+      "candidates": 2048,
+      "success_rate": 0.99609375,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9651401042938232
+        },
+        "1": {
+          "successes": 509,
+          "candidates": 512,
+          "success_rate": 0.994140625,
+          "mean_max_progress": 0.9867812991142273
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.745146632194519
+        },
+        "3": {
+          "successes": 507,
+          "candidates": 512,
+          "success_rate": 0.990234375,
+          "mean_max_progress": 0.9987845420837402
+        }
+      }
+    },
+    {
+      "iteration": 3200,
+      "samples": 838860800,
+      "elapsed_lower_seconds": 78165.54400038719,
+      "elapsed_upper_seconds": 78429.75352096558,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2041,
+      "candidates": 2048,
+      "success_rate": 0.99658203125,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9653615951538086
+        },
+        "1": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.9829483032226562
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7470070123672485
+        },
+        "3": {
+          "successes": 506,
+          "candidates": 512,
+          "success_rate": 0.98828125,
+          "mean_max_progress": 0.9987437725067139
+        }
+      }
+    },
+    {
+      "iteration": 3300,
+      "samples": 865075200,
+      "elapsed_lower_seconds": 80602.03387641907,
+      "elapsed_upper_seconds": 80866.11161398888,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2042,
+      "candidates": 2048,
+      "success_rate": 0.9970703125,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9662034511566162
+        },
+        "1": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.9855620861053467
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7456784248352051
+        },
+        "3": {
+          "successes": 507,
+          "candidates": 512,
+          "success_rate": 0.990234375,
+          "mean_max_progress": 0.9987481832504272
+        }
+      }
+    },
+    {
+      "iteration": 3400,
+      "samples": 891289600,
+      "elapsed_lower_seconds": 83056.76331210136,
+      "elapsed_upper_seconds": 83328.48566412926,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2043,
+      "candidates": 2048,
+      "success_rate": 0.99755859375,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9636842012405396
+        },
+        "1": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.9862053394317627
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7474840879440308
+        },
+        "3": {
+          "successes": 508,
+          "candidates": 512,
+          "success_rate": 0.9921875,
+          "mean_max_progress": 0.9987550377845764
+        }
+      }
+    },
+    {
+      "iteration": 3500,
+      "samples": 917504000,
+      "elapsed_lower_seconds": 85540.787047863,
+      "elapsed_upper_seconds": 85805.60905575752,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2042,
+      "candidates": 2048,
+      "success_rate": 0.9970703125,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9636023044586182
+        },
+        "1": {
+          "successes": 510,
+          "candidates": 512,
+          "success_rate": 0.99609375,
+          "mean_max_progress": 0.990203320980072
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7479227781295776
+        },
+        "3": {
+          "successes": 508,
+          "candidates": 512,
+          "success_rate": 0.9921875,
+          "mean_max_progress": 0.9987514019012451
+        }
+      }
+    },
+    {
+      "iteration": 3600,
+      "samples": 943718400,
+      "elapsed_lower_seconds": 87983.26552581787,
+      "elapsed_upper_seconds": 88246.63977313042,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2041,
+      "candidates": 2048,
+      "success_rate": 0.99658203125,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9638165235519409
+        },
+        "1": {
+          "successes": 509,
+          "candidates": 512,
+          "success_rate": 0.994140625,
+          "mean_max_progress": 0.9812767505645752
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7480005025863647
+        },
+        "3": {
+          "successes": 508,
+          "candidates": 512,
+          "success_rate": 0.9921875,
+          "mean_max_progress": 0.9987625479698181
+        }
+      }
+    },
+    {
+      "iteration": 3700,
+      "samples": 969932800,
+      "elapsed_lower_seconds": 90413.6605091095,
+      "elapsed_upper_seconds": 90676.94058036804,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2043,
+      "candidates": 2048,
+      "success_rate": 0.99755859375,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9644268751144409
+        },
+        "1": {
+          "successes": 510,
+          "candidates": 512,
+          "success_rate": 0.99609375,
+          "mean_max_progress": 0.9860535264015198
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7457438707351685
+        },
+        "3": {
+          "successes": 509,
+          "candidates": 512,
+          "success_rate": 0.994140625,
+          "mean_max_progress": 0.9987624883651733
+        }
+      }
+    },
+    {
+      "iteration": 3800,
+      "samples": 996147200,
+      "elapsed_lower_seconds": 92838.31942272186,
+      "elapsed_upper_seconds": 93100.98341655731,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2044,
+      "candidates": 2048,
+      "success_rate": 0.998046875,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9645754098892212
+        },
+        "1": {
+          "successes": 511,
+          "candidates": 512,
+          "success_rate": 0.998046875,
+          "mean_max_progress": 0.9923383593559265
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7453814744949341
+        },
+        "3": {
+          "successes": 509,
+          "candidates": 512,
+          "success_rate": 0.994140625,
+          "mean_max_progress": 0.9988194704055786
+        }
+      }
+    },
+    {
+      "iteration": 3900,
+      "samples": 1022361600,
+      "elapsed_lower_seconds": 95265.02824425697,
+      "elapsed_upper_seconds": 95526.31262111664,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 2042,
+      "candidates": 2048,
+      "success_rate": 0.9970703125,
+      "stages": {
+        "0": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.9648681282997131
+        },
+        "1": {
+          "successes": 508,
+          "candidates": 512,
+          "success_rate": 0.9921875,
+          "mean_max_progress": 0.9900050759315491
+        },
+        "2": {
+          "successes": 512,
+          "candidates": 512,
+          "success_rate": 1.0,
+          "mean_max_progress": 0.7442854642868042
+        },
+        "3": {
+          "successes": 510,
+          "candidates": 512,
+          "success_rate": 0.99609375,
+          "mean_max_progress": 0.9988248348236084
+        }
+      }
+    }
+  ],
+  "chains": [
+    {
+      "iteration": 100,
+      "samples": 26214400,
+      "elapsed_lower_seconds": 1997.6534428596497,
+      "elapsed_upper_seconds": 2439.3345341682434,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 200,
+      "samples": 52428800,
+      "elapsed_lower_seconds": 4467.664360284805,
+      "elapsed_upper_seconds": 4914.754484176636,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 300,
+      "samples": 78643200,
+      "elapsed_lower_seconds": 6964.964549541473,
+      "elapsed_upper_seconds": 7410.420257091522,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 400,
+      "samples": 104857600,
+      "elapsed_lower_seconds": 9464.043372392654,
+      "elapsed_upper_seconds": 9909.082337856293,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 500,
+      "samples": 131072000,
+      "elapsed_lower_seconds": 11950.80297422409,
+      "elapsed_upper_seconds": 12395.987211227417,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 600,
+      "samples": 157286400,
+      "elapsed_lower_seconds": 14432.203376054764,
+      "elapsed_upper_seconds": 14894.618308782578,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 700,
+      "samples": 183500800,
+      "elapsed_lower_seconds": 16970.672075510025,
+      "elapsed_upper_seconds": 17430.67441034317,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 800,
+      "samples": 209715200,
+      "elapsed_lower_seconds": 19490.443692922592,
+      "elapsed_upper_seconds": 19935.577471733093,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 900,
+      "samples": 235929600,
+      "elapsed_lower_seconds": 21932.21929883957,
+      "elapsed_upper_seconds": 22376.38423848152,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 1000,
+      "samples": 262144000,
+      "elapsed_lower_seconds": 24381.458433389664,
+      "elapsed_upper_seconds": 24839.236670732498,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 1100,
+      "samples": 288358400,
+      "elapsed_lower_seconds": 26866.020636081696,
+      "elapsed_upper_seconds": 27309.328194856644,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 1200,
+      "samples": 314572800,
+      "elapsed_lower_seconds": 29283.46277308464,
+      "elapsed_upper_seconds": 29726.196385622025,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 1300,
+      "samples": 340787200,
+      "elapsed_lower_seconds": 31700.629462957382,
+      "elapsed_upper_seconds": 32143.307561397552,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 1400,
+      "samples": 367001600,
+      "elapsed_lower_seconds": 34079.028792858124,
+      "elapsed_upper_seconds": 34523.38749265671,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0
+    },
+    {
+      "iteration": 1500,
+      "samples": 393216000,
+      "elapsed_lower_seconds": 36507.29936981201,
+      "elapsed_upper_seconds": 37010.158482551575,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 46,
+      "candidates": 256,
+      "success_rate": 0.1796875
+    },
+    {
+      "iteration": 1600,
+      "samples": 419430400,
+      "elapsed_lower_seconds": 39070.46643948555,
+      "elapsed_upper_seconds": 39564.96239423752,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 173,
+      "candidates": 256,
+      "success_rate": 0.67578125
+    },
+    {
+      "iteration": 1700,
+      "samples": 445644800,
+      "elapsed_lower_seconds": 41665.78072667122,
+      "elapsed_upper_seconds": 42132.09164452553,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 1800,
+      "samples": 471859200,
+      "elapsed_lower_seconds": 44242.85639548302,
+      "elapsed_upper_seconds": 44663.068774461746,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 1900,
+      "samples": 498073600,
+      "elapsed_lower_seconds": 46771.153869628906,
+      "elapsed_upper_seconds": 47091.05082702637,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 255,
+      "candidates": 256,
+      "success_rate": 0.99609375
+    },
+    {
+      "iteration": 2000,
+      "samples": 524288000,
+      "elapsed_lower_seconds": 49196.199687957764,
+      "elapsed_upper_seconds": 49471.737887859344,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2100,
+      "samples": 550502400,
+      "elapsed_lower_seconds": 51581.34925079346,
+      "elapsed_upper_seconds": 51851.88911962509,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2200,
+      "samples": 576716800,
+      "elapsed_lower_seconds": 53967.83880066872,
+      "elapsed_upper_seconds": 54237.725712537766,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2300,
+      "samples": 602931200,
+      "elapsed_lower_seconds": 56369.70367360115,
+      "elapsed_upper_seconds": 56638.98172330856,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2400,
+      "samples": 629145600,
+      "elapsed_lower_seconds": 58793.30093097687,
+      "elapsed_upper_seconds": 59061.02771615982,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2500,
+      "samples": 655360000,
+      "elapsed_lower_seconds": 61217.19851398468,
+      "elapsed_upper_seconds": 61483.87089371681,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2600,
+      "samples": 681574400,
+      "elapsed_lower_seconds": 63638.75008940697,
+      "elapsed_upper_seconds": 63904.702503442764,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2700,
+      "samples": 707788800,
+      "elapsed_lower_seconds": 66056.65907788277,
+      "elapsed_upper_seconds": 66323.54370594025,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2800,
+      "samples": 734003200,
+      "elapsed_lower_seconds": 68477.19809103012,
+      "elapsed_upper_seconds": 68743.0186419487,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 2900,
+      "samples": 760217600,
+      "elapsed_lower_seconds": 70894.60856604576,
+      "elapsed_upper_seconds": 71159.31035065651,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3000,
+      "samples": 786432000,
+      "elapsed_lower_seconds": 73314.49144721031,
+      "elapsed_upper_seconds": 73578.39284610748,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3100,
+      "samples": 812646400,
+      "elapsed_lower_seconds": 75738.54000401497,
+      "elapsed_upper_seconds": 76003.07791805267,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3200,
+      "samples": 838860800,
+      "elapsed_lower_seconds": 78165.54400038719,
+      "elapsed_upper_seconds": 78429.75352096558,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3300,
+      "samples": 865075200,
+      "elapsed_lower_seconds": 80602.03387641907,
+      "elapsed_upper_seconds": 80866.11161398888,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3400,
+      "samples": 891289600,
+      "elapsed_lower_seconds": 83056.76331210136,
+      "elapsed_upper_seconds": 83328.48566412926,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3500,
+      "samples": 917504000,
+      "elapsed_lower_seconds": 85540.787047863,
+      "elapsed_upper_seconds": 85805.60905575752,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3600,
+      "samples": 943718400,
+      "elapsed_lower_seconds": 87983.26552581787,
+      "elapsed_upper_seconds": 88246.63977313042,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3700,
+      "samples": 969932800,
+      "elapsed_lower_seconds": 90413.6605091095,
+      "elapsed_upper_seconds": 90676.94058036804,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3800,
+      "samples": 996147200,
+      "elapsed_lower_seconds": 92838.31942272186,
+      "elapsed_upper_seconds": 93100.98341655731,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    {
+      "iteration": 3900,
+      "samples": 1022361600,
+      "elapsed_lower_seconds": 95265.02824425697,
+      "elapsed_upper_seconds": 95526.31262111664,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    }
+  ],
+  "skill_milestones": {
+    "push_receive": {
+      "0.01": {
+        "iteration": 1500,
+        "samples": 393216000,
+        "elapsed_lower_seconds": 36507.29936981201,
+        "elapsed_upper_seconds": 37010.158482551575,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1580,
+        "candidates": 2048,
+        "success_rate": 0.771484375,
+        "stages": {
+          "0": {
+            "successes": 75,
+            "candidates": 512,
+            "success_rate": 0.146484375,
+            "mean_max_progress": 0.9443354606628418
+          },
+          "1": {
+            "successes": 505,
+            "candidates": 512,
+            "success_rate": 0.986328125,
+            "mean_max_progress": 0.9684804677963257
+          },
+          "2": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.7213890552520752
+          },
+          "3": {
+            "successes": 488,
+            "candidates": 512,
+            "success_rate": 0.953125,
+            "mean_max_progress": 0.9988718628883362
+          }
+        }
+      },
+      "0.5": {
+        "iteration": 1600,
+        "samples": 419430400,
+        "elapsed_lower_seconds": 39070.46643948555,
+        "elapsed_upper_seconds": 39564.96239423752,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1847,
+        "candidates": 2048,
+        "success_rate": 0.90185546875,
+        "stages": {
+          "0": {
+            "successes": 345,
+            "candidates": 512,
+            "success_rate": 0.673828125,
+            "mean_max_progress": 0.9533292651176453
+          },
+          "1": {
+            "successes": 507,
+            "candidates": 512,
+            "success_rate": 0.990234375,
+            "mean_max_progress": 0.971778392791748
+          },
+          "2": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.7235988974571228
+          },
+          "3": {
+            "successes": 483,
+            "candidates": 512,
+            "success_rate": 0.943359375,
+            "mean_max_progress": 0.9988529682159424
+          }
+        }
+      },
+      "0.9": {
+        "iteration": 1700,
+        "samples": 445644800,
+        "elapsed_lower_seconds": 41665.78072667122,
+        "elapsed_upper_seconds": 42132.09164452553,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 2004,
+        "candidates": 2048,
+        "success_rate": 0.978515625,
+        "stages": {
+          "0": {
+            "successes": 506,
+            "candidates": 512,
+            "success_rate": 0.98828125,
+            "mean_max_progress": 0.9602130651473999
+          },
+          "1": {
+            "successes": 508,
+            "candidates": 512,
+            "success_rate": 0.9921875,
+            "mean_max_progress": 0.9803407192230225
+          },
+          "2": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.7245117425918579
+          },
+          "3": {
+            "successes": 478,
+            "candidates": 512,
+            "success_rate": 0.93359375,
+            "mean_max_progress": 0.9988551139831543
+          }
+        }
+      },
+      "0.95": {
+        "iteration": 1700,
+        "samples": 445644800,
+        "elapsed_lower_seconds": 41665.78072667122,
+        "elapsed_upper_seconds": 42132.09164452553,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 2004,
+        "candidates": 2048,
+        "success_rate": 0.978515625,
+        "stages": {
+          "0": {
+            "successes": 506,
+            "candidates": 512,
+            "success_rate": 0.98828125,
+            "mean_max_progress": 0.9602130651473999
+          },
+          "1": {
+            "successes": 508,
+            "candidates": 512,
+            "success_rate": 0.9921875,
+            "mean_max_progress": 0.9803407192230225
+          },
+          "2": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.7245117425918579
+          },
+          "3": {
+            "successes": 478,
+            "candidates": 512,
+            "success_rate": 0.93359375,
+            "mean_max_progress": 0.9988551139831543
+          }
+        }
+      },
+      "0.99": {
+        "iteration": 1800,
+        "samples": 471859200,
+        "elapsed_lower_seconds": 44242.85639548302,
+        "elapsed_upper_seconds": 44663.068774461746,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 2008,
+        "candidates": 2048,
+        "success_rate": 0.98046875,
+        "stages": {
+          "0": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.9651632308959961
+          },
+          "1": {
+            "successes": 507,
+            "candidates": 512,
+            "success_rate": 0.990234375,
+            "mean_max_progress": 0.9770326614379883
+          },
+          "2": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.7274659276008606
+          },
+          "3": {
+            "successes": 477,
+            "candidates": 512,
+            "success_rate": 0.931640625,
+            "mean_max_progress": 0.9988209009170532
+          }
+        }
+      }
+    },
+    "open_insert": {
+      "0.01": {
+        "iteration": 200,
+        "samples": 52428800,
+        "elapsed_lower_seconds": 4467.664360284805,
+        "elapsed_upper_seconds": 4914.754484176636,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1454,
+        "candidates": 2048,
+        "success_rate": 0.7099609375,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.47574806213378906
+          },
+          "1": {
+            "successes": 471,
+            "candidates": 512,
+            "success_rate": 0.919921875,
+            "mean_max_progress": 0.8658976554870605
+          },
+          "2": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.6849802732467651
+          },
+          "3": {
+            "successes": 474,
+            "candidates": 512,
+            "success_rate": 0.92578125,
+            "mean_max_progress": 0.9989021420478821
+          }
+        }
+      },
+      "0.5": {
+        "iteration": 200,
+        "samples": 52428800,
+        "elapsed_lower_seconds": 4467.664360284805,
+        "elapsed_upper_seconds": 4914.754484176636,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1454,
+        "candidates": 2048,
+        "success_rate": 0.7099609375,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.47574806213378906
+          },
+          "1": {
+            "successes": 471,
+            "candidates": 512,
+            "success_rate": 0.919921875,
+            "mean_max_progress": 0.8658976554870605
+          },
+          "2": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.6849802732467651
+          },
+          "3": {
+            "successes": 474,
+            "candidates": 512,
+            "success_rate": 0.92578125,
+            "mean_max_progress": 0.9989021420478821
+          }
+        }
+      },
+      "0.9": {
+        "iteration": 200,
+        "samples": 52428800,
+        "elapsed_lower_seconds": 4467.664360284805,
+        "elapsed_upper_seconds": 4914.754484176636,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1454,
+        "candidates": 2048,
+        "success_rate": 0.7099609375,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.47574806213378906
+          },
+          "1": {
+            "successes": 471,
+            "candidates": 512,
+            "success_rate": 0.919921875,
+            "mean_max_progress": 0.8658976554870605
+          },
+          "2": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.6849802732467651
+          },
+          "3": {
+            "successes": 474,
+            "candidates": 512,
+            "success_rate": 0.92578125,
+            "mean_max_progress": 0.9989021420478821
+          }
+        }
+      },
+      "0.95": {
+        "iteration": 700,
+        "samples": 183500800,
+        "elapsed_lower_seconds": 16970.672075510025,
+        "elapsed_upper_seconds": 17430.67441034317,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1495,
+        "candidates": 2048,
+        "success_rate": 0.72998046875,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.8718868494033813
+          },
+          "1": {
+            "successes": 493,
+            "candidates": 512,
+            "success_rate": 0.962890625,
+            "mean_max_progress": 0.9628730416297913
+          },
+          "2": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.7019941210746765
+          },
+          "3": {
+            "successes": 490,
+            "candidates": 512,
+            "success_rate": 0.95703125,
+            "mean_max_progress": 0.9988778829574585
+          }
+        }
+      },
+      "0.99": {
+        "iteration": 1100,
+        "samples": 288358400,
+        "elapsed_lower_seconds": 26866.020636081696,
+        "elapsed_upper_seconds": 27309.328194856644,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1496,
+        "candidates": 2048,
+        "success_rate": 0.73046875,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.9017325639724731
+          },
+          "1": {
+            "successes": 507,
+            "candidates": 512,
+            "success_rate": 0.990234375,
+            "mean_max_progress": 0.970868706703186
+          },
+          "2": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.7112569808959961
+          },
+          "3": {
+            "successes": 477,
+            "candidates": 512,
+            "success_rate": 0.931640625,
+            "mean_max_progress": 0.9989012479782104
+          }
+        }
+      }
+    },
+    "lift": {
+      "0.01": {
+        "iteration": 200,
+        "samples": 52428800,
+        "elapsed_lower_seconds": 4467.664360284805,
+        "elapsed_upper_seconds": 4914.754484176636,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1454,
+        "candidates": 2048,
+        "success_rate": 0.7099609375,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.47574806213378906
+          },
+          "1": {
+            "successes": 471,
+            "candidates": 512,
+            "success_rate": 0.919921875,
+            "mean_max_progress": 0.8658976554870605
+          },
+          "2": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.6849802732467651
+          },
+          "3": {
+            "successes": 474,
+            "candidates": 512,
+            "success_rate": 0.92578125,
+            "mean_max_progress": 0.9989021420478821
+          }
+        }
+      },
+      "0.5": {
+        "iteration": 200,
+        "samples": 52428800,
+        "elapsed_lower_seconds": 4467.664360284805,
+        "elapsed_upper_seconds": 4914.754484176636,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1454,
+        "candidates": 2048,
+        "success_rate": 0.7099609375,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.47574806213378906
+          },
+          "1": {
+            "successes": 471,
+            "candidates": 512,
+            "success_rate": 0.919921875,
+            "mean_max_progress": 0.8658976554870605
+          },
+          "2": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.6849802732467651
+          },
+          "3": {
+            "successes": 474,
+            "candidates": 512,
+            "success_rate": 0.92578125,
+            "mean_max_progress": 0.9989021420478821
+          }
+        }
+      },
+      "0.9": {
+        "iteration": 200,
+        "samples": 52428800,
+        "elapsed_lower_seconds": 4467.664360284805,
+        "elapsed_upper_seconds": 4914.754484176636,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1454,
+        "candidates": 2048,
+        "success_rate": 0.7099609375,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.47574806213378906
+          },
+          "1": {
+            "successes": 471,
+            "candidates": 512,
+            "success_rate": 0.919921875,
+            "mean_max_progress": 0.8658976554870605
+          },
+          "2": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.6849802732467651
+          },
+          "3": {
+            "successes": 474,
+            "candidates": 512,
+            "success_rate": 0.92578125,
+            "mean_max_progress": 0.9989021420478821
+          }
+        }
+      },
+      "0.95": {
+        "iteration": 200,
+        "samples": 52428800,
+        "elapsed_lower_seconds": 4467.664360284805,
+        "elapsed_upper_seconds": 4914.754484176636,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1454,
+        "candidates": 2048,
+        "success_rate": 0.7099609375,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.47574806213378906
+          },
+          "1": {
+            "successes": 471,
+            "candidates": 512,
+            "success_rate": 0.919921875,
+            "mean_max_progress": 0.8658976554870605
+          },
+          "2": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.6849802732467651
+          },
+          "3": {
+            "successes": 474,
+            "candidates": 512,
+            "success_rate": 0.92578125,
+            "mean_max_progress": 0.9989021420478821
+          }
+        }
+      },
+      "0.99": {
+        "iteration": 200,
+        "samples": 52428800,
+        "elapsed_lower_seconds": 4467.664360284805,
+        "elapsed_upper_seconds": 4914.754484176636,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1454,
+        "candidates": 2048,
+        "success_rate": 0.7099609375,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.47574806213378906
+          },
+          "1": {
+            "successes": 471,
+            "candidates": 512,
+            "success_rate": 0.919921875,
+            "mean_max_progress": 0.8658976554870605
+          },
+          "2": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.6849802732467651
+          },
+          "3": {
+            "successes": 474,
+            "candidates": 512,
+            "success_rate": 0.92578125,
+            "mean_max_progress": 0.9989021420478821
+          }
+        }
+      }
+    },
+    "hold": {
+      "0.01": {
+        "iteration": 100,
+        "samples": 26214400,
+        "elapsed_lower_seconds": 1997.6534428596497,
+        "elapsed_upper_seconds": 2439.3345341682434,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 466,
+        "candidates": 2048,
+        "success_rate": 0.2275390625,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.2702677249908447
+          },
+          "1": {
+            "successes": 1,
+            "candidates": 512,
+            "success_rate": 0.001953125,
+            "mean_max_progress": 0.35412412881851196
+          },
+          "2": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.6078352928161621
+          },
+          "3": {
+            "successes": 465,
+            "candidates": 512,
+            "success_rate": 0.908203125,
+            "mean_max_progress": 0.9989164471626282
+          }
+        }
+      },
+      "0.5": {
+        "iteration": 100,
+        "samples": 26214400,
+        "elapsed_lower_seconds": 1997.6534428596497,
+        "elapsed_upper_seconds": 2439.3345341682434,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 466,
+        "candidates": 2048,
+        "success_rate": 0.2275390625,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.2702677249908447
+          },
+          "1": {
+            "successes": 1,
+            "candidates": 512,
+            "success_rate": 0.001953125,
+            "mean_max_progress": 0.35412412881851196
+          },
+          "2": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.6078352928161621
+          },
+          "3": {
+            "successes": 465,
+            "candidates": 512,
+            "success_rate": 0.908203125,
+            "mean_max_progress": 0.9989164471626282
+          }
+        }
+      },
+      "0.9": {
+        "iteration": 100,
+        "samples": 26214400,
+        "elapsed_lower_seconds": 1997.6534428596497,
+        "elapsed_upper_seconds": 2439.3345341682434,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 466,
+        "candidates": 2048,
+        "success_rate": 0.2275390625,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.2702677249908447
+          },
+          "1": {
+            "successes": 1,
+            "candidates": 512,
+            "success_rate": 0.001953125,
+            "mean_max_progress": 0.35412412881851196
+          },
+          "2": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.6078352928161621
+          },
+          "3": {
+            "successes": 465,
+            "candidates": 512,
+            "success_rate": 0.908203125,
+            "mean_max_progress": 0.9989164471626282
+          }
+        }
+      },
+      "0.95": {
+        "iteration": 600,
+        "samples": 157286400,
+        "elapsed_lower_seconds": 14432.203376054764,
+        "elapsed_upper_seconds": 14894.618308782578,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 1474,
+        "candidates": 2048,
+        "success_rate": 0.7197265625,
+        "stages": {
+          "0": {
+            "successes": 0,
+            "candidates": 512,
+            "success_rate": 0.0,
+            "mean_max_progress": 0.8484677076339722
+          },
+          "1": {
+            "successes": 475,
+            "candidates": 512,
+            "success_rate": 0.927734375,
+            "mean_max_progress": 0.9170820713043213
+          },
+          "2": {
+            "successes": 511,
+            "candidates": 512,
+            "success_rate": 0.998046875,
+            "mean_max_progress": 0.7016254663467407
+          },
+          "3": {
+            "successes": 488,
+            "candidates": 512,
+            "success_rate": 0.953125,
+            "mean_max_progress": 0.9988851547241211
+          }
+        }
+      },
+      "0.99": {
+        "iteration": 3100,
+        "samples": 812646400,
+        "elapsed_lower_seconds": 75738.54000401497,
+        "elapsed_upper_seconds": 76003.07791805267,
+        "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+        "successes": 2040,
+        "candidates": 2048,
+        "success_rate": 0.99609375,
+        "stages": {
+          "0": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.9651401042938232
+          },
+          "1": {
+            "successes": 509,
+            "candidates": 512,
+            "success_rate": 0.994140625,
+            "mean_max_progress": 0.9867812991142273
+          },
+          "2": {
+            "successes": 512,
+            "candidates": 512,
+            "success_rate": 1.0,
+            "mean_max_progress": 0.745146632194519
+          },
+          "3": {
+            "successes": 507,
+            "candidates": 512,
+            "success_rate": 0.990234375,
+            "mean_max_progress": 0.9987845420837402
+          }
+        }
+      }
+    }
+  },
+  "chain_milestones": {
+    "0.5": {
+      "iteration": 1600,
+      "samples": 419430400,
+      "elapsed_lower_seconds": 39070.46643948555,
+      "elapsed_upper_seconds": 39564.96239423752,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 173,
+      "candidates": 256,
+      "success_rate": 0.67578125
+    },
+    "0.9": {
+      "iteration": 1700,
+      "samples": 445644800,
+      "elapsed_lower_seconds": 41665.78072667122,
+      "elapsed_upper_seconds": 42132.09164452553,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    "0.95": {
+      "iteration": 1700,
+      "samples": 445644800,
+      "elapsed_lower_seconds": 41665.78072667122,
+      "elapsed_upper_seconds": 42132.09164452553,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    },
+    "0.99": {
+      "iteration": 1700,
+      "samples": 445644800,
+      "elapsed_lower_seconds": 41665.78072667122,
+      "elapsed_upper_seconds": 42132.09164452553,
+      "timing": "Legacy metrics precede validation; next iteration start bounds completion of all validations",
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0
+    }
+  },
+  "source_sha256": {
+    "metrics": "8730bf74e303952cb77ab5711bcda3001be517f8055d804579a60e8e0c0bced4",
+    "manifest": "550f791994b1a7fbfe371626b2cf813c92004a8efc25bca5ad328b3f7f277b12",
+    "evaluations": {
+      "chain-100.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-1000.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-1100.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-1200.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-1300.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-1400.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-1500.json": "0bf8f20bef3efb4f99049ade2c6169b9166c19e54247ed311ac110ecd2192762",
+      "chain-1600.json": "682a1d014c6c8d78bfbe40b6aef601d47246dede152e07d5528311b2c4b4f46b",
+      "chain-1700.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-1800.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-1900.json": "a1dcb0349909946a30b05683722245c0e35babe9e22d6d27188bce3ec26a38d4",
+      "chain-200.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-2000.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2100.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2200.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2300.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2400.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2500.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2600.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2700.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2800.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-2900.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-300.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-3000.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3100.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3200.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3300.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3400.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3500.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3600.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3700.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3800.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-3900.json": "f03d7f3583e76308005f23892401ce5bf48f44fd3ab55b9a30c404e2996c7eed",
+      "chain-400.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-500.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-600.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-700.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-800.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "chain-900.json": "88692784440a476f986de3cee0b281570d5ba22eef1ab0623a21aefb4cebeb07",
+      "eval-100.json": "19ba2390d602e7099365f20fca47b271330853f48ee69b4936e63a7b4077402b",
+      "eval-1000.json": "6808ee06c683d693c0591b33e4631cc05defc338253a62b67c579036e0bf9647",
+      "eval-1100.json": "72a53955f92398e37f4ea3383b80002666bb35afc87725eca4f00022348dcd6d",
+      "eval-1200.json": "7f23581d824efef62b6616cfab8ad5ec4944a51f897a7383303f6c8b7806dab4",
+      "eval-1300.json": "43728a86d42c7bc9d9bd86e8df54de843fe3937ffddc0136357f0b1b0d01cb47",
+      "eval-1400.json": "bcc745216293e162a102b0ba07171f03583f8f9810a25fc68c0f1ba4a530ab16",
+      "eval-1500.json": "1acd0859c7f5cf35ca0d03bfee1a559c440b21dc2663390d404a0655bebcae70",
+      "eval-1600.json": "ed9af4bf21581efd960d28ebc11b61096052c9e06fa0bd7f47225b28a3e2f94a",
+      "eval-1700.json": "1d06f45963c261fffc00a07e0c367a3e5a7e4aceacc3194d240fabeb90df711b",
+      "eval-1800.json": "0b75fc0c0c8fbac27e6482f3c83de86889de9e8f69e776d1793e8f18ba6c38fe",
+      "eval-1900.json": "795b658c11457a966514651e0ba5b83c2c48fde5780aa0375ec6343fc46e6a57",
+      "eval-200.json": "b2ff10f63471f061d9487585c50c863bddca5a0dcb1ddb3998cb306f805a1661",
+      "eval-2000.json": "73d3da446d50e0298634cc6653b6a8c2b1bd4a305f200f0bc9e9bdfb0c106daa",
+      "eval-2100.json": "9ceffba7ce1d107d4978555bf426c04105ec77fa19d7fafc8c85075b402e3325",
+      "eval-2200.json": "cf05141f5b8f2e07e4fad30959fa4adb48a08f88e252d50f4965eaa578a0ee23",
+      "eval-2300.json": "9cd044f2c1cd5a20fb705fad6685d527c1b159170e3f99e5042c75dd7859203b",
+      "eval-2400.json": "11559a47d3eaa18ade64a19dc71647a248d612c6e603b2838458f42f9abf7e97",
+      "eval-2500.json": "4ea21e8cffa87892c417270a583e08a96eb6ffb3e71b8ba9b8372f3ede37ea05",
+      "eval-2600.json": "30e05b16e3ba87f8159fe18d35fcdbf7c393b5ee0c7413cbd2b5ab1a080c34fe",
+      "eval-2700.json": "cbc093ff2086a61571088cb873ac43a8d2e221e7670f496ccb96949887e6ab67",
+      "eval-2800.json": "f079a6663580b9df32fef5113450084fc4fadaebf0849024be04de7d4eb6d887",
+      "eval-2900.json": "2f7083ad042a6da2b6ecd031cd21a0e2afb5ea51d1769037e2a3a3f287d78308",
+      "eval-300.json": "87ec3fbf745e055ea73c2966b63f9afe44620e55e31ec34eaa0c4f3ef8412ee7",
+      "eval-3000.json": "6c168cab3fef09d09561a14aad607dd0679bcff82c4126ba5106cace4701ce3e",
+      "eval-3100.json": "c7a76d4f6caf33bbbfb0769c1bd6d6b08ca94bc52c51477673a5c42d83c94764",
+      "eval-3200.json": "8f78cdf5a12f35396311cf0c6713b6b8b417fe78113069fe7aaacf06c4e522ac",
+      "eval-3300.json": "962ac6139385d274bc36e559b2314093d5e407af32ac4e3777012f5d42710e4b",
+      "eval-3400.json": "be06c863a7b690c55fbb85cdb639394f066c22adc84837bbfb2caa4e9789a8e9",
+      "eval-3500.json": "91dcc5a6d433025c206637270d0dd74bcf5fef3d77200c3a6b19aad8b4c87af1",
+      "eval-3600.json": "dd6801455d564e576f4f4975e58d5d935887060169373433ed55b39344d013bc",
+      "eval-3700.json": "d11951553911d1e800350a3dbd73c01440d4a8eba3027bbb3034caf89fe27a7f",
+      "eval-3800.json": "be4de864420b10f17ed73cc7a17a060bd377482afe52b788ee0bb902a44ca22f",
+      "eval-3900.json": "ddc2af4420bca6bfdfa1eddf25fac9db741793fc7e3c26773e8ab2f223967b1d",
+      "eval-400.json": "0f97306215220ed63df132b57b91718fde6601ec59c91eed4eff32d1752eb654",
+      "eval-500.json": "aef1c414541a619232311c7cc90903c0f1010c331efe1615d6674738f6934b91",
+      "eval-600.json": "219399bd6a4d052128ba84b95d6fcb6e2f263682872bc03359c309bfa224ff0b",
+      "eval-700.json": "0293a09956abf62f044cd9c0e453f04c7964389fc2869d03dfe540a1e6f4cf04",
+      "eval-800.json": "472d7a9e27ce610ee6d50034208fe1553731b63c558e45dbd59d32c2c0a65881",
+      "eval-900.json": "e94ba0a41488c1f2d25eda664783a14ae67db7d2b46c87479f54ff314d7b4431"
+    }
+  },
+  "interpretation": "Use task success versus logged process time AND real transitions. Update indices have an 8x collection-budget difference. Historical PPO uses the old actor inputs; this is context, not a controlled algorithm-only ablation."
+}

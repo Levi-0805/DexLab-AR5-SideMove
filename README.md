@@ -5,6 +5,8 @@ supports SuperMimic-style world-model analytic gradients and compact per-skill
 Actor inputs. Per-skill models use `configs/SideMoveJointSuperMimicTaskModels.json`;
 the equal-budget shared control uses `configs/SideMoveJointSuperMimicSharedBalanced.json`.
 See the [controlled model-sharing study](reports/SideMoveWorldModels-4070/README.md).
+The [long three-configuration continuation](reports/SideMoveWorldModels-Long/README.md)
+uses the 4070 and local 5060 concurrently and compares the original PPO timeline.
 The original PPO
 recipes remain available for comparison.
 

@@ -3,6 +3,7 @@
 This is an experimental ablation, not a demonstrated replacement for PPO's
 time to native success. R3 stopped normally at update 1800. Its checkpoints and
 source remain in the separate `sidemove-super-20261117-r3` experiment.
+The U200 pilot is followed by [long three-configuration training on two GPUs](../../../../reports/SideMoveWorldModels-Long/README.md).
 
 ## Research basis
 
@@ -26,6 +27,10 @@ source remain in the separate `sidemove-super-20261117-r3` experiment.
   shared backbone and task-conditioned experts with gradient-based clustering.
   This is a possible later middle ground. It is not the implementation tested
   here and is not direct BPTT evidence for this manipulation task.
+- [TD-MPC2, ICLR 2024](https://arxiv.org/abs/2310.16828) demonstrates one agent
+  across 80 tasks and multiple embodiments/action spaces. It is relevant shared
+  world-model evidence; its planning/trajectory optimization is different from
+  this BPTT policy update.
 - [Suh et al., ICML 2022](https://proceedings.mlr.press/v162/suh22b.html)
   analyze how stiffness and discontinuities undermine first-order gradient
   estimates through bias and variance. This motivates checking native return
