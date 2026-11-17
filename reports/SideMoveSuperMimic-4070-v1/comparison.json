@@ -1,0 +1,105 @@
+{
+  "ppo_timing": {
+    "path": "/home/d123/dexlab-ar5-experiments/sidemove-super-20261117/baseline/training",
+    "logged_updates": 12,
+    "learning_updates": 12,
+    "median_update_seconds": 19.84615421295166,
+    "last_iteration": 12,
+    "active_elapsed_seconds": 237.60613822937012,
+    "real_control_steps_per_update": 64,
+    "real_transitions_per_update": 262144,
+    "imagined_transitions_per_update": null,
+    "last_native_chain": null,
+    "best_native_chain": null,
+    "first_pass": {
+      "0.95": null,
+      "0.99": null
+    }
+  },
+  "world_model": {
+    "path": "/home/d123/dexlab-ar5-experiments/sidemove-super-20261117/training",
+    "logged_updates": 200,
+    "learning_updates": 53,
+    "median_update_seconds": 3.1191781560046365,
+    "last_iteration": 200,
+    "active_elapsed_seconds": 867.6744719540002,
+    "real_control_steps_per_update": 8,
+    "real_transitions_per_update": 32768,
+    "imagined_transitions_per_update": 0,
+    "last_native_chain": {
+      "iteration": 200,
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0,
+      "elapsed_seconds": 1172.9035784360021,
+      "timing": "includes evaluation completion"
+    },
+    "best_native_chain": {
+      "iteration": 100,
+      "successes": 0,
+      "candidates": 256,
+      "success_rate": 0.0,
+      "elapsed_seconds": 586.6162528379937,
+      "timing": "includes evaluation completion"
+    },
+    "first_pass": {
+      "0.95": null,
+      "0.99": null
+    },
+    "median_collect_seconds": 2.4992670940046082,
+    "median_model_seconds": 0.18320021499675931,
+    "median_policy_seconds": 0.4338274224937777,
+    "median_wm_val_dense_reward_rmse": 0.010160259902477264
+  },
+  "ppo_convergence_reference": {
+    "path": "/home/d123/dexlab-ar5-experiments/sidemove-joint-sidehold-random-20261111-v1/training",
+    "logged_updates": 3979,
+    "learning_updates": 3979,
+    "median_update_seconds": 21.117595314979553,
+    "last_iteration": 3979,
+    "active_elapsed_seconds": 97252.76362156868,
+    "real_control_steps_per_update": 64,
+    "real_transitions_per_update": 262144,
+    "imagined_transitions_per_update": null,
+    "last_native_chain": {
+      "iteration": 3900,
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0,
+      "elapsed_seconds": 95265.02824425697,
+      "timing": "legacy pre-evaluation lower bound"
+    },
+    "best_native_chain": {
+      "iteration": 1700,
+      "successes": 256,
+      "candidates": 256,
+      "success_rate": 1.0,
+      "elapsed_seconds": 41665.78072667122,
+      "timing": "legacy pre-evaluation lower bound"
+    },
+    "first_pass": {
+      "0.95": {
+        "iteration": 1700,
+        "successes": 256,
+        "candidates": 256,
+        "success_rate": 1.0,
+        "elapsed_seconds": 41665.78072667122,
+        "timing": "legacy pre-evaluation lower bound"
+      },
+      "0.99": {
+        "iteration": 1700,
+        "successes": 256,
+        "candidates": 256,
+        "success_rate": 1.0,
+        "elapsed_seconds": 41665.78072667122,
+        "timing": "legacy pre-evaluation lower bound"
+      }
+    }
+  },
+  "interpretation": "Update durations use different real/imagination budgets; only native time-to-success establishes convergence speed.",
+  "convergence_speedup": {
+    "0.95": null,
+    "0.99": null
+  },
+  "improved_convergence_established": false
+}

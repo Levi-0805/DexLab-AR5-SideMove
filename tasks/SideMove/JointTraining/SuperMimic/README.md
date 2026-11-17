@@ -35,8 +35,8 @@ This is a task adaptation of the loop in
 [`emoPointer/supermimic_manipulation`](https://github.com/emoPointer/supermimic_manipulation).
 It does not reproduce the humanoid paper's experiments or promise its H100 speedups.
 
-Each iteration collects eight native control steps, fits four minibatches of
-eight-step autoregressive replay windows, then optimizes each Actor through
+Each iteration collects eight native control steps, fits 16 minibatches of
+eight-step autoregressive replay windows (up to 64 when validation needs more fitting), then optimizes each Actor through
 16 imagined steps. Model and Critic parameters are frozen inside the Actor
 objective while **input derivatives remain connected**. The objective is the
 discounted reward plus the surviving terminal Critic value. Critics regress to
@@ -63,7 +63,7 @@ the initial 64 iterations and whenever validation error exceeds configured limit
 Real successes, evaluation starts and real-handoff bank promotion rules are unchanged.
 
 Actor and Critic MLPs retain separate parameters and optimizers per skill. Actors
-use ELU 512/256/128, Critics 256/128; the world model uses SiLU/LayerNorm 512/512/512.
+use ELU 512/256/128, Critics 256/128; the world model uses SiLU/LayerNorm 1024/1024/1024.
 FP32 integration/statistics and final Actor projection preserve small absolute
 joint commands; optional BF16 is confined to MLP operations. Actor step acceptance
 bounds the change on replay starts in units of calibrated exploration deviations;
@@ -116,3 +116,66 @@ Run CPU regression checks with `python -m pytest -q`. Tests cover SO(3), execute
 commands, exact holding-window updates, stage inputs, replay wrap and validation
 separation, terminal masking, TD(lambda), and nonzero Actor gradients through a
 frozen model with unchanged model parameters.
+
+## RTX 4070 Ti SUPER experiment, 2026-11-17
+
+The current persistent user service is `ar5-sidemove-super-20261117-r2.service`;
+source is `/home/d123/projects/DexLab-AR5-super-20261117-r2`, and the output root is
+`/home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2`. Lingering is enabled;
+disconnecting SSH does not terminate training. The unit resumes only its own
+checkpoint after failures and writes a comparison report when it exits.
+
+The [startup records](../../../../reports/SideMoveSuperMimic-4070/startup.json),
+[source fingerprint check](../../../../reports/SideMoveSuperMimic-4070/deployed-source-verification.json),
+and [timing/convergence comparison](../../../../reports/SideMoveSuperMimic-4070/comparison.json)
+are snapshots, not live status. CPU regression: 104 tests passed. All deployed
+source fingerprints are checked against the committed training version. The
+preliminary 128-scene native adapter smoke completed four updates per Actor with
+nonzero gradients, evaluated native skill/full-chain starts, and measured zero
+object writes and zero state-restoration error. Its model-quality thresholds were
+relaxed only for that execution smoke. Formal training uses committed thresholds
+and the complete 64-iteration warmup.
+
+The [preliminary run](../../../../reports/SideMoveSuperMimic-4070-v1/comparison.json)
+was stopped and preserved at U200 after the model-validation guard froze the
+Actors. Its normalization statistics had reached a two-million-sample cap near
+U64, before later contact-distribution changes; four model-fitting batches were
+insufficient. The current recipe keeps model statistics adapting for up to 200
+million samples, uses a wider model with an activation at every hidden layer,
+and increases fitting automatically after poor validation. Actor statistics
+remain frozen after warmup. The preliminary 3.1 s update timing is **not** a
+successful convergence result for the current recipe.
+
+The same-GPU fresh-weight PPO timing run completed 12 updates at **19.85 s median**.
+PPO collects 262,144 native transitions per update; this recipe collects 32,768
+and imagines 32,768 per global policy phase. Compare the current recipe's
+measured phase times in the linked report. Convergence improvement has **not**
+been established by faster iterations. The archived same-seed PPO random run
+first evaluated at least 99% full-chain success at U1700, with about 41,666 s
+logged active runtime before that evaluation, rather than an assumed eight-hour
+reference.
+
+The revised run passed U150 with 86 accepted updates for each Actor, 2,400 model
+optimizer steps, finite saved parameters and 4,669,200 samples in the continuing
+model normalizers. Its first U100 evaluation scored 464/2048 held-out skill
+starts and 0/256 uninterrupted chains; both object-write count and training-state
+restoration error were zero. Early full updates take about 3.6 s. These are
+startup/throughput results; training remains in progress and no matched-success
+convergence speedup is claimed.
+
+Inspect the running experiment after SSH login:
+
+```bash
+systemctl --user status ar5-sidemove-super-20261117-r2.service
+cat /home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2/training/status.json
+```
+
+Refresh the comparison at any time:
+
+```bash
+python3 scripts/side_move/compare_supermimic.py \
+  --ppo /home/d123/dexlab-ar5-experiments/sidemove-super-20261117/baseline/training \
+  --trial /home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2/training \
+  --ppo-reference /home/d123/dexlab-ar5-experiments/sidemove-joint-sidehold-random-20261111-v1/training \
+  --output /home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2/comparison.json
+```
