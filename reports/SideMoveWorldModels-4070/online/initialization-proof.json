@@ -1,0 +1,63 @@
+{
+  "checks": {
+    "both_report_fresh_no_resume": true,
+    "configuration_differs_only_in_scope": true,
+    "policy_critic_and_normalizers_identical": true,
+    "model_members_initialize_identically": true,
+    "cpu_rng_identical": true,
+    "cuda_rng_identical": true,
+    "bank_generator_identical": true,
+    "reset_bank_hash_identical": true,
+    "source_fingerprints_identical": true,
+    "four_vs_one_empty_model_optimizers": true,
+    "all_policy_optimizers_empty": true,
+    "actor_inputs_identical": true,
+    "equal_native_samples": true,
+    "equal_total_model_batches": true,
+    "equal_per_stage_model_batches": true,
+    "both_finished_pilot": true
+  },
+  "passed": true,
+  "configuration_difference": [
+    "wm_scope"
+  ],
+  "common_bundle_sha256": [
+    "fb3a951f4f5a3edc532fa3f8373d39931cd33a7adcf68eafd26ad7ee1fa04b17",
+    "fb3a951f4f5a3edc532fa3f8373d39931cd33a7adcf68eafd26ad7ee1fa04b17"
+  ],
+  "initial_model_member_sha256": [
+    [
+      "03d95728eac06b8ed284e6beebed761714911ac1eac7e20ddc2ec6b77ee0f9dd",
+      "03d95728eac06b8ed284e6beebed761714911ac1eac7e20ddc2ec6b77ee0f9dd",
+      "03d95728eac06b8ed284e6beebed761714911ac1eac7e20ddc2ec6b77ee0f9dd",
+      "03d95728eac06b8ed284e6beebed761714911ac1eac7e20ddc2ec6b77ee0f9dd"
+    ],
+    [
+      "03d95728eac06b8ed284e6beebed761714911ac1eac7e20ddc2ec6b77ee0f9dd"
+    ]
+  ],
+  "initial_model_optimizer_states": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0
+    ]
+  ],
+  "model_parameters": [
+    10769392,
+    2692348
+  ],
+  "final_model_updates": [
+    3200,
+    3200
+  ],
+  "final_samples": [
+    6553600,
+    6553600
+  ],
+  "limitation": "Initial physics is controlled by same fixtures/seed/world IDs; the packed simulator state is not saved in initial.pt."
+}

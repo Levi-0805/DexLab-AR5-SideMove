@@ -55,6 +55,12 @@ to choose private models. It measures an eight-step local action-bias change,
 not the exact Actor Adam step or long-horizon success. The full bootstrapped
 objective can move differently from actual dense reward, so both are archived
 separately in `fresh/fresh-direction-report.json`, including paired intervals.
+This is not a proof that private dynamics have worse Jacobians: reward/event
+heads, normalization and the common critic all influence the suggested step.
+All these directions are tested around one frozen R3 policy distribution;
+fresh-policy learning is assessed by the separate online comparison.
+Several per-seed intervals include zero. These mean-direction patterns are not
+a claim of a statistically conclusive general ranking between architectures.
 
 ![Prediction and native direction comparison](world-model-comparison.png)
 
@@ -65,13 +71,68 @@ Run `python reports/SideMoveWorldModels-4070/plot_results.py` to regenerate PNG/
 The native 256-world integration check passed: all four Actors updated through
 their own model, all values finite, native handoffs and partial resets audited.
 The CPU suite passes 113 tests, including model/statistics/Adam isolation and
-checkpoint restoration. The pilot worker runs **private first, shared second**
-on the same GPU, from identical fresh initial policies, for 200 updates each.
-Both use 4096 worlds and the same configuration except `wm_scope`.
+checkpoint restoration. Both online pilots completed normally: **private first,
+shared second**, 4096 worlds and 200 updates each, on the same GPU.
 
-This is an early-learning pilot with one paired seed. It is not evidence of
-beating PPO's time to full-chain success. Final native success and timing results
-are recorded in `online/pilot-report.json` when both arms finish.
+`online/initialization-proof.json` passes every check: policy/critic/normalizer
+initialization, model initialization, empty optimizers, RNG/bank-generator state,
+source hashes and reset-bank hash are identical. Configuration differs only in
+`wm_scope`. Both collect 6,553,600 training transitions and fit 3,200 batches
+total, 800 per skill. No nonfinite transitions or restarts occurred.
+
+| U200 in-process native validation | Four private | Shared, balanced |
+| --- | ---: | ---: |
+| Push/Receive | 0/512 | 0/512 |
+| Open/Insert | 0/512 | 0/512 |
+| Lift | 0/512 | 0/512 |
+| Hold | 453/512 | 461/512 |
+| Full chain | 0/256 | 0/256 |
+| Whole process, including simulator startup | 22.50 min | 22.38 min |
+| Learner elapsed, including warmup/saving/validation | 22.05 min | 21.94 min |
+| Median iteration after warmup | 3.676 s | 3.635 s |
+| Median native collection | 2.548 s | 2.572 s |
+| Median model fitting/validation | 0.830 s | 0.787 s |
+| Median policy/value optimization | 0.317 s | 0.300 s |
+
+The timing difference is about half a percent in one sequential pair, not a
+reproducible speed advantage. The native sampler accounts for most iteration
+time. It uses the same eight-step horizon in both arms; these iterations cannot
+be compared directly with PPO's 64-step iterations.
+
+Accepted Actor updates by skill are `[135,126,113,136]` for private and
+`[114,134,100,136]` for shared. Readiness gates pause some skills, and drift guards
+reject a few steps; the complete counts/rates and component timings are retained
+in `online/pilot-report.json` and the per-update JSONL files. In particular,
+shared Lift ends with normalized one-step loss 42.73 and is paused, while private
+Open/Insert ends at 2.42 and is paused. These normalized errors use different
+scope statistics and are readiness diagnostics, not raw cross-scope accuracy.
+Finite tensors do not establish that model fitting or policy learning is healthy.
+
+Frozen final policies are additionally validated in fresh simulator processes,
+separately for skill starts and uninterrupted chains. Only policy bundles load;
+physical/task input hashes before the first action are compared across arms.
+The reports are archived in `fresh-validation/`.
+
+| Fresh-process validation of U200 policies | Four private | Shared, balanced |
+| --- | ---: | ---: |
+| Push/Receive | 0/512 | 0/512 |
+| Open/Insert | 0/512 | 0/512 |
+| Lift | 0/512 | 0/512 |
+| Hold | 452/512 (88.28%) | 456/512 (89.06%) |
+| Full chain | 0/256 | 0/256 |
+
+All physical/process/context/reference input hashes match across arms for both
+validation kinds. Every runtime source fingerprint matches its checkpoint;
+there are zero object-write attempts and zero packed-state restoration error.
+Both training pilots and all fresh validations have ended normally; no learner
+is left running. `initial.pt`, `latest.pt`, `best.pt`, fitted offline models,
+raw native direction probes and the fixed dataset remain on the server.
+
+This is an early-learning pilot with **one paired online seed**, not a full
+convergence experiment. It does not demonstrate improved full-chain learning or
+a faster alternative to the original PPO run. Splitting models improves some
+predictions but does not automatically repair exploration, reward/event
+derivatives or critic-guided updates.
 
 The old R3 run stopped normally at U1800; its final scalar/native reports are
 preserved in `r3-final/` and its checkpoints/source remain in the original run.

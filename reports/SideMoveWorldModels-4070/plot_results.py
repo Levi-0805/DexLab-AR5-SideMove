@@ -1,11 +1,11 @@
 """Recreate the static scientific summary from archived JSON, without simulation."""
 import json
 from pathlib import Path
-import statistics
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+matplotlib.rcParams['svg.hashsalt'] = 'sidemove-world-model-study'
 
 root = Path(__file__).resolve().parent
 fits = json.loads((root/'fit/fit-report.json').read_text())
@@ -37,9 +37,11 @@ for axis in axes:
     axis.set_xticks(range(4),stages)
     axis.grid(axis='y',alpha=.2);axis.set_axisbelow(True)
     axis.spines[['top','right']].set_visible(False)
-fig.suptitle('SideMove world models: lower prediction error did not ensure a better update direction',fontsize=12)
+fig.suptitle('SideMove: prediction accuracy and native short-horizon update effects',fontsize=12)
 fig.supxlabel('3 model-fitting seeds; points are seed results, error bars are across-seed SD.\n'
               'Native probe: 128 held-out starts/skill, identical frozen policy/critic, RMS step 0.15 action std.\n'
               'Local diagnostic; long-horizon policy success must be measured separately.',fontsize=9)
 fig.savefig(root/'world-model-comparison.png',dpi=180)
-fig.savefig(root/'world-model-comparison.svg')
+svg=root/'world-model-comparison.svg'
+fig.savefig(svg, metadata={'Date':None})
+svg.write_text('\n'.join(line.rstrip() for line in svg.read_text().splitlines())+'\n')
