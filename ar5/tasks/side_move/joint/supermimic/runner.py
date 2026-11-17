@@ -100,6 +100,14 @@ def run(args, cfg):
         atomic_json(output / 'evaluation.json', report)
         print('SUPER EVAL', json.dumps(report), flush=True); return
     obs = env.reset(None if args.checkpoint else cfg['seed'])
+    if args.mode == 'check':
+        ids = torch.arange(env.num_envs, device=env.device)
+        original = capture(env.base, ids)
+        env.enter(ids, (env.stage + 1) % 4)
+        if not torch.equal(original, capture(env.base, ids)): raise AssertionError('Handoff changed physics')
+        env.reset(cfg['seed'])
+        untouched = capture(env.base, ids[1:]); env.reset(ids=ids[:1])
+        if not torch.equal(untouched, capture(env.base, ids[1:])): raise AssertionError('Partial reset changed other scenes')
     replay = Replay(cfg['replay_steps'], env.num_envs, env.device, cfg['validation_fraction'])
     stopping = False
     def stop(*unused):
@@ -151,7 +159,8 @@ def run(args, cfg):
             torch.cuda.synchronize(); model_seconds = time.monotonic() - fitting
             policy_start = time.monotonic()
             model_ready = (model_stats['wm_val_step_loss'] < cfg['max_wm_val_step_loss'] and
-                           model_stats['wm_val_state_loss'] < cfg['max_wm_val_rollout_loss'])
+                           model_stats['wm_val_state_loss'] < cfg['max_wm_val_rollout_loss'] and
+                           model_stats['wm_val_dense_reward_rmse'] < cfg.get('max_wm_val_dense_rmse', 1.))
             warmed = iteration >= cfg['warmup_iterations'] or args.mode == 'check'
             policy_stats = agent.improve(replay) if warmed and model_ready else {}
             torch.cuda.synchronize(); policy_seconds = time.monotonic() - policy_start
@@ -211,7 +220,8 @@ def run(args, cfg):
             if not all(agent.policy_updates): raise AssertionError('Check did not update all four Actors through the model')
             atomic_json(output / 'check.json', dict(policy_updates=agent.policy_updates,
                 model_updates=agent.model_updates, policy_dimensions=POLICY_DIMS,
-                native_evaluation=last_eval, finite=True, native_terminal_capture=True))
+                native_evaluation=last_eval, finite=True, native_terminal_capture=True,
+                handoff_physics_unchanged=True, partial_reset_isolated=True))
     finally:
         env.transition_observer = None
         checkpoint('latest.pt'); writer.close()

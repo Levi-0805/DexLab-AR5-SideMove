@@ -92,11 +92,23 @@ class Agent:
             val, val_state, val_head = self.model_loss(validation)
             first = {k: v[:1] for k, v in validation.items()}
             _, val_step, _ = self.model_loss(first)
+            frame = {key: validation[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
+            _, _, _, heads = self.model(frame, validation['action'][0])
+            valid = validation['valid'][0]
+            reward_rmse = .1 * (((heads[:, 0] - validation['dense'][0]).square() * valid).sum() / valid.sum().clamp_min(1)).sqrt()
+            predicted_gate = heads[:, 1].sigmoid() >= .5
+            native_gate = validation['events'][0, :, 0] >= .5
+            negative = (~native_gate).float() * valid; positive = native_gate.float() * valid
+            gate_false_positive = (predicted_gate.float() * negative).sum() / negative.sum().clamp_min(1)
+            gate_false_negative = ((~predicted_gate).float() * positive).sum() / positive.sum().clamp_min(1)
         result = dict(wm_loss=sum(x[0] for x in rows) / len(rows),
                       wm_state_loss=sum(x[1] for x in rows) / len(rows),
                       wm_head_loss=sum(x[2] for x in rows) / len(rows),
                       wm_val_loss=float(val), wm_val_state_loss=float(val_state),
                       wm_val_head_loss=float(val_head), wm_val_step_loss=float(val_step),
+                      wm_val_dense_reward_rmse=float(reward_rmse),
+                      wm_val_gate_false_positive_rate=float(gate_false_positive),
+                      wm_val_gate_false_negative_rate=float(gate_false_negative),
                       wm_updates=self.model_updates)
         finite('world-model validation', val)
         return result

@@ -1,0 +1,19 @@
+[Unit]
+Description=AR5 SideMove shared world-model analytic-gradient experiment
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+Environment=AR5_PYTHON_ENV=%h/miniconda3/envs/env_isaaclab
+WorkingDirectory=%h/projects/DexLab-AR5-super-20261117
+ExecStart=/bin/bash %h/projects/DexLab-AR5-super-20261117/tasks/SideMove/JointTraining/SuperMimic/deployment/worker.sh %h/projects/DexLab-AR5-super-20261117 %h/dexlab-ar5-experiments/sidemove-super-20261117
+Restart=on-failure
+RestartSec=30
+KillSignal=SIGTERM
+TimeoutStopSec=120
+StandardOutput=append:%h/dexlab-ar5-experiments/sidemove-super-20261117/worker.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target
