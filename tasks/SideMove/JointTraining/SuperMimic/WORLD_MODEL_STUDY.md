@@ -135,6 +135,19 @@ convergence. One paired online seed is a pilot; use more seeds before claiming
 a reproducible policy-learning or wall-time advantage. R3's pooled sampler and
 global readiness differ, so its old learning curve is historical context only.
 
+After the 200-update online pilots, load each final compact policy into separate
+fresh simulator processes, one for skill validation (2048 worlds, 512 starts per
+skill) and one for uninterrupted chain validation (256 worlds). Load no world
+model or optimizer. Hash the physical/process/context/reference inputs before
+the first action and require equality across conditions within each validation
+kind. This checks final policy success without inheriting different training
+contact-cache histories. These fixtures are validation data used by the native
+guard, so this is not a blind final test.
+
+`audit_world_model_pilot.py` additionally checks initial policy/critic/moment
+hashes, identical model initialization, empty optimizers, RNG and bank-generator
+states, source fingerprints, and actual equal model/real-transition budgets.
+
 ## Reproduction tools
 
 - `scripts/side_move/study_world_models.py collect --source <preserved-R3> ...`
@@ -142,6 +155,8 @@ global readiness differ, so its old learning curve is historical context only.
 - `scripts/side_move/probe_world_model_gradients.py --source <new-source> --models ...`
 - `scripts/side_move/fresh_world_model_directions.py run --source <new-source> ...`
 - `scripts/side_move/fresh_world_model_directions.py summarize --source <new-source> ...`
+- `scripts/side_move/audit_world_model_pilot.py --run-root <experiment>`
+- `scripts/side_move/validate_world_model_policy.py --source <new-source> --kind skills ...`
 
 Raw datasets/checkpoints remain on the server. Compact manifests, reports and
 results are archived in `reports/SideMoveWorldModels-4070/`.
