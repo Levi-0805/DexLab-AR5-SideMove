@@ -36,6 +36,7 @@ class Agent:
         self.critic_opts = [torch.optim.Adam(p.critic.parameters(), lr=cfg['critic_lr']) for p in self.bundle.policies]
         self.model_updates = 0
         self.policy_updates = [0] * 4
+        self.fit_batches = cfg['wm_batches']
 
     @torch.no_grad()
     def observe(self, record, train_worlds, fit_actor_norm=True):
@@ -77,7 +78,8 @@ class Agent:
 
     def fit(self, replay):
         rows = []
-        for _ in range(self.cfg['wm_batches']):
+        used_batches = self.fit_batches
+        for _ in range(used_batches):
             window = replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'])
             loss, state_loss, head_loss = self.model_loss(window)
             finite('world-model loss', loss)
@@ -93,7 +95,11 @@ class Agent:
             first = {k: v[:1] for k, v in validation.items()}
             _, val_step, _ = self.model_loss(first)
             frame = {key: validation[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
-            _, _, _, heads = self.model(frame, validation['action'][0])
+            prediction, _, _, heads = self.model(frame, validation['action'][0])
+            truth = validation['next_s'][0]
+            error = self.adapter.targets(truth, prediction['s'])
+            error = torch.cat((error[:, :104], error[:, 104:] - truth[:, 107:]), -1)
+            error = error / torch.maximum(self.model.out_norm.std(), self.adapter.error_floor)
             valid = validation['valid'][0]
             reward_rmse = .1 * (((heads[:, 0] - validation['dense'][0]).square() * valid).sum() / valid.sum().clamp_min(1)).sqrt()
             predicted_gate = heads[:, 1].sigmoid() >= .5
@@ -109,8 +115,16 @@ class Agent:
                       wm_val_dense_reward_rmse=float(reward_rmse),
                       wm_val_gate_false_positive_rate=float(gate_false_positive),
                       wm_val_gate_false_negative_rate=float(gate_false_negative),
-                      wm_updates=self.model_updates)
+                      wm_updates=self.model_updates, wm_fit_batches=used_batches)
+        for name, lo, hi in [('q', 0, 46), ('qd', 46, 92), ('position', 92, 95),
+                             ('rotation', 95, 98), ('velocity', 98, 104), ('contact', 104, 118)]:
+            result['wm_val_' + name + '_loss'] = float((error[:, lo:hi].square().mean(-1) * valid).sum() / valid.sum().clamp_min(1))
         finite('world-model validation', val)
+        reliable = (float(val_step) < self.cfg['max_wm_val_step_loss'] and
+                    float(val_state) < self.cfg['max_wm_val_rollout_loss'] and
+                    float(reward_rmse) < self.cfg.get('max_wm_val_dense_rmse', 1.))
+        self.fit_batches = (max(self.cfg['wm_batches'], used_batches // 2) if reliable else
+                            min(self.cfg.get('wm_max_batches', used_batches), used_batches * 2))
         return result
 
     def improve(self, replay):
@@ -179,7 +193,7 @@ class Agent:
         return dict(model=self.model.state_dict(), bundle=self.bundle.state_dict(),
                     model_opt=self.model_opt.state_dict(), actor_opts=[o.state_dict() for o in self.actor_opts],
                     critic_opts=[o.state_dict() for o in self.critic_opts], model_updates=self.model_updates,
-                    policy_updates=self.policy_updates)
+                    policy_updates=self.policy_updates, fit_batches=self.fit_batches)
 
     def load_state_dict(self, state):
         self.model.load_state_dict(state['model']); self.bundle.load_state_dict(state['bundle'])
@@ -187,3 +201,4 @@ class Agent:
         for opt, saved in zip(self.actor_opts, state['actor_opts']): opt.load_state_dict(saved)
         for opt, saved in zip(self.critic_opts, state['critic_opts']): opt.load_state_dict(saved)
         self.model_updates, self.policy_updates = state['model_updates'], list(state['policy_updates'])
+        self.fit_batches = state.get('fit_batches', self.cfg['wm_batches'])

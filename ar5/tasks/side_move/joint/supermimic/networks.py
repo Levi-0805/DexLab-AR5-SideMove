@@ -30,7 +30,7 @@ class Norm(nn.Module):
         self.floor = floor
 
     @torch.no_grad()
-    def update(self, values, maximum=2e6):
+    def update(self, values, maximum=2e8):
         values = values.detach().reshape(-1, self.mean.numel()).float()
         if not len(values) or self.count >= maximum: return
         if not torch.isfinite(values).all(): raise FloatingPointError('Nonfinite normalization data')
@@ -64,7 +64,8 @@ class WorldModel(nn.Module):
         width = STATE_DIM + CONTEXT_DIM + 26
         self.in_norm = Norm(width, .01)
         self.out_norm = Norm(DELTA_DIM, .001)
-        self.trunk = mlp(width, hidden[:-1], hidden[-1], norm=True)
+        self.trunk = nn.Sequential(*mlp(width, hidden[:-1], hidden[-1], norm=True),
+                                   nn.LayerNorm(hidden[-1]), nn.SiLU())
         self.dynamics = nn.Linear(hidden[-1], DELTA_DIM)
         self.head = mlp(hidden[-1] + 20, (256, 128), 6)
         nn.init.zeros_(self.dynamics.weight); nn.init.zeros_(self.dynamics.bias)

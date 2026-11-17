@@ -175,3 +175,13 @@ def test_running_norm_rejects_nonfinite_values_without_changing_moments():
     norm = Norm(2); norm.update(torch.ones(8, 2)); old = copy.deepcopy(norm.state_dict())
     with pytest.raises(FloatingPointError): norm.update(torch.full((8, 2), float('nan')))
     for key, value in norm.state_dict().items(): torch.testing.assert_close(value, old[key])
+
+
+def test_model_statistics_continue_adapting_after_the_initial_collection_phase():
+    norm = Norm(1)
+    norm.count.fill_(2_100_000); norm.mean.zero_()
+    norm.update(torch.full((1000, 1), 2.))
+    assert norm.count == 2_101_000 and norm.mean > 0
+    a, _ = fixture()
+    model = WorldModel(a, (32, 32, 32), False)
+    assert sum(isinstance(layer, nn.SiLU) for layer in model.trunk) == 3

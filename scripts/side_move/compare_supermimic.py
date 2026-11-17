@@ -37,6 +37,12 @@ def native_scores(path, records):
 
 def summary(path):
     records = rows(path)
+    manifest_file = Path(path) / 'manifest.json'
+    manifest = json.loads(manifest_file.read_text()) if manifest_file.exists() else {}
+    config = manifest.get('config', {})
+    real_control_steps = config.get('collect_steps', config.get('horizon'))
+    real_transitions = (manifest.get('num_envs', config.get('num_envs', 0)) * real_control_steps
+                        if real_control_steps else None)
     learning = [row for row in records if not row.get('warmup', False) and
                 ('imagined_transitions' not in row or row['imagined_transitions'] > 0)]
     steady = learning[1:] if len(learning) > 1 else learning
@@ -45,7 +51,9 @@ def summary(path):
                   median_update_seconds=statistics.median(row['seconds'] for row in steady) if steady else None,
                   last_iteration=records[-1]['iteration'] if records else None,
                   active_elapsed_seconds=timeline(records).get(records[-1]['iteration']) if records else None,
-                  real_steps_per_update=records[-1].get('real_transitions') if records else None,
+                  real_control_steps_per_update=real_control_steps,
+                  real_transitions_per_update=records[-1].get('real_transitions', real_transitions) if records else real_transitions,
+                  imagined_transitions_per_update=records[-1].get('imagined_transitions') if records else None,
                   last_native_chain=evaluations[-1] if evaluations else None,
                   best_native_chain=max(evaluations, key=lambda x:x['success_rate']) if evaluations else None,
                   first_pass={})
