@@ -1,6 +1,6 @@
 {
-  "iteration": 150,
-  "algorithm": "supermimic_analytic_bptt",
+  "iteration": 100,
+  "algorithm": "supermimic_native_value_bptt_v3",
   "actor_shapes": [
     [
       512,
@@ -19,6 +19,19 @@
       89
     ]
   ],
+  "policy_updates": [
+    36,
+    36,
+    36,
+    36
+  ],
+  "critic_updates": [
+    200,
+    200,
+    200,
+    200
+  ],
+  "model_updates": 1600,
   "actor_optimizer_populated": [
     true,
     true,
@@ -31,16 +44,18 @@
     true,
     true
   ],
-  "model_optimizer_populated": true,
-  "policy_updates": [
-    86,
-    86,
-    86,
-    86
+  "four_ema_critics": true,
+  "all_parameters_finite": true,
+  "guard_best_rates": [
+    0.0,
+    0.0,
+    0.0,
+    0.896484375
   ],
-  "model_updates": 2400,
-  "next_model_fit_batches": 16,
-  "model_input_moment_count": 4669200.0,
-  "model_output_moment_count": 4669200.0,
-  "all_parameters_finite": true
+  "guard_rollbacks": [
+    0,
+    0,
+    0,
+    0
+  ]
 }

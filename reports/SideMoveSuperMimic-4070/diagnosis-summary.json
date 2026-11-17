@@ -1,0 +1,154 @@
+{
+  "previous_run_stopped_at": 329,
+  "previous_run_best_iteration": 200,
+  "previous_best_checkpoint": "/home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2/training/best.pt",
+  "controlled_noise_test": {
+    "candidates": 64,
+    "deterministic_lift": 61,
+    "full_noise_lift": 0,
+    "quarter_noise_lift": 56,
+    "initial_critic_values_match": true
+  },
+  "critic_audit": {
+    "native_return_upper_bound": 40.2,
+    "lift_native_state_value_at_16": {
+      "mean": 82.24365234375,
+      "min": -7.40625,
+      "max": 113.0,
+      "p95": 107.42500305175781
+    },
+    "holding_imagined_terminal_value": {
+      "mean": 55.85546875,
+      "min": 13.875,
+      "max": 73.0,
+      "p95": 71.92500305175781
+    }
+  },
+  "model_audit": {
+    "lift_16_step_position_error_u200": {
+      "mean": 0.014921248890459538,
+      "min": 0.006878128740936518,
+      "max": 0.04314589872956276,
+      "p95": 0.022992033511400223
+    },
+    "lift_16_step_position_error_u329": {
+      "mean": 0.027838464826345444,
+      "min": 0.0028863914776593447,
+      "max": 0.1208643913269043,
+      "p95": 0.0763079971075058
+    }
+  },
+  "fixes": [
+    "Critics fit native clean-policy TD(lambda); EMA bootstrap and Huber loss",
+    "Bound positive value and learned dense reward in native task units",
+    "Limit bootstrap gradient relative to reward gradient",
+    "Interleave clean/noisy worlds; per-stage noise multipliers 1/.5/.25/.5",
+    "Shorten imagination to 8; validate raw 8-step position RMSE",
+    "Per-skill native-validation rollback restores private networks and Adam state"
+  ],
+  "cpu_tests_passed": 110,
+  "formal_training_code_commit": "312e23e",
+  "formal_source_fingerprints": 66,
+  "initial_native_pipeline_check": {
+    "policy_updates": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "model_updates": 384,
+    "policy_dimensions": [
+      85,
+      85,
+      87,
+      89
+    ],
+    "native_evaluation": {
+      "kind": "stratified held-out skill starts",
+      "seed": 20361116,
+      "candidates": 128,
+      "successes": 29,
+      "failures": 0,
+      "success_rate": 0.2265625,
+      "object_write_attempts": 0,
+      "strict_stage4_palms": false,
+      "action_mode": "deterministic mean",
+      "holding_valid_samples": 143,
+      "holding_max_gap_samples": 5,
+      "stages": {
+        "0": {
+          "candidates": 32,
+          "successes": 0,
+          "mean_max_progress": 0.03181145340204239,
+          "groups": {
+            "0": {
+              "candidates": 32,
+              "successes": 0
+            }
+          },
+          "palm_seen_each": [
+            0,
+            0
+          ]
+        },
+        "1": {
+          "candidates": 32,
+          "successes": 0,
+          "mean_max_progress": 0.10611573606729507,
+          "groups": {
+            "0": {
+              "candidates": 16,
+              "successes": 0
+            },
+            "1": {
+              "candidates": 16,
+              "successes": 0
+            }
+          },
+          "palm_seen_each": [
+            0,
+            16
+          ]
+        },
+        "2": {
+          "candidates": 32,
+          "successes": 0,
+          "mean_max_progress": 0.34629571437835693,
+          "groups": {
+            "1": {
+              "candidates": 32,
+              "successes": 0
+            }
+          },
+          "palm_seen_each": [
+            0,
+            0
+          ]
+        },
+        "3": {
+          "candidates": 32,
+          "successes": 29,
+          "mean_max_progress": 0.9986357688903809,
+          "groups": {
+            "1": {
+              "candidates": 32,
+              "successes": 29
+            }
+          },
+          "palm_seen_each": [
+            0,
+            32
+          ]
+        }
+      },
+      "training_state_restore_max_error": 0.0,
+      "iteration": 24,
+      "elapsed": 120.17090907500824
+    },
+    "finite": true,
+    "native_terminal_capture": true,
+    "handoff_physics_unchanged": true,
+    "partial_reset_isolated": true
+  },
+  "convergence_improvement_established": false
+}
