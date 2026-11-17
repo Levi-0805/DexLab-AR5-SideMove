@@ -1,0 +1,2720 @@
+{
+  "protocol": "Fresh independent simulator for each +/- direction; same seed, native fixtures and world IDs",
+  "limitation": "Local per-state action-bias diagnostic, not exact Actor Adam steps or convergence. CI resamples held-out starts.",
+  "controls": {
+    "0": {
+      "matched": 128,
+      "candidates": 128,
+      "dense_absolute_difference": {
+        "n": 128,
+        "mean": 0.0,
+        "positive_fraction": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_absolute_difference": {
+        "n": 128,
+        "mean": 0.0,
+        "positive_fraction": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "1": {
+      "matched": 128,
+      "candidates": 128,
+      "dense_absolute_difference": {
+        "n": 128,
+        "mean": 0.0,
+        "positive_fraction": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_absolute_difference": {
+        "n": 128,
+        "mean": 0.0,
+        "positive_fraction": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "2": {
+      "matched": 128,
+      "candidates": 128,
+      "dense_absolute_difference": {
+        "n": 128,
+        "mean": 0.0,
+        "positive_fraction": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_absolute_difference": {
+        "n": 128,
+        "mean": 0.0,
+        "positive_fraction": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "3": {
+      "matched": 128,
+      "candidates": 128,
+      "dense_absolute_difference": {
+        "n": 128,
+        "mean": 0.0,
+        "positive_fraction": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "full_absolute_difference": {
+        "n": 128,
+        "mean": 0.0,
+        "positive_fraction": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "duplicate_initial_max_errors": {
+    "s": 0.0,
+    "aux": 0.0,
+    "c": 0.0,
+    "ref": 0.0
+  },
+  "conditions": [
+    {
+      "name": "private_full-17",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-17.pt",
+        "variant": "private_full",
+        "fit_seed": 17,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "a6d7e579d087ad45fa2f53986fbdb36cde654eedba3eb5912459c6f8374b850a",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.05044425278902054,
+          0.2076490819454193,
+          0.1507943719625473,
+          0.11011312156915665
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.00010289670899510384,
+            "positive_fraction": 0.234375,
+            "ci95": [
+              -0.00031606093398295343,
+              0.00023607625917065889
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.00013059424236416817,
+            "positive_fraction": 0.640625,
+            "ci95": [
+              8.76005560712656e-06,
+              0.00023248663637787104
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.000233490951359272,
+            "positive_fraction": 0.2890625,
+            "ci95": [
+              -0.0005276813171803951,
+              0.00015925223124213517
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.029896225780248642,
+            "positive_fraction": 0.28125,
+            "ci95": [
+              -0.03962330147624016,
+              -0.019840411841869354
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.05719878524541855,
+            "positive_fraction": 0.171875,
+            "ci95": [
+              -0.06821843236684799,
+              -0.04579627886414528
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0005757119506597519,
+            "positive_fraction": 0.4453125,
+            "ci95": [
+              -0.0014663048787042499,
+              0.00029865693068131804
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.00048958690604195,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.0016921265050768852,
+              0.0007715412648394704
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -8.612498641014099e-05,
+            "positive_fraction": 0.46875,
+            "ci95": [
+              -0.0017249260563403368,
+              0.0016232256311923265
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.0062302835285663605,
+            "positive_fraction": 0.515625,
+            "ci95": [
+              -0.0004952088347636163,
+              0.01371484249830246
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.012501304969191551,
+            "positive_fraction": 0.5859375,
+            "ci95": [
+              0.0033449402544647455,
+              0.021549509838223457
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.00015280977822840214,
+            "positive_fraction": 0.5625,
+            "ci95": [
+              -0.0002822710375767201,
+              0.0005672766710631549
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.00027267751283943653,
+            "positive_fraction": 0.3984375,
+            "ci95": [
+              -0.0007436508894897997,
+              0.00023222506570164114
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.00042548729106783867,
+            "positive_fraction": 0.53125,
+            "ci95": [
+              -0.00020498110097832978,
+              0.0010365057969465852
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.03575940430164337,
+            "positive_fraction": 0.3515625,
+            "ci95": [
+              -0.05538025498390198,
+              -0.01601605862379074
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.03893347829580307,
+            "positive_fraction": 0.359375,
+            "ci95": [
+              -0.06348594278097153,
+              -0.016191763803362846
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0007411022670567036,
+            "positive_fraction": 0.3359375,
+            "ci95": [
+              -0.0013890410773456097,
+              -0.00012932924437336624
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.00018086889758706093,
+            "positive_fraction": 0.53125,
+            "ci95": [
+              -0.0008660187013447285,
+              0.00047479552449658513
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0005602333694696426,
+            "positive_fraction": 0.40625,
+            "ci95": [
+              -0.0014192304806783795,
+              0.0003453183453530073
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.11063447594642639,
+            "positive_fraction": 0.7109375,
+            "ci95": [
+              0.0683964416384697,
+              0.16358348727226257
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.1831003874540329,
+            "positive_fraction": 0.7734375,
+            "ci95": [
+              0.13922718167304993,
+              0.2255975306034088
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "private_full-29",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-29.pt",
+        "variant": "private_full",
+        "fit_seed": 29,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "f37584e562cb89fe652f7e30fcb45884ceac10621536e1221c7f20e60ab69c99",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.058947376906871796,
+          0.20354479551315308,
+          0.2386864721775055,
+          0.08972358703613281
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0001639022957533598,
+            "positive_fraction": 0.1328125,
+            "ci95": [
+              -0.0005130012868903577,
+              0.000241925532463938
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -2.8058362659066916e-05,
+            "positive_fraction": 0.4375,
+            "ci95": [
+              -0.0001276426628464833,
+              5.2122504712315276e-05
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.00013584393309429288,
+            "positive_fraction": 0.3125,
+            "ci95": [
+              -0.0004892564611509442,
+              0.00026763591449707747
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.01470052357763052,
+            "positive_fraction": 0.3984375,
+            "ci95": [
+              -0.024367019534111023,
+              -0.005173638463020325
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.028633257374167442,
+            "positive_fraction": 0.3671875,
+            "ci95": [
+              -0.04016219079494476,
+              -0.017435377463698387
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0010793354595080018,
+            "positive_fraction": 0.4296875,
+            "ci95": [
+              -0.0020784439984709024,
+              1.4445051419897936e-05
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 6.279157241806388e-05,
+            "positive_fraction": 0.5234375,
+            "ci95": [
+              -0.0010577873326838017,
+              0.001235581235960126
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0011421270901337266,
+            "positive_fraction": 0.4921875,
+            "ci95": [
+              -0.0028215537313371897,
+              0.000507902936078608
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.005469401367008686,
+            "positive_fraction": 0.5625,
+            "ci95": [
+              -0.0020125831943005323,
+              0.014264342375099659
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.013294445350766182,
+            "positive_fraction": 0.703125,
+            "ci95": [
+              0.006295986473560333,
+              0.01994655281305313
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.001947229029610753,
+            "positive_fraction": 0.2109375,
+            "ci95": [
+              -0.002479108050465584,
+              -0.0014170969370752573
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0017587172333151102,
+            "positive_fraction": 0.765625,
+            "ci95": [
+              0.0012139164609834552,
+              0.0023361791390925646
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0037059462629258633,
+            "positive_fraction": 0.15625,
+            "ci95": [
+              -0.00454861531034112,
+              -0.0029428701382130384
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.02903054654598236,
+            "positive_fraction": 0.375,
+            "ci95": [
+              -0.0477847196161747,
+              -0.008484525606036186
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.011532695963978767,
+            "positive_fraction": 0.4921875,
+            "ci95": [
+              -0.03599179536104202,
+              0.013593390583992004
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.00032043829560279846,
+            "positive_fraction": 0.4140625,
+            "ci95": [
+              -0.0008990166243165731,
+              0.00023515599605161697
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0004508793354034424,
+            "positive_fraction": 0.4765625,
+            "ci95": [
+              -0.0012001569848507643,
+              0.000297699763905257
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.00013044103980064392,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.000763704301789403,
+              0.0011197405401617289
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.13300703465938568,
+            "positive_fraction": 0.7890625,
+            "ci95": [
+              0.09969504177570343,
+              0.16831062734127045
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.25624799728393555,
+            "positive_fraction": 0.8515625,
+            "ci95": [
+              0.19863757491111755,
+              0.31065651774406433
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "private_full-43",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-43.pt",
+        "variant": "private_full",
+        "fit_seed": 43,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "dac399f912c6db95bd5e536983f76bcf26bfbfa2e7ae10ee44241bb8570814e3",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.06576818972826004,
+          0.1777792125940323,
+          0.1745045930147171,
+          0.10811863094568253
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.0003323290147818625,
+            "positive_fraction": 0.6015625,
+            "ci95": [
+              4.885007001576014e-05,
+              0.0007333334651775658
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0002141927252523601,
+            "positive_fraction": 0.203125,
+            "ci95": [
+              -0.000371290574548766,
+              -0.00011559380800463259
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.0005465217400342226,
+            "positive_fraction": 0.7734375,
+            "ci95": [
+              0.0001917158078867942,
+              0.0010784639744088054
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.026228532195091248,
+            "positive_fraction": 0.734375,
+            "ci95": [
+              0.01820206828415394,
+              0.03461327403783798
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.05068690702319145,
+            "positive_fraction": 0.84375,
+            "ci95": [
+              0.04108021780848503,
+              0.060202907770872116
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0006026672199368477,
+            "positive_fraction": 0.4609375,
+            "ci95": [
+              -0.0019383508479222655,
+              0.000975891831330955
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.000289038842311129,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -0.001155452337116003,
+              0.0017570736818015575
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0008917060331441462,
+            "positive_fraction": 0.4765625,
+            "ci95": [
+              -0.0030918163247406483,
+              0.0013306726468726993
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.0035645868629217148,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -0.011713793501257896,
+              0.004037671722471714
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.005321972072124481,
+            "positive_fraction": 0.6015625,
+            "ci95": [
+              -0.005336314905434847,
+              0.014625745825469494
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0015319879166781902,
+            "positive_fraction": 0.3046875,
+            "ci95": [
+              -0.00212703924626112,
+              -0.0009534558048471808
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0007199693936854601,
+            "positive_fraction": 0.625,
+            "ci95": [
+              0.0002584149478934705,
+              0.0012201240751892328
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0022519573103636503,
+            "positive_fraction": 0.3125,
+            "ci95": [
+              -0.0030392841435968876,
+              -0.0015063388273119926
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.02699645236134529,
+            "positive_fraction": 0.453125,
+            "ci95": [
+              -0.05010361596941948,
+              -0.005109437275677919
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.004730384796857834,
+            "positive_fraction": 0.609375,
+            "ci95": [
+              -0.022688645869493484,
+              0.03140563145279884
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0003461693413555622,
+            "positive_fraction": 0.4140625,
+            "ci95": [
+              -0.0009337285882793367,
+              0.00023898576910141855
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0002698749303817749,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -0.0009167267708107829,
+              0.0004068588314112276
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -7.629441097378731e-05,
+            "positive_fraction": 0.4921875,
+            "ci95": [
+              -0.0009329034946858883,
+              0.0008048786548897624
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.13264837861061096,
+            "positive_fraction": 0.78125,
+            "ci95": [
+              0.09221310168504715,
+              0.18587134778499603
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.2506086230278015,
+            "positive_fraction": 0.8828125,
+            "ci95": [
+              0.21013224124908447,
+              0.29221564531326294
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "private_matched-17",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-17.pt",
+        "variant": "private_matched",
+        "fit_seed": 17,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "96a1615e3079b58536b5ab5279c58467453e62562b1f7ba2d94ee5ea3a481b92",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.09827876836061478,
+          0.23592287302017212,
+          0.39005425572395325,
+          0.06094425171613693
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0005447124131023884,
+            "positive_fraction": 0.0234375,
+            "ci95": [
+              -0.0008305738447234035,
+              -0.00036088444176129997
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0004024696536362171,
+            "positive_fraction": 0.9296875,
+            "ci95": [
+              0.0003196324687451124,
+              0.0005049398168921471
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0009471820667386055,
+            "positive_fraction": 0.0390625,
+            "ci95": [
+              -0.0012746353168040514,
+              -0.0006987430388107896
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.014754478819668293,
+            "positive_fraction": 0.4375,
+            "ci95": [
+              -0.025517765432596207,
+              -0.003468902548775077
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.03160739317536354,
+            "positive_fraction": 0.296875,
+            "ci95": [
+              -0.04379737377166748,
+              -0.01885734684765339
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.002103998325765133,
+            "positive_fraction": 0.4296875,
+            "ci95": [
+              -0.003162575885653496,
+              -0.000900101731531322
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0009443573071621358,
+            "positive_fraction": 0.5390625,
+            "ci95": [
+              -0.00047007945249788463,
+              0.002310690935701132
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0030483556911349297,
+            "positive_fraction": 0.4765625,
+            "ci95": [
+              -0.004934332333505154,
+              -0.0010198922827839851
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.005647527053952217,
+            "positive_fraction": 0.546875,
+            "ci95": [
+              -0.0008401015657000244,
+              0.01304266881197691
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.00833030417561531,
+            "positive_fraction": 0.6328125,
+            "ci95": [
+              0.0027250659186393023,
+              0.014082840643823147
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0037158355116844177,
+            "positive_fraction": 0.1015625,
+            "ci95": [
+              -0.004344825632870197,
+              -0.0031391263473778963
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.003271745052188635,
+            "positive_fraction": 0.8671875,
+            "ci95": [
+              0.002666192129254341,
+              0.003915209323167801
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.006987580098211765,
+            "positive_fraction": 0.0390625,
+            "ci95": [
+              -0.00796002522110939,
+              -0.0060896058566868305
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.0702843964099884,
+            "positive_fraction": 0.3046875,
+            "ci95": [
+              -0.0907648503780365,
+              -0.04944640025496483
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.10566143691539764,
+            "positive_fraction": 0.2109375,
+            "ci95": [
+              -0.128849059343338,
+              -0.083284892141819
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0008630785159766674,
+            "positive_fraction": 0.5625,
+            "ci95": [
+              -0.003464897396042943,
+              0.000715599162504077
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.001397677231580019,
+            "positive_fraction": 0.3828125,
+            "ci95": [
+              -0.0015859295381233096,
+              0.006793097592890263
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0022607557475566864,
+            "positive_fraction": 0.578125,
+            "ci95": [
+              -0.009989188984036446,
+              0.0020220878068357706
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.12833157181739807,
+            "positive_fraction": 0.75,
+            "ci95": [
+              0.0833037868142128,
+              0.17671962082386017
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.18532828986644745,
+            "positive_fraction": 0.78125,
+            "ci95": [
+              0.13850286602973938,
+              0.23145218193531036
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "private_matched-29",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-29.pt",
+        "variant": "private_matched",
+        "fit_seed": 29,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "946e6056d0340a1b9c29119534e6452286841883a2d8e2ac684fbc3bd30b1900",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.051564380526542664,
+          0.24029487371444702,
+          0.4382373094558716,
+          0.0843484029173851
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0004984611878171563,
+            "positive_fraction": 0.0234375,
+            "ci95": [
+              -0.0010341904126107693,
+              0.00010267958714393899
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0004245589952915907,
+            "positive_fraction": 0.9609375,
+            "ci95": [
+              0.0001365850621368736,
+              0.0005974880186840892
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.000923020183108747,
+            "positive_fraction": 0.015625,
+            "ci95": [
+              -0.0015613337745890021,
+              -0.00012848988990299404
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.008336312137544155,
+            "positive_fraction": 0.4375,
+            "ci95": [
+              -0.016620617359876633,
+              0.0001134505364461802
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.015964312478899956,
+            "positive_fraction": 0.4140625,
+            "ci95": [
+              -0.02820100076496601,
+              -0.004360514227300882
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0014843965182080865,
+            "positive_fraction": 0.421875,
+            "ci95": [
+              -0.002514950465410948,
+              -0.0004256194515619427
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0005426014540717006,
+            "positive_fraction": 0.5234375,
+            "ci95": [
+              -0.0006844723247922957,
+              0.001792715396732092
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.002026997972279787,
+            "positive_fraction": 0.453125,
+            "ci95": [
+              -0.0038857092149555683,
+              -0.00019542663358151913
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.0023071051109582186,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -0.00492901261895895,
+              0.010007292032241821
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.0004632864147424698,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -0.006859673652797937,
+              0.008324800059199333
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0007979387883096933,
+            "positive_fraction": 0.390625,
+            "ci95": [
+              -0.0013424340868368745,
+              -0.0002141089498763904
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0008282894268631935,
+            "positive_fraction": 0.609375,
+            "ci95": [
+              0.0003136152809020132,
+              0.0013638674281537533
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0016262282151728868,
+            "positive_fraction": 0.359375,
+            "ci95": [
+              -0.0023526931181550026,
+              -0.0008992701768875122
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.043600600212812424,
+            "positive_fraction": 0.3984375,
+            "ci95": [
+              -0.06543078273534775,
+              -0.021890010684728622
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.041356634348630905,
+            "positive_fraction": 0.4453125,
+            "ci95": [
+              -0.06509046256542206,
+              -0.016772111877799034
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0017175236716866493,
+            "positive_fraction": 0.2578125,
+            "ci95": [
+              -0.002422619378194213,
+              -0.000984051963314414
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0022171675227582455,
+            "positive_fraction": 0.59375,
+            "ci95": [
+              0.0005103752482682467,
+              0.00514292111620307
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.003934691194444895,
+            "positive_fraction": 0.296875,
+            "ci95": [
+              -0.006818489637225866,
+              -0.0020510058384388685
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.076370969414711,
+            "positive_fraction": 0.59375,
+            "ci95": [
+              0.032598432153463364,
+              0.130743607878685
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.08793120831251144,
+            "positive_fraction": 0.625,
+            "ci95": [
+              0.036284614354372025,
+              0.1425132304430008
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "private_matched-43",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_matched-43.pt",
+        "variant": "private_matched",
+        "fit_seed": 43,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "812251ad2b916c74b46472078650f89e6ea548d4b128f6cafe5a6f123116feff",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.07905467599630356,
+          0.19435133039951324,
+          0.25541624426841736,
+          0.06981679797172546
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.0002468372695147991,
+            "positive_fraction": 0.7265625,
+            "ci95": [
+              3.909231600118801e-05,
+              0.0006047869683243334
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -6.462517194449902e-05,
+            "positive_fraction": 0.3203125,
+            "ci95": [
+              -0.00016635448264423758,
+              9.918987052515149e-05
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.00031146244145929813,
+            "positive_fraction": 0.7578125,
+            "ci95": [
+              -1.6991714801406488e-05,
+              0.0007262587314471602
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.010223769582808018,
+            "positive_fraction": 0.4453125,
+            "ci95": [
+              -0.018002381548285484,
+              -0.002192638348788023
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.015802031382918358,
+            "positive_fraction": 0.4375,
+            "ci95": [
+              -0.025372881442308426,
+              -0.0060806721448898315
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0012883703457191586,
+            "positive_fraction": 0.421875,
+            "ci95": [
+              -0.002525320975109935,
+              0.00016553200839553028
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0016314636450260878,
+            "positive_fraction": 0.546875,
+            "ci95": [
+              0.00039757267222739756,
+              0.002829377306625247
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0029198338743299246,
+            "positive_fraction": 0.453125,
+            "ci95": [
+              -0.004912409000098705,
+              -0.0006396255921572447
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.0013609826564788818,
+            "positive_fraction": 0.4921875,
+            "ci95": [
+              -0.008202957920730114,
+              0.005479419603943825
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.0022113611921668053,
+            "positive_fraction": 0.4609375,
+            "ci95": [
+              -0.005595541093498468,
+              0.010287600569427013
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.002145014703273773,
+            "positive_fraction": 0.1875,
+            "ci95": [
+              -0.002599568571895361,
+              -0.0017025694251060486
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0008205962367355824,
+            "positive_fraction": 0.65625,
+            "ci95": [
+              0.0003684022231027484,
+              0.0012662553926929832
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0029656109400093555,
+            "positive_fraction": 0.1328125,
+            "ci95": [
+              -0.003535205265507102,
+              -0.002408283296972513
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.027736205607652664,
+            "positive_fraction": 0.4140625,
+            "ci95": [
+              -0.04661153256893158,
+              -0.00903359241783619
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.019705036655068398,
+            "positive_fraction": 0.6015625,
+            "ci95": [
+              -6.055900303181261e-05,
+              0.039875540882349014
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0007151570171117783,
+            "positive_fraction": 0.375,
+            "ci95": [
+              -0.001294949441216886,
+              -0.00014958292013034225
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0001505902037024498,
+            "positive_fraction": 0.5546875,
+            "ci95": [
+              -0.0007571144378744066,
+              0.0003466442576609552
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0005645668134093285,
+            "positive_fraction": 0.359375,
+            "ci95": [
+              -0.0013844366185367107,
+              0.0002556763938628137
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.034546442329883575,
+            "positive_fraction": 0.546875,
+            "ci95": [
+              0.009125446900725365,
+              0.06378285586833954
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.049364663660526276,
+            "positive_fraction": 0.59375,
+            "ci95": [
+              -0.005685215815901756,
+              0.09848133474588394
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "random-0",
+      "condition": {
+        "direction": "random",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-17.pt",
+        "variant": "private_full",
+        "fit_seed": 17,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "a6d7e579d087ad45fa2f53986fbdb36cde654eedba3eb5912459c6f8374b850a",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.00012564315693452954,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -7.809514499967918e-05,
+              0.0004268789489287883
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -4.4600339606404305e-05,
+            "positive_fraction": 0.4140625,
+            "ci95": [
+              -0.00041544120176695287,
+              0.0003848802880384028
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.00017024349654093385,
+            "positive_fraction": 0.5625,
+            "ci95": [
+              -0.0003939649323001504,
+              0.0008105916786007583
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.0008789589628577232,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -0.010507441125810146,
+              0.008355305530130863
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.0012391095515340567,
+            "positive_fraction": 0.453125,
+            "ci95": [
+              -0.016384204849600792,
+              0.012924116104841232
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0009961893083527684,
+            "positive_fraction": 0.40625,
+            "ci95": [
+              -0.001857927767559886,
+              -0.0001635252556297928
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0002509582554921508,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -0.0007487988914363086,
+              0.0012877873377874494
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0012471475638449192,
+            "positive_fraction": 0.421875,
+            "ci95": [
+              -0.0022983262315392494,
+              -0.00028032585396431386
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.0009949447121471167,
+            "positive_fraction": 0.453125,
+            "ci95": [
+              -0.008123247884213924,
+              0.009909051470458508
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.004060159437358379,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -0.006583787966519594,
+              0.014054269529879093
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.00021346565335988998,
+            "positive_fraction": 0.5390625,
+            "ci95": [
+              -0.00046656589256599545,
+              0.0008756425231695175
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.00026991451159119606,
+            "positive_fraction": 0.4375,
+            "ci95": [
+              -0.0008180990698747337,
+              0.0002597669663373381
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.00048338016495108604,
+            "positive_fraction": 0.5625,
+            "ci95": [
+              -0.0004885055823251605,
+              0.0014317729510366917
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.017363395541906357,
+            "positive_fraction": 0.421875,
+            "ci95": [
+              -0.03714796155691147,
+              0.0015101555036380887
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.015494799241423607,
+            "positive_fraction": 0.5234375,
+            "ci95": [
+              -0.013719242066144943,
+              0.044933103024959564
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.000566958449780941,
+            "positive_fraction": 0.40625,
+            "ci95": [
+              -0.0012751913163810968,
+              0.00012704178516287357
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0009865666506811976,
+            "positive_fraction": 0.4609375,
+            "ci95": [
+              -0.0007381454342976213,
+              0.0038947355933487415
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0015535251004621387,
+            "positive_fraction": 0.4921875,
+            "ci95": [
+              -0.0043283202685415745,
+              0.00020155553647782654
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.033865854144096375,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -0.015591131523251534,
+              0.09675885736942291
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.05005022510886192,
+            "positive_fraction": 0.515625,
+            "ci95": [
+              -0.0006011953228153288,
+              0.10575833171606064
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "random-1",
+      "condition": {
+        "direction": "random",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 1,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/private_full-17.pt",
+        "variant": "private_full",
+        "fit_seed": 17,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "a6d7e579d087ad45fa2f53986fbdb36cde654eedba3eb5912459c6f8374b850a",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 3.277207724750042e-06,
+            "positive_fraction": 0.4296875,
+            "ci95": [
+              -8.906290895538405e-05,
+              0.0001016544847516343
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0001894028391689062,
+            "positive_fraction": 0.53125,
+            "ci95": [
+              -0.00027245903038419783,
+              0.0008206606144085526
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.00018612563144415617,
+            "positive_fraction": 0.4296875,
+            "ci95": [
+              -0.000828673189971596,
+              0.00032030686270445585
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.0029927159193903208,
+            "positive_fraction": 0.515625,
+            "ci95": [
+              -0.013550462201237679,
+              0.007266472093760967
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.004074598662555218,
+            "positive_fraction": 0.46875,
+            "ci95": [
+              -0.01837007887661457,
+              0.009336808696389198
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0010847434168681502,
+            "positive_fraction": 0.453125,
+            "ci95": [
+              -0.0021343121770769358,
+              -9.258950740331784e-05
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 4.983495455235243e-05,
+            "positive_fraction": 0.5234375,
+            "ci95": [
+              -0.0009331722394563258,
+              0.0010700332932174206
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0011345783714205027,
+            "positive_fraction": 0.46875,
+            "ci95": [
+              -0.002471186453476548,
+              3.463619577814825e-05
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.007286425214260817,
+            "positive_fraction": 0.4140625,
+            "ci95": [
+              -0.014739757403731346,
+              0.0015079280128702521
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.007569344714283943,
+            "positive_fraction": 0.40625,
+            "ci95": [
+              -0.015863087028265,
+              0.0009940516902133822
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -3.482401371002197e-05,
+            "positive_fraction": 0.4921875,
+            "ci95": [
+              -0.0006002211011946201,
+              0.0005207970389164984
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0005468502640724182,
+            "positive_fraction": 0.3984375,
+            "ci95": [
+              -0.0012225317768752575,
+              0.00012584487558342516
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.0005120262503623962,
+            "positive_fraction": 0.5703125,
+            "ci95": [
+              -0.0003866463084705174,
+              0.0014730673283338547
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.023376040160655975,
+            "positive_fraction": 0.3984375,
+            "ci95": [
+              -0.0469854511320591,
+              -0.002357804449275136
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.001084091141819954,
+            "positive_fraction": 0.4609375,
+            "ci95": [
+              -0.026408260688185692,
+              0.0291006900370121
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0002139013959094882,
+            "positive_fraction": 0.4453125,
+            "ci95": [
+              -0.0009594819275662303,
+              0.0005736202001571655
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.00036248238757252693,
+            "positive_fraction": 0.421875,
+            "ci95": [
+              -0.0015254730824381113,
+              0.0033427695743739605
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0005763837834820151,
+            "positive_fraction": 0.5625,
+            "ci95": [
+              -0.0033934565726667643,
+              0.001347408746369183
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.01928730309009552,
+            "positive_fraction": 0.4921875,
+            "ci95": [
+              -0.022253334522247314,
+              0.06918014585971832
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.01878984645009041,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.06258190423250198,
+              0.022852446883916855
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shared_balanced-17",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-17.pt",
+        "variant": "shared_balanced",
+        "fit_seed": 17,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "1d48dbf6e016b2557bd3b12a158f5f8e6bef3d6b2bfcca10adf204388dbca158",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.059222158044576645,
+          0.19589543342590332,
+          0.14731451869010925,
+          0.043368611484766006
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.0003418264677748084,
+            "positive_fraction": 0.328125,
+            "ci95": [
+              -8.399450598517433e-05,
+              0.0010940242791548371
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.00027693843003362417,
+            "positive_fraction": 0.4375,
+            "ci95": [
+              -0.0008543010917492211,
+              4.234561856719665e-05
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.0006187648978084326,
+            "positive_fraction": 0.4140625,
+            "ci95": [
+              -9.054481779458001e-05,
+              0.0016974082682281733
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.024027155712246895,
+            "positive_fraction": 0.40625,
+            "ci95": [
+              -0.03327382355928421,
+              -0.014715385623276234
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.047367800027132034,
+            "positive_fraction": 0.25,
+            "ci95": [
+              -0.05949709936976433,
+              -0.03603107109665871
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.0011991893406957388,
+            "positive_fraction": 0.7265625,
+            "ci95": [
+              0.0004036656755488366,
+              0.002012779703363776
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0023590666241943836,
+            "positive_fraction": 0.2421875,
+            "ci95": [
+              -0.0030763796530663967,
+              -0.001673549530096352
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.0035582559648901224,
+            "positive_fraction": 0.796875,
+            "ci95": [
+              0.002600595587864518,
+              0.0045736851170659065
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.006472260691225529,
+            "positive_fraction": 0.3984375,
+            "ci95": [
+              -0.015774860978126526,
+              0.0029012372251600027
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.005787733942270279,
+            "positive_fraction": 0.46875,
+            "ci95": [
+              -0.015861256048083305,
+              0.004180835094302893
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.0004115013871341944,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -8.126538887154311e-05,
+              0.0009150126716122031
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0005775224417448044,
+            "positive_fraction": 0.4609375,
+            "ci95": [
+              -0.0010882620699703693,
+              -7.4911025876645e-05
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.0009890238288789988,
+            "positive_fraction": 0.5625,
+            "ci95": [
+              0.00020590984786394984,
+              0.001777030760422349
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.01820068620145321,
+            "positive_fraction": 0.5625,
+            "ci95": [
+              -0.0035354907158762217,
+              0.04010990262031555
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.061706554144620895,
+            "positive_fraction": 0.640625,
+            "ci95": [
+              0.03444843739271164,
+              0.08980237692594528
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.0013179717352613807,
+            "positive_fraction": 0.53125,
+            "ci95": [
+              -0.00036298303166404366,
+              0.004268070682883263
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 2.6044435799121857e-06,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.0005212180549278855,
+              0.0004769515071529895
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.0013153672916814685,
+            "positive_fraction": 0.4765625,
+            "ci95": [
+              -5.265696381684393e-05,
+              0.00392112834379077
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.0317927822470665,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.006107049062848091,
+              0.08033198863267899
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.009764961898326874,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.022367361932992935,
+              0.04201872646808624
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shared_balanced-29",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-29.pt",
+        "variant": "shared_balanced",
+        "fit_seed": 29,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "563b29abd415274cc3de5fa7554055c5681c3a1350f4327e4ace26fd721379df",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.21892699599266052,
+          0.09909205883741379,
+          0.10298031568527222,
+          0.029026631265878677
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.00043542514322325587,
+            "positive_fraction": 0.9296875,
+            "ci95": [
+              0.00024696317268535495,
+              0.0007750279037281871
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0005347952828742564,
+            "positive_fraction": 0.0234375,
+            "ci95": [
+              -0.0006577182211913168,
+              -0.0003380794951226562
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.0009702204260975122,
+            "positive_fraction": 0.96875,
+            "ci95": [
+              0.00065632100449875,
+              0.0013741435250267386
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.008167454972863197,
+            "positive_fraction": 0.5234375,
+            "ci95": [
+              -0.0023053481709212065,
+              0.018149346113204956
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.013487447053194046,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              0.001194798736833036,
+              0.026598218828439713
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.0006435346440412104,
+            "positive_fraction": 0.609375,
+            "ci95": [
+              -0.0002002672990784049,
+              0.0014600272988900542
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0030628363601863384,
+            "positive_fraction": 0.21875,
+            "ci95": [
+              -0.0038495606277137995,
+              -0.0023399931378662586
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.0037063711788505316,
+            "positive_fraction": 0.6875,
+            "ci95": [
+              0.0027168113738298416,
+              0.00472472095862031
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.00401957705616951,
+            "positive_fraction": 0.46875,
+            "ci95": [
+              -0.012737208977341652,
+              0.005384732503443956
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.00475594587624073,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -0.01382105890661478,
+              0.005175931844860315
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0033235480077564716,
+            "positive_fraction": 0.0390625,
+            "ci95": [
+              -0.003838353091850877,
+              -0.0028039587195962667
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0019236975349485874,
+            "positive_fraction": 0.84375,
+            "ci95": [
+              0.0015090875094756484,
+              0.0023910067975521088
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.005247245542705059,
+            "positive_fraction": 0.03125,
+            "ci95": [
+              -0.005955061409622431,
+              -0.004594637081027031
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.014216609299182892,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -0.03301289305090904,
+              0.003274862887337804
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.01012345589697361,
+            "positive_fraction": 0.625,
+            "ci95": [
+              -0.014259455725550652,
+              0.03358996659517288
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.00010535086039453745,
+            "positive_fraction": 0.46875,
+            "ci95": [
+              -0.0005664378986693919,
+              0.00032364606158807874
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0012298454530537128,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -0.0004951941082254052,
+              0.00425998168066144
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.0013351963134482503,
+            "positive_fraction": 0.4765625,
+            "ci95": [
+              -0.003966500982642174,
+              9.923570178216323e-05
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.01872994750738144,
+            "positive_fraction": 0.390625,
+            "ci95": [
+              -0.056870236992836,
+              0.03251247480511665
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.07569006085395813,
+            "positive_fraction": 0.3359375,
+            "ci95": [
+              -0.11187990754842758,
+              -0.04142141714692116
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "shared_balanced-43",
+      "condition": {
+        "direction": "model",
+        "sign": 1,
+        "radius_rms_std": 0.15,
+        "random_index": 0,
+        "seed": 20261118,
+        "worlds": 512,
+        "warmup": 5,
+        "horizon": 8,
+        "model": "/home/d123/dexlab-ar5-experiments/wm-study-20261117/fit/shared_balanced-43.pt",
+        "variant": "shared_balanced",
+        "fit_seed": 43,
+        "dataset_sha256": "ba1745d39398dedca00fd7da75aa9841279b5a527fd0d6ebd0e37a362782e702",
+        "model_sha256": "48e78ed8eaa4e96af2f99432cdfdd2c31c1de0a88838ecae17934491ef5d3096",
+        "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+        "neural_inference": "Common FP32 Actor/Critic/model",
+        "object_write_attempts": 0,
+        "direction_definition": "BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates",
+        "bootstrap_gradient_scale": [
+          0.26182469725608826,
+          0.14969733357429504,
+          0.21779416501522064,
+          0.028156183660030365
+        ]
+      },
+      "initial_max_errors_plus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "initial_max_errors_minus": {
+        "s": 0.0,
+        "aux": 0.0,
+        "c": 0.0,
+        "ref": 0.0
+      },
+      "stages": {
+        "0": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.00013759516878053546,
+            "positive_fraction": 0.8515625,
+            "ci95": [
+              9.725087875267491e-05,
+              0.00018380464462097734
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.0001548686414025724,
+            "positive_fraction": 0.046875,
+            "ci95": [
+              -0.00029354289290495217,
+              4.700062709162012e-05
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.00029246381018310785,
+            "positive_fraction": 0.96875,
+            "ci95": [
+              0.00010995951743097976,
+              0.00042075940291397274
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": 0.0027216144371777773,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -0.006192503962665796,
+              0.0118000702932477
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.0009610832203179598,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -0.011108468286693096,
+              0.00935644656419754
+            ]
+          }
+        },
+        "1": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 0.00028809154173359275,
+            "positive_fraction": 0.609375,
+            "ci95": [
+              -0.0005468072486110032,
+              0.0010786928469315171
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": -0.002568829571828246,
+            "positive_fraction": 0.265625,
+            "ci95": [
+              -0.0033211589325219393,
+              -0.0017867899732664227
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": 0.002856920938938856,
+            "positive_fraction": 0.640625,
+            "ci95": [
+              0.0018814908107742667,
+              0.0037777679972350597
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.00380329554900527,
+            "positive_fraction": 0.484375,
+            "ci95": [
+              -0.01202505361288786,
+              0.004895219579339027
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.0016779309371486306,
+            "positive_fraction": 0.5078125,
+            "ci95": [
+              -0.009670297615230083,
+              0.006071693263947964
+            ]
+          }
+        },
+        "2": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": -0.0006820156704634428,
+            "positive_fraction": 0.3828125,
+            "ci95": [
+              -0.0011294325813651085,
+              -0.00021881621796637774
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 0.0003243486862629652,
+            "positive_fraction": 0.5390625,
+            "ci95": [
+              -0.0001013542350847274,
+              0.0007616336224600673
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -0.001006364356726408,
+            "positive_fraction": 0.390625,
+            "ci95": [
+              -0.0016384293558076024,
+              -0.00037805287865921855
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.007744599133729935,
+            "positive_fraction": 0.5,
+            "ci95": [
+              -0.026735590770840645,
+              0.011114915832877159
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": 0.008823836222290993,
+            "positive_fraction": 0.515625,
+            "ci95": [
+              -0.013927539810538292,
+              0.032960232347249985
+            ]
+          }
+        },
+        "3": {
+          "matched": 128,
+          "candidates": 128,
+          "dense_plus_change": {
+            "n": 128,
+            "mean": 8.250237442553043e-05,
+            "positive_fraction": 0.5703125,
+            "ci95": [
+              -0.00035526504507288337,
+              0.0004462754586711526
+            ]
+          },
+          "dense_minus_change": {
+            "n": 128,
+            "mean": 8.663907647132874e-05,
+            "positive_fraction": 0.4453125,
+            "ci95": [
+              -0.0003257401695009321,
+              0.000576112768612802
+            ]
+          },
+          "dense_plus_minus": {
+            "n": 128,
+            "mean": -4.136702045798302e-06,
+            "positive_fraction": 0.515625,
+            "ci95": [
+              -0.00046114897122606635,
+              0.0003985182847827673
+            ]
+          },
+          "full_plus_change": {
+            "n": 128,
+            "mean": -0.03163775056600571,
+            "positive_fraction": 0.3984375,
+            "ci95": [
+              -0.06246476247906685,
+              0.001690687146037817
+            ]
+          },
+          "full_plus_minus": {
+            "n": 128,
+            "mean": -0.07823632657527924,
+            "positive_fraction": 0.3515625,
+            "ci95": [
+              -0.13050885498523712,
+              -0.0334167405962944
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

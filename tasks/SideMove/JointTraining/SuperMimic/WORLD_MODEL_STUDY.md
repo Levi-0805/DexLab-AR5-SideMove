@@ -26,9 +26,19 @@ source remain in the separate `sidemove-super-20261117-r3` experiment.
   shared backbone and task-conditioned experts with gradient-based clustering.
   This is a possible later middle ground. It is not the implementation tested
   here and is not direct BPTT evidence for this manipulation task.
+- [Suh et al., ICML 2022](https://proceedings.mlr.press/v162/suh22b.html)
+  analyze how stiffness and discontinuities undermine first-order gradient
+  estimates through bias and variance. This motivates checking native return
+  changes rather than relying on a finite gradient norm.
+- [AHAC, 2024](https://arxiv.org/abs/2405.17784) adapts the differentiation
+  horizon around stiff contact dynamics. Our ablation keeps the horizon fixed
+  at eight for both conditions; adaptive horizons are not part of these results.
 - The user-specified
   [manipulation adaptation](https://github.com/emoPointer/supermimic_manipulation)
   remains a separate implementation reference, not the official humanoid code.
+
+The official SuperMimic source was inspected at
+[`7e94b073`](https://github.com/HybridRobotics/supermimic/tree/7e94b073940b7a19b9a82ff01e191cfb35c4ba91).
 
 AR5 has identical physical rules in every stage but different contact regimes,
 reset distributions, dense rewards and termination rules. Independent models can
