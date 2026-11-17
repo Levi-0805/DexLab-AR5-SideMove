@@ -49,8 +49,8 @@ def make_record(adapter, before, env, reward, success, failed, timeout, info):
 def run(args, cfg):
     torch.set_num_threads(4)
     torch.manual_seed(cfg['seed']); torch.cuda.manual_seed_all(cfg['seed'])
-    torch.backends.cuda.matmul.allow_tf32 = True
-    torch.backends.cudnn.allow_tf32 = True
+    # Keep native IK/geometry precision unchanged. Mixed precision is confined
+    # to the neural MLPs; global TF32 breaks the fixture's 1 mm IK tolerance.
     payload, receipt = load_banks(cfg['bank_path'])
     if payload['recipe'] != 'sidemove-joint-sidehold-v2': raise ValueError('SuperMimic uses the current SideHold-v2 contract')
     bank = ResetBank(payload['seeds'], payload['groups'], seed=cfg['seed'])
