@@ -29,7 +29,11 @@ def main():
             elif a.mode=='probe-check':probe_check(cfg,a.output,a.num_envs or 128,a.device,cfg['seed'])
             else:build(cfg,a.output,a.num_envs or 1024,8192,a.device,cfg['seed'])
         else:
-            from ar5.tasks.side_move.joint.runner import run
+            if cfg.get('algorithm')=='supermimic':
+                if a.fork_from:p.error('SuperMimic starts fresh or resumes its own checkpoint; --fork-from is PPO-only')
+                from ar5.tasks.side_move.joint.supermimic.runner import run
+            else:
+                from ar5.tasks.side_move.joint.runner import run
             run(a,cfg)
     except BaseException:
         import traceback

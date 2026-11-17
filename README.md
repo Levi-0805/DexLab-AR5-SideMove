@@ -1,5 +1,10 @@
 # DexLab-AR5
 
+On branch `super`, [SideMove / Joint Training](tasks/SideMove/JointTraining/SuperMimic/README.md)
+supports SuperMimic-style world-model analytic gradients and compact per-skill
+Actor inputs. Train with `configs/SideMoveJointSuperMimic.json`; the original PPO
+recipes remain available for comparison.
+
 Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous hands. Policies command 26 **absolute joint positions relative to model zero**: left arm 7, left hand 6, right arm 7, right hand 6. Twenty additional joints retain the asset's PhysX mimic constraints.
 
 ## Tasks

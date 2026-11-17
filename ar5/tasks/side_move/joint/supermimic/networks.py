@@ -1,0 +1,129 @@
+"""FP32 statistics/integration; optional BF16 confined to MLP evaluation."""
+from contextlib import contextmanager
+import torch
+from torch import nn
+from .adapter import STATE_DIM, DELTA_DIM, CONTEXT_DIM, POLICY_DIMS
+
+
+def mlp(inputs, hidden, outputs, norm=False):
+    layers = []
+    for width in hidden:
+        layers.append(nn.Linear(inputs, width))
+        if norm: layers.append(nn.LayerNorm(width))
+        layers.append(nn.SiLU() if norm else nn.ELU())
+        inputs = width
+    layers.append(nn.Linear(inputs, outputs))
+    return nn.Sequential(*layers)
+
+
+def call(net, value, amp=False):
+    with torch.autocast(value.device.type, dtype=torch.bfloat16, enabled=amp and value.is_cuda):
+        return net(value).float()
+
+
+class Norm(nn.Module):
+    def __init__(self, width, floor=.1):
+        super().__init__()
+        self.register_buffer('mean', torch.zeros(width))
+        self.register_buffer('var', torch.ones(width))
+        self.register_buffer('count', torch.zeros(()))
+        self.floor = floor
+
+    @torch.no_grad()
+    def update(self, values, maximum=2e6):
+        values = values.detach().reshape(-1, self.mean.numel()).float()
+        if not len(values) or self.count >= maximum: return
+        if not torch.isfinite(values).all(): raise FloatingPointError('Nonfinite normalization data')
+        mean, var = values.mean(0), values.var(0, unbiased=False)
+        count = len(values); total = self.count + count; delta = mean - self.mean
+        self.var.copy_((self.var * self.count + var * count + delta.square() * self.count * count / total) / total)
+        self.mean.add_(delta * count / total); self.count.copy_(total)
+
+    def std(self):
+        return self.var.clamp_min(self.floor ** 2).sqrt()
+
+    def forward(self, values):
+        return ((values - self.mean) / self.std()).clamp(-10, 10)
+
+
+@contextmanager
+def fixed_parameters(*modules):
+    """Keep derivatives with respect to inputs while freezing parameter storage."""
+    params = [(p, p.requires_grad) for m in modules for p in m.parameters()]
+    try:
+        for p, _ in params: p.requires_grad_(False)
+        yield
+    finally:
+        for p, flag in params: p.requires_grad_(flag)
+
+
+class WorldModel(nn.Module):
+    def __init__(self, adapter, hidden=(512, 512, 512), amp=True):
+        super().__init__()
+        self.adapter, self.amp = adapter, amp
+        width = STATE_DIM + CONTEXT_DIM + 26
+        self.in_norm = Norm(width, .01)
+        self.out_norm = Norm(DELTA_DIM, .001)
+        self.trunk = mlp(width, hidden[:-1], hidden[-1], norm=True)
+        self.dynamics = nn.Linear(hidden[-1], DELTA_DIM)
+        self.head = mlp(hidden[-1] + 20, (256, 128), 6)
+        nn.init.zeros_(self.dynamics.weight); nn.init.zeros_(self.dynamics.bias)
+        nn.init.zeros_(self.head[-1].weight); nn.init.zeros_(self.head[-1].bias)
+        # Unbiased BCE labels; do not inflate rare contact/success events.
+        with torch.no_grad(): self.head[-1].bias[1:] = -3.
+
+    def forward(self, frame, action):
+        command, cost = self.adapter.command(action, frame['stage'])
+        hidden = call(self.trunk, self.in_norm(self.adapter.inputs(frame, command)), self.amp)
+        delta = call(self.dynamics, hidden, self.amp) * self.out_norm.std() + self.out_norm.mean
+        next_s = self.adapter.integrate(frame['s'], delta)
+        heads = call(self.head, torch.cat((hidden, self.adapter.task_input(frame)), -1), self.amp)
+        aux, terminal, done = self.adapter.advance_aux(frame, next_s, heads[:, 1:].sigmoid())
+        next_frame = dict(frame, s=next_s, aux=aux)
+        reward = .1 * heads[:, 0] - cost + terminal
+        return next_frame, reward, done, heads
+
+
+class Policy(nn.Module):
+    def __init__(self, width, ready_action, std, hidden=(512, 256, 128), amp=True):
+        super().__init__()
+        self.norm = Norm(width)
+        self.actor = mlp(width, hidden, 26)
+        self.critic_norm = Norm(width + 46)
+        self.critic = mlp(width + 46, (256, 128), 1)
+        self.amp = amp
+        self.register_buffer('std', std.clone())
+        nn.init.zeros_(self.actor[-1].weight)
+        with torch.no_grad(): self.actor[-1].bias.copy_(ready_action)
+
+    def forward(self, obs):
+        # Absolute joint targets need milliradian precision. BF16 at the final
+        # layer can quantize a 3-rad bias in increments larger than exploration.
+        hidden = call(self.actor[:-1], self.norm(obs), self.amp)
+        return self.actor[-1](hidden)
+
+    def value(self, inputs):
+        return call(self.critic, self.critic_norm(inputs), self.amp).squeeze(-1)
+
+
+class Bundle(nn.Module):
+    def __init__(self, adapter, ready, std, seed, amp=True):
+        super().__init__()
+        self.adapter = adapter
+        self.policies = nn.ModuleList()
+        for k, width in enumerate(POLICY_DIMS):
+            with torch.random.fork_rng(devices=[]):
+                torch.default_generator.manual_seed(seed + k)
+                self.policies.append(Policy(width, ready[k] / adapter.scale[k], std[k], amp=amp))
+
+    @torch.no_grad()
+    def act_frame(self, frame, factor, deterministic=False):
+        action = frame['s'].new_empty(len(frame['s']), 26)
+        for k, policy in enumerate(self.policies):
+            mask = frame['stage'] == k
+            if not mask.any(): continue
+            sub = {name: value[mask] for name, value in frame.items()}
+            mean = policy(self.adapter.observation(sub, k))
+            noise = torch.randn_like(mean) * policy.std * factor[mask, None]
+            action[mask] = mean if deterministic else mean + noise
+        return action

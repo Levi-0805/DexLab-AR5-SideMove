@@ -212,6 +212,10 @@ class JointEnv:
         old_stage=self.stage.clone()
         reward,success,failed,timeout,info=self.advance(actions)
         boundary=success|failed|timeout
+        # Optional read-only transition hook: native terminal physics/history
+        # must be captured before a successful handoff or an automatic reset.
+        observer=getattr(self,'transition_observer',None)
+        if observer is not None:observer(self,reward,success,failed,timeout,info)
         ended=boundary.nonzero().flatten()
         if len(ended):
             flags=success[ended]&~failed[ended]

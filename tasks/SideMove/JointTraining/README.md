@@ -1,5 +1,10 @@
 # SideMove / Joint Training
 
+The `super` branch adds [world-model analytic-gradient training](SuperMimic/README.md)
+with stage-specific Actor inputs (85/85/87/89 dimensions) and native PhysX
+validation. Use `configs/SideMoveJointSuperMimic.json` for that algorithm. The PPO
+recipes and archived results below provide its baseline.
+
 ## Current deployment and frozen BBC
 
 The current RTX 4090 deployment is [SideHold v2](SideHold-v2/README.md), with palm **or spatially verified thumb side contact** and a 3 s holding window requiring at least 95% valid samples and no contact gap longer than 100 ms. The historical strict-palm experiment below remains documented separately. A [fresh random-weight replication](SideHold-v2/RandomInitialization/README.md) runs independently on the RTX 4070 Ti SUPER.
