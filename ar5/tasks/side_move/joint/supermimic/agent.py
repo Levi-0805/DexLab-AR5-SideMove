@@ -1,4 +1,4 @@
-"""Autoregressive model fitting, frozen-model BPTT, imagined TD(lambda).
+"""Autoregressive model fitting, frozen-model BPTT, native TD(lambda).
 
 Equations 1-3 of SuperMimic (arXiv:2610.28480v2). Reward/contact heads are
 learned for this PhysX task; executed commands, clocks, dwell, holding windows,
@@ -37,6 +37,9 @@ class Agent:
         self.model_updates = 0
         self.policy_updates = [0] * 4
         self.fit_batches = cfg['wm_batches']
+        self.critic_updates = [0] * 4
+        self.guard_best = [None] * 4
+        self.guard_rollbacks = [0] * 4
 
     @torch.no_grad()
     def observe(self, record, train_worlds, fit_actor_norm=True):
@@ -107,6 +110,15 @@ class Agent:
             negative = (~native_gate).float() * valid; positive = native_gate.float() * valid
             gate_false_positive = (predicted_gate.float() * negative).sum() / negative.sum().clamp_min(1)
             gate_false_negative = ((~predicted_gate).float() * positive).sum() / positive.sum().clamp_min(1)
+            audit = {key: validation[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
+            alive = torch.ones_like(valid); position_error = torch.zeros_like(valid); position_count = 0.
+            for t in range(len(validation['action'])):
+                audit, _, _, _ = self.model(audit, validation['action'][t])
+                mask = alive * validation['valid'][t]
+                position_error += (audit['s'][:, 92:95] - validation['next_s'][t, :, 92:95]).square().mean(-1) * mask
+                position_count += mask.sum()
+                alive = mask * (~validation['boundary'][t]).float()
+            position_rmse = (position_error.sum() / position_count.clamp_min(1)).sqrt()
         result = dict(wm_loss=sum(x[0] for x in rows) / len(rows),
                       wm_state_loss=sum(x[1] for x in rows) / len(rows),
                       wm_head_loss=sum(x[2] for x in rows) / len(rows),
@@ -115,6 +127,7 @@ class Agent:
                       wm_val_dense_reward_rmse=float(reward_rmse),
                       wm_val_gate_false_positive_rate=float(gate_false_positive),
                       wm_val_gate_false_negative_rate=float(gate_false_negative),
+                      wm_val_position_rollout_rmse=float(position_rmse),
                       wm_updates=self.model_updates, wm_fit_batches=used_batches)
         for name, lo, hi in [('q', 0, 46), ('qd', 46, 92), ('position', 92, 95),
                              ('rotation', 95, 98), ('velocity', 98, 104), ('contact', 104, 118)]:
@@ -122,9 +135,58 @@ class Agent:
         finite('world-model validation', val)
         reliable = (float(val_step) < self.cfg['max_wm_val_step_loss'] and
                     float(val_state) < self.cfg['max_wm_val_rollout_loss'] and
-                    float(reward_rmse) < self.cfg.get('max_wm_val_dense_rmse', 1.))
+                    float(reward_rmse) < self.cfg.get('max_wm_val_dense_rmse', 1.) and
+                    float(position_rmse) < self.cfg['max_wm_position_rmse'])
         self.fit_batches = (max(self.cfg['wm_batches'], used_batches // 2) if reliable else
                             min(self.cfg.get('wm_max_batches', used_batches), used_batches * 2))
+        return result
+
+    def fit_critics(self, replay):
+        """Ground values in native deterministic-policy transitions, never fantasies.
+
+        Native terminal states are captured before reset. Success/failure/timeout
+        and every skill handoff cut targets. Exploration rows train the dynamics
+        but do not redefine the value of the deterministic deployed policy.
+        """
+        cfg = self.cfg; result = {}
+        length = min(cfg['critic_window'], replay.steps, replay.capacity)
+        for k, policy in enumerate(self.bundle.policies):
+            window = replay.windows(cfg['critic_batch_size'], length, stage=k, deterministic_only=True)
+            if window is None: continue
+            shape = window['reward'].shape
+            frame = {key: window[key].flatten(0, 1) for key in ('s', 'aux', 'c', 'ref', 'stage')}
+            next_frame = dict(frame, s=window['next_s'].flatten(0, 1), aux=window['next_aux'].flatten(0, 1))
+            ci = self.adapter.critic_input(frame, k)
+            with torch.no_grad():
+                next_values = policy.value(self.adapter.critic_input(next_frame, k), target=True).reshape(shape)
+                padded = torch.cat((torch.zeros_like(next_values[:1]), next_values))
+                targets = lambda_returns(window['reward'], window['boundary'].float(), padded,
+                                         cfg['gamma'], cfg['gae_lambda']).clamp_max(40.2)
+                continuing = (~window['boundary']).float() * window['valid']
+                before = torch.cat((torch.ones_like(continuing[:1]), torch.cumprod(continuing, 0)[:-1]))
+                weights = (before * window['valid']).flatten()
+                targets = targets.flatten(); count = weights.sum().clamp_min(1)
+            if not (weights > 0).any(): continue
+            opt = self.critic_opts[k]
+            for _ in range(cfg['critic_epochs']):
+                value = policy.value(ci)
+                loss = (F.smooth_l1_loss(value, targets, reduction='none') * weights).sum() / count
+                finite('native critic loss', loss)
+                opt.zero_grad(set_to_none=True); loss.backward()
+                grad = nn.utils.clip_grad_norm_(policy.critic.parameters(), 1.)
+                finite('native critic gradient', grad); opt.step(); self.critic_updates[k] += 1
+            policy.update_target(cfg['critic_target_tau'])
+            with torch.no_grad():
+                value = policy.value(ci)
+                mse = ((value - targets).square() * weights).sum() / count
+            result[k] = dict(critic_loss=float(mse), critic_optimization_loss=float(loss.detach()),
+                            critic_value_mean=float((value * weights).sum() / count),
+                            critic_value_max=float(value[weights > 0].max()),
+                            critic_target_mean=float((targets * weights).sum() / count),
+                            critic_target_max=float(targets[weights > 0].max()),
+                            critic_native_rows=int(count), critic_updates=self.critic_updates[k],
+                            critic_native_terminals=int((before * window['valid'] * window['boundary']).sum()),
+                            critic_native_successes=int((before * window['valid'] * window['success']).sum()))
         return result
 
     def improve(self, replay):
@@ -136,32 +198,45 @@ class Agent:
             frame = initial
             anchor_obs = mdp.observation(initial, k)
             with torch.no_grad(): anchor_action = policy(anchor_obs).clone()
-            rewards = []; dones = []; values = []; critic_inputs = []
+            rewards = []
             survival = frame['s'].new_ones(len(frame['s']))
             objective = frame['s'].new_zeros(len(frame['s']))
             discount = 1.
-            actor_opt, critic_opt = self.actor_opts[k], self.critic_opts[k]
+            actor_opt = self.actor_opts[k]
             saved_actor = copy.deepcopy(policy.actor.state_dict())
             saved_adam = copy.deepcopy(actor_opt.state_dict())
             actor_opt.zero_grad(set_to_none=True)
-            critic_opt.zero_grad(set_to_none=True)
-            with fixed_parameters(self.model, policy.critic):
+            self.critic_opts[k].zero_grad(set_to_none=True)
+            with fixed_parameters(self.model, policy.target_critic):
                 for _ in range(cfg['imagination_horizon']):
-                    ci = mdp.critic_input(frame, k)
-                    critic_inputs.append(ci.detach()); values.append(policy.value(ci).detach())
                     action = policy(mdp.observation(frame, k))
                     frame, reward, done, _ = self.model(frame, action)
                     finite('imagined state', frame['s'])
                     objective = objective + discount * survival * reward
                     survival = survival * (1 - done)
                     discount *= cfg['gamma']
-                    rewards.append(reward.detach()); dones.append(done.detach())
+                    rewards.append(reward.detach())
                 # Freeze critic weights, preserving its derivative to the final state.
-                bootstrap = policy.value(mdp.critic_input(frame, k))
-                objective = objective + discount * survival * bootstrap
-                values.append(bootstrap.detach())
-                loss = -objective.mean() / cfg['imagination_horizon']
-                finite('analytic policy loss', loss); loss.backward()
+                bootstrap = policy.value(mdp.critic_input(frame, k), target=True)
+                terminal_value = discount * survival * bootstrap
+                total_objective = objective + terminal_value
+                if total_objective.detach().max() > 40.201:
+                    raise FloatingPointError('Imagined skill return exceeded its native upper bound')
+                reward_loss = -objective.mean() / cfg['imagination_horizon']
+                value_loss = -terminal_value.mean() / cfg['imagination_horizon']
+                loss = reward_loss + value_loss
+                finite('analytic policy loss', loss)
+                params = list(policy.actor.parameters())
+                reward_grads = torch.autograd.grad(reward_loss, params, retain_graph=True, allow_unused=True)
+                value_grads = torch.autograd.grad(value_loss, params, allow_unused=True)
+                def norm(grads):
+                    return torch.stack([g.detach().square().sum() for g in grads if g is not None]).sum().sqrt()
+                reward_norm, value_norm = norm(reward_grads), norm(value_grads)
+                budget = cfg['max_bootstrap_grad_ratio'] * reward_norm.clamp_min(cfg['bootstrap_grad_floor'])
+                value_scale = (budget / value_norm.clamp_min(1e-12)).clamp_max(1.)
+                for param, gr, gv in zip(params, reward_grads, value_grads):
+                    param.grad = ((torch.zeros_like(param) if gr is None else gr) +
+                                  value_scale * (torch.zeros_like(param) if gv is None else gv)).detach()
                 grad = nn.utils.clip_grad_norm_(policy.actor.parameters(), 1.)
                 finite('analytic policy gradient', grad); actor_opt.step()
             with torch.no_grad():
@@ -172,28 +247,53 @@ class Agent:
                 policy.actor.load_state_dict(saved_actor); actor_opt.load_state_dict(saved_adam)
                 for group in actor_opt.param_groups: group['lr'] = max(3e-7, group['lr'] * .5)
             else: self.policy_updates[k] += 1
-            # TD(lambda) regression uses detached targets from this same rollout.
-            rewards, dones, values = torch.stack(rewards), torch.stack(dones), torch.stack(values)
-            targets = lambda_returns(rewards, dones, values, cfg['gamma'], cfg['gae_lambda']).detach().flatten()
-            ci = torch.stack(critic_inputs).flatten(0, 1)
-            for _ in range(cfg['critic_epochs']):
-                value_loss = (policy.value(ci) - targets).square().mean()
-                finite('critic loss', value_loss)
-                critic_opt.zero_grad(set_to_none=True); value_loss.backward()
-                vgrad = nn.utils.clip_grad_norm_(policy.critic.parameters(), 1.)
-                finite('critic gradient', vgrad); critic_opt.step()
+            rewards = torch.stack(rewards)
             stats[k] = dict(policy_loss=float(loss.detach()), actor_gradient_norm=float(grad),
                             accepted=accepted, action_drift_std=float(drift),
                             actor_lr=actor_opt.param_groups[0]['lr'], policy_updates=self.policy_updates[k],
-                            critic_loss=float(value_loss.detach()), imagined_reward=float(rewards.mean()),
+                            reward_gradient_norm=float(reward_norm), bootstrap_gradient_norm=float(value_norm),
+                            bootstrap_gradient_scale=float(value_scale),
+                            imagined_reward_return=float(objective.detach().mean()),
+                            imagined_bootstrap_return=float(terminal_value.detach().mean()),
+                            imagined_objective_max=float(total_objective.detach().max()),
+                            imagined_terminal_value_mean=float(bootstrap.detach().mean()),
+                            imagined_terminal_value_max=float(bootstrap.detach().max()),
+                            imagined_reward=float(rewards.mean()),
                             imagined_survival=float(survival.detach().mean()))
         return stats
+
+    def native_guard(self, report):
+        """Restore a private learner after a material native-evaluation regression."""
+        if report.get('object_write_attempts', 0) or report.get('training_state_restore_max_error', 0) > 5e-5:
+            raise ValueError('Native evaluation failed its physical-state audit')
+        decisions = []
+        for k, policy in enumerate(self.bundle.policies):
+            row = report['stages'].get(k, report['stages'].get(str(k)))
+            rate = row['successes'] / row['candidates']; previous = self.guard_best[k]
+            rollback = (previous is not None and previous['rate'] >= self.cfg['guard_min_success'] and
+                        rate < previous['rate'] - self.cfg['guard_max_drop'])
+            if rollback:
+                current_lrs = [group['lr'] for group in self.actor_opts[k].param_groups]
+                policy.load_state_dict(previous['policy'])
+                self.actor_opts[k].load_state_dict(copy.deepcopy(previous['actor_opt']))
+                self.critic_opts[k].load_state_dict(copy.deepcopy(previous['critic_opt']))
+                for group, lr in zip(self.actor_opts[k].param_groups, current_lrs):
+                    group['lr'] = max(3e-7, min(lr, group['lr']) * .5)
+                self.guard_rollbacks[k] += 1
+            elif previous is None or rate > previous['rate']:
+                self.guard_best[k] = dict(rate=rate, policy=copy.deepcopy(policy.state_dict()),
+                    actor_opt=copy.deepcopy(self.actor_opts[k].state_dict()),
+                    critic_opt=copy.deepcopy(self.critic_opts[k].state_dict()))
+            decisions.append(dict(stage=k, success_rate=rate, best_rate=self.guard_best[k]['rate'],
+                                  rollback=rollback, rollbacks=self.guard_rollbacks[k]))
+        return decisions
 
     def state_dict(self):
         return dict(model=self.model.state_dict(), bundle=self.bundle.state_dict(),
                     model_opt=self.model_opt.state_dict(), actor_opts=[o.state_dict() for o in self.actor_opts],
                     critic_opts=[o.state_dict() for o in self.critic_opts], model_updates=self.model_updates,
-                    policy_updates=self.policy_updates, fit_batches=self.fit_batches)
+                    policy_updates=self.policy_updates, fit_batches=self.fit_batches,
+                    critic_updates=self.critic_updates, guard_best=self.guard_best, guard_rollbacks=self.guard_rollbacks)
 
     def load_state_dict(self, state):
         self.model.load_state_dict(state['model']); self.bundle.load_state_dict(state['bundle'])
@@ -202,3 +302,5 @@ class Agent:
         for opt, saved in zip(self.critic_opts, state['critic_opts']): opt.load_state_dict(saved)
         self.model_updates, self.policy_updates = state['model_updates'], list(state['policy_updates'])
         self.fit_batches = state.get('fit_batches', self.cfg['wm_batches'])
+        self.critic_updates = list(state['critic_updates'])
+        self.guard_best, self.guard_rollbacks = state['guard_best'], list(state['guard_rollbacks'])

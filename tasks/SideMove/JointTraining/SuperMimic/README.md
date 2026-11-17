@@ -37,10 +37,12 @@ It does not reproduce the humanoid paper's experiments or promise its H100 speed
 
 Each iteration collects eight native control steps, fits 16 minibatches of
 eight-step autoregressive replay windows (up to 64 when validation needs more fitting), then optimizes each Actor through
-16 imagined steps. Model and Critic parameters are frozen inside the Actor
+8 imagined steps. Model and target-Critic parameters are frozen inside the Actor
 objective while **input derivatives remain connected**. The objective is the
-discounted reward plus the surviving terminal Critic value. Critics regress to
-detached TD(lambda) targets from those same imagined trajectories. There are no
+discounted reward plus the surviving EMA target-Critic value. Critics regress to
+32-step TD(lambda) targets from **native deterministic-policy trajectories**.
+This native-value grounding is an intentional adaptation of the paper's imagined
+Critic targets, introduced after the R2 degeneration audit. There are no
 PPO ratios, log-probability gradients, imitation targets or transferred policies.
 
 The model predicts joint/object increments, SO(3) rotation increments and contact
@@ -59,15 +61,41 @@ table pose and all six actual randomization parameters. Transitions are captured
 **before handoffs and automatic resets**. Replay windows include the terminating
 transition and mask subsequent rows. Five percent of scene indices are held out
 from fitting and normalization for model validation. Actors remain frozen during
-the initial 64 iterations and whenever validation error exceeds configured limits.
+the initial 64 iterations and whenever validation error exceeds configured limits, including 15 mm
+open-loop object-position RMSE. Critics learn from native data during warmup too.
 Real successes, evaluation starts and real-handoff bank promotion rules are unchanged.
 
 Actor and Critic MLPs retain separate parameters and optimizers per skill. Actors
 use ELU 512/256/128, Critics 256/128; the world model uses SiLU/LayerNorm 1024/1024/1024.
 FP32 integration/statistics and final Actor projection preserve small absolute
 joint commands; optional BF16 is confined to MLP operations. Actor step acceptance
-bounds the change on replay starts in units of calibrated exploration deviations;
+bounds the change on clean replay starts in units of calibrated exploration deviations;
 rejected steps restore weights and Adam moments and reduce that Actor's rate.
+
+Half the worlds collect deterministic mean-policy transitions; alternating worlds
+collect noisy transitions at per-stage multipliers 1/.5/.25/.5 of the existing
+calibration and contact-dependent factor. Both cohorts train the world model.
+Only clean worlds train values and seed Actor rollouts; both cohorts appear in
+the world-model validation split. Native returns, all three-second holding rules,
+real contacts, reset reservoirs and stage handoffs remain unchanged.
+
+The learned dense reward is restricted to the native envelope [-.1,.2] before
+adding analytic command costs and terminal outcomes. With gamma=.995 and a
+single +40 skill terminal, return cannot exceed 40.2. Value heads enforce this
+upper bound, retain unbounded negative values, use EMA targets (tau=.02), and
+fit native TD(lambda) with Huber loss. Actor optimization logs reward and terminal
+value separately and limits bootstrap gradient norm to the reward-gradient
+budget (floor .001). This prevents a frozen Critic's input derivative from
+swamping task reward gradients. The Actor remains trained by BPTT through the
+world model, without PPO or behavior cloning.
+
+At each native validation, a skill that had at least 25% success and drops by
+more than ten percentage points is restored to its best validated private
+Actor/Critic/EMA/optimizer state. Its learning rate is halved. Other learners,
+physics and reservoirs continue unchanged. Restored policies are evaluated again;
+raw and recovered reports are stored separately. The validation pool is used for
+model selection/rollback, so these scores are validation evidence, not a blind
+final test.
 
 ## Input cleanup
 
@@ -117,65 +145,64 @@ commands, exact holding-window updates, stage inputs, replay wrap and validation
 separation, terminal masking, TD(lambda), and nonzero Actor gradients through a
 frozen model with unchanged model parameters.
 
-## RTX 4070 Ti SUPER experiment, 2026-11-17
+## Degeneration audit and restart, 2026-11-17
 
-The current persistent user service is `ar5-sidemove-super-20261117-r2.service`;
-source is `/home/d123/projects/DexLab-AR5-super-20261117-r2`, and the output root is
-`/home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2`. Lingering is enabled;
-disconnecting SSH does not terminate training. The unit resumes only its own
-checkpoint after failures and writes a comparison report when it exits.
+R2 was stopped cleanly at **U329 / 10,780,672 transitions**, preserving its U200
+best model and final checkpoint/source. Its U200 Lift validation was 491/512 but
+fell to 37/512 at U300; Holding fell from 464/512 to 363/512 while model losses
+remained low. There were no nonfinite transitions or process failures.
 
-The [startup records](../../../../reports/SideMoveSuperMimic-4070/startup.json),
-[source fingerprint check](../../../../reports/SideMoveSuperMimic-4070/deployed-source-verification.json),
-and [timing/convergence comparison](../../../../reports/SideMoveSuperMimic-4070/comparison.json)
-are snapshots, not live status. CPU regression: 104 tests passed. All deployed
-source fingerprints are checked against the committed training version. The
-preliminary 128-scene native adapter smoke completed four updates per Actor with
-nonzero gradients, evaluated native skill/full-chain starts, and measured zero
-object writes and zero state-restoration error. Its model-quality thresholds were
-relaxed only for that execution smoke. Formal training uses committed thresholds
-and the complete 64-iteration warmup.
+Frozen-checkpoint audits on 64 held-out starts per skill separated the causes:
 
-The [preliminary run](../../../../reports/SideMoveSuperMimic-4070-v1/comparison.json)
-was stopped and preserved at U200 after the model-validation guard froze the
-Actors. Its normalization statistics had reached a two-million-sample cap near
-U64, before later contact-distribution changes; four model-fitting batches were
-insufficient. The current recipe keeps model statistics adapting for up to 200
-million samples, uses a wider model with an activation at every hidden layer,
-and increases fitting automatically after poor validation. Actor statistics
-remain frozen after warmup. The preliminary 3.1 s update timing is **not** a
-successful convergence result for the current recipe.
+| U200 Lift; independent fresh simulator processes | Success |
+| --- | ---: |
+| Deterministic mean | 61/64 |
+| Original full Gaussian noise | 0/64 |
+| One-quarter Gaussian noise | 56/64 |
 
-The same-GPU fresh-weight PPO timing run completed 12 updates at **19.85 s median**.
-PPO collects 262,144 native transitions per update; this recipe collects 32,768
-and imagines 32,768 per global policy phase. Compare the current recipe's
-measured phase times in the linked report. Convergence improvement has **not**
-been established by faster iterations. The archived same-seed PPO random run
-first evaluated at least 99% full-chain success at U1700, with about 41,666 s
-logged active runtime before that evaluation, rather than an assumed eight-hour
-reference.
+The initial physical states, seed, initial Critic values and model rollout values
+matched across these controls. The original all-noisy collector therefore missed
+successful mean-policy Lift trajectories. In a reused simulator process the
+quarter-noise result was 61/64; fresh-process results above avoid contact-cache
+carryover between cases.
 
-The revised run passed U150 with 86 accepted updates for each Actor, 2,400 model
-optimizer steps, finite saved parameters and 4,669,200 samples in the continuing
-model normalizers. Its first U100 evaluation scored 464/2048 held-out skill
-starts and 0/256 uninterrupted chains; both object-write count and training-state
-restoration error were zero. Early full updates take about 3.6 s. These are
-startup/throughput results; training remains in progress and no matched-success
-convergence speedup is claimed.
+At U329, native Lift states after 16 steps had Critic mean **82.24**, maximum
+**113**, while Holding imagined end-state values averaged **55.86**, maximum
+**73**. These exceed the native skill return upper bound. The Lift model's
+16-step object-position error rose from 14.9 mm (U200) to 27.8 mm (U329), reaching
+120.9 mm in one audited scene. R2 trained Critic targets only on imagination,
+used unbounded value/reward heads, did not weight Critic regression by survival,
+and accepted Actor changes without checking native validation regression. Low
+average one-step state loss did not protect against these failures.
 
-Inspect the running experiment after SSH login:
+The current recipe addresses this with native value grounding, a shorter model
+horizon, bounded positive returns, balanced bootstrap gradients, mixed clean/noisy
+collection and per-skill native rollback. Old neural weights/optimizers are not
+used to initialize the new experiment.
 
-```bash
-systemctl --user status ar5-sidemove-super-20261117-r2.service
-cat /home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2/training/status.json
-```
+The new user service is `ar5-sidemove-super-20261117-r3.service`; source is
+`/home/d123/projects/DexLab-AR5-super-20261117-r3`, and output is
+`/home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r3`. The old R2 service
+is disabled. Source, raw audits, tests and startup verification are recorded in
+[the experiment records](../../../../reports/SideMoveSuperMimic-4070/).
 
-Refresh the comparison at any time:
+The same-GPU PPO timing baseline remains 19.85 s per 262,144-transition update.
+This recipe collects 32,768 native transitions and imagines 16,384 per global
+Actor phase. Compare time to matched native full-chain success; an update timing
+ratio does not establish convergence improvement. The preserved same-seed PPO
+run first passed 99% chain validation at U1700, about 41,666 s of logged active
+runtime before that evaluation.
+
+After SSH login:
 
 ```bash
-python3 scripts/side_move/compare_supermimic.py \
-  --ppo /home/d123/dexlab-ar5-experiments/sidemove-super-20261117/baseline/training \
-  --trial /home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2/training \
-  --ppo-reference /home/d123/dexlab-ar5-experiments/sidemove-joint-sidehold-random-20261111-v1/training \
-  --output /home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r2/comparison.json
+systemctl --user status ar5-sidemove-super-20261117-r3.service
+cat /home/d123/dexlab-ar5-experiments/sidemove-super-20261117-r3/training/status.json
 ```
+
+`guard-N.json` records per-skill rollback decisions; `eval-recovered-N.json`
+records re-evaluation after any rollback. Status includes native Critic targets,
+value maxima, separate reward/bootstrap gradient norms, collector cohort success,
+model position RMSE and invalid-transition counts. Lingering keeps the service
+running after SSH disconnect; failure resumes only its own checkpoint. The unit
+writes the comparison report when it exits.

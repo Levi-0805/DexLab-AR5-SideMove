@@ -6,14 +6,14 @@ StartLimitBurst=3
 [Service]
 Type=simple
 Environment=AR5_PYTHON_ENV=%h/miniconda3/envs/env_isaaclab
-WorkingDirectory=%h/projects/DexLab-AR5-super-20261117-r2
-ExecStart=/bin/bash %h/projects/DexLab-AR5-super-20261117-r2/tasks/SideMove/JointTraining/SuperMimic/deployment/worker.sh %h/projects/DexLab-AR5-super-20261117-r2 %h/dexlab-ar5-experiments/sidemove-super-20261117-r2
-ExecStopPost=/usr/bin/python3 %h/projects/DexLab-AR5-super-20261117-r2/scripts/side_move/compare_supermimic.py --ppo %h/dexlab-ar5-experiments/sidemove-super-20261117/baseline/training --trial %h/dexlab-ar5-experiments/sidemove-super-20261117-r2/training --ppo-reference %h/dexlab-ar5-experiments/sidemove-joint-sidehold-random-20261111-v1/training --output %h/dexlab-ar5-experiments/sidemove-super-20261117-r2/comparison.json
+WorkingDirectory=%h/projects/DexLab-AR5-super-20261117-r3
+ExecStart=/bin/bash %h/projects/DexLab-AR5-super-20261117-r3/tasks/SideMove/JointTraining/SuperMimic/deployment/worker.sh %h/projects/DexLab-AR5-super-20261117-r3 %h/dexlab-ar5-experiments/sidemove-super-20261117-r3
+ExecStopPost=/usr/bin/python3 %h/projects/DexLab-AR5-super-20261117-r3/scripts/side_move/compare_supermimic.py --ppo %h/dexlab-ar5-experiments/sidemove-super-20261117/baseline/training --trial %h/dexlab-ar5-experiments/sidemove-super-20261117-r3/training --ppo-reference %h/dexlab-ar5-experiments/sidemove-joint-sidehold-random-20261111-v1/training --output %h/dexlab-ar5-experiments/sidemove-super-20261117-r3/comparison.json
 Restart=on-failure
 RestartSec=30
 KillSignal=SIGTERM
-TimeoutStopSec=120
-StandardOutput=append:%h/dexlab-ar5-experiments/sidemove-super-20261117-r2/worker.log
+TimeoutStopSec=900
+StandardOutput=append:%h/dexlab-ar5-experiments/sidemove-super-20261117-r3/worker.log
 StandardError=inherit
 
 [Install]

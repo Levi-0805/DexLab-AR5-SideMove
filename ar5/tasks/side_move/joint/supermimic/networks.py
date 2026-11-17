@@ -1,7 +1,9 @@
 """FP32 statistics/integration; optional BF16 confined to MLP evaluation."""
 from contextlib import contextmanager
+import copy
 import torch
 from torch import nn
+from torch.nn import functional as F
 from .adapter import STATE_DIM, DELTA_DIM, CONTEXT_DIM, POLICY_DIMS
 
 
@@ -19,6 +21,12 @@ def mlp(inputs, hidden, outputs, norm=False):
 def call(net, value, amp=False):
     with torch.autocast(value.device.type, dtype=torch.bfloat16, enabled=amp and value.is_cuda):
         return net(value).float()
+
+
+def collection_noise(stage, scales):
+    """Interleaved clean/noisy worlds keep both cohorts in the validation split."""
+    noisy = torch.arange(len(stage), device=stage.device) % 2
+    return torch.as_tensor(scales, device=stage.device)[stage] * noisy
 
 
 class Norm(nn.Module):
@@ -81,7 +89,9 @@ class WorldModel(nn.Module):
         heads = call(self.head, torch.cat((hidden, self.adapter.task_input(frame)), -1), self.amp)
         aux, terminal, done = self.adapter.advance_aux(frame, next_s, heads[:, 1:].sigmoid())
         next_frame = dict(frame, s=next_s, aux=aux)
-        reward = .1 * heads[:, 0] - cost + terminal
+        # Every native dense reward (excluding command and terminal terms) lies
+        # in this envelope. Off-support learned heads cannot invent more income.
+        reward = (.1 * heads[:, 0]).clamp(-.1, .2) - cost + terminal
         return next_frame, reward, done, heads
 
 
@@ -92,6 +102,7 @@ class Policy(nn.Module):
         self.actor = mlp(width, hidden, 26)
         self.critic_norm = Norm(width + 46)
         self.critic = mlp(width + 46, (256, 128), 1)
+        self.target_critic = copy.deepcopy(self.critic).requires_grad_(False)
         self.amp = amp
         self.register_buffer('std', std.clone())
         nn.init.zeros_(self.actor[-1].weight)
@@ -103,8 +114,18 @@ class Policy(nn.Module):
         hidden = call(self.actor[:-1], self.norm(obs), self.amp)
         return self.actor[-1](hidden)
 
-    def value(self, inputs):
-        return call(self.critic, self.critic_norm(inputs), self.amp).squeeze(-1)
+    def value(self, inputs, target=False):
+        net = self.target_critic if target else self.critic
+        hidden = call(net[:-1], self.critic_norm(inputs), self.amp)
+        raw = net[-1](hidden).squeeze(-1)
+        # Native dense <= .2, gamma=.995, and +40 is paid once before a skill
+        # boundary. Therefore return <=40.2. Negative command costs are unbounded.
+        return 40.2 - F.softplus(40.2 - raw)
+
+    @torch.no_grad()
+    def update_target(self, tau):
+        for target, source in zip(self.target_critic.parameters(), self.critic.parameters()):
+            target.lerp_(source, tau)
 
 
 class Bundle(nn.Module):

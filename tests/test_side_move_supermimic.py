@@ -8,7 +8,7 @@ from torch import nn
 from ar5.tasks.side_move.joint.supermimic.adapter import (
     Adapter, STATE_DIM, AUX_DIM, POLICY_DIMS, POLICY_INDICES, OBS_SCHEMA,
     rotation6, matrix6, rotation_exp, rotation_log)
-from ar5.tasks.side_move.joint.supermimic.networks import WorldModel, Norm, fixed_parameters
+from ar5.tasks.side_move.joint.supermimic.networks import WorldModel, Norm, fixed_parameters, collection_noise
 from ar5.tasks.side_move.joint.supermimic.agent import Agent, lambda_returns
 from ar5.tasks.side_move.joint.supermimic.replay import Replay
 from ar5.tasks.side_move.joint.holding import HoldWindow
@@ -97,9 +97,10 @@ def test_dwell_boundary_and_timeout_never_bootstrap_successor_value():
 
 def record(frame):
     n = len(frame['s'])
-    return dict(frame, next_s=frame['s'].clone(), action=torch.zeros(n, 26),
+    return dict(frame, next_s=frame['s'].clone(), next_aux=frame['aux'].clone(),
+                reward=torch.zeros(n), noise_scale=torch.zeros(n), action=torch.zeros(n, 26),
                 dense=torch.zeros(n), events=torch.zeros(n, 5), boundary=torch.zeros(n, dtype=torch.bool),
-                valid=torch.ones(n))
+                success=torch.zeros(n, dtype=torch.bool), valid=torch.ones(n))
 
 
 def test_replay_wrap_never_splices_time_and_validation_worlds_are_disjoint():
@@ -160,12 +161,17 @@ def test_actor_update_uses_action_derivatives_and_does_not_update_world_model():
     for _ in range(8): replay.add(record(f))
     initial = [copy.deepcopy(p.actor.state_dict()) for p in agent.bundle.policies]
     for p in agent.bundle.policies:
-        with torch.no_grad(): p.critic[-1].weight.zero_(); p.critic[-1].bias.zero_()
+        with torch.no_grad():
+            for net in (p.critic, p.target_critic): net[-1].weight.zero_(); net[-1].bias.zero_()
+    agent.fit_critics(replay)
+    critic_before = [copy.deepcopy(p.critic.state_dict()) for p in agent.bundle.policies]
     stats = agent.improve(replay)
     assert len(stats) == 4 and all(r['accepted'] and r['actor_gradient_norm'] > 0 for r in stats.values())
     assert agent.model.gain == .1 and agent.model.gain.grad is None
     for k, policy in enumerate(agent.bundle.policies):
         assert policy.actor[-1].bias[0] > initial[k]['6.bias'][0]
+        for name, value in policy.critic.state_dict().items():
+            torch.testing.assert_close(value, critic_before[k][name], atol=0, rtol=0)
     saved = copy.deepcopy(agent.state_dict())
     agent.load_state_dict(saved)
     assert all(len(opt.state) > 0 for opt in agent.actor_opts + agent.critic_opts)
@@ -185,3 +191,99 @@ def test_model_statistics_continue_adapting_after_the_initial_collection_phase()
     a, _ = fixture()
     model = WorldModel(a, (32, 32, 32), False)
     assert sum(isinstance(layer, nn.SiLU) for layer in model.trunk) == 3
+
+
+def test_native_critic_rejects_noisy_cohort_and_cuts_terminal_success():
+    a, f = fixture(40); f['stage'].zero_()
+    agent = Agent(a, torch.zeros(4, 26), torch.ones(4, 26)*.1, config(), 'cpu')
+    replay = Replay(9, 40, 'cpu')
+    for t in range(4):
+        row = record(f); row['noise_scale'][1::2] = 1
+        row['reward'][1::2] = 1e6
+        row['reward'][::2] = 40 if t == 0 else 1e5
+        row['boundary'][::2] = t == 0
+        row['success'][::2] = t == 0
+        replay.add(row)
+    stats = agent.fit_critics(replay)
+    assert set(stats) == {0}
+    assert stats[0]['critic_target_max'] == 40
+    assert stats[0]['critic_target_mean'] == 40
+    assert stats[0]['critic_native_successes'] == stats[0]['critic_native_rows']
+    assert not agent.critic_opts[1].state
+    assert all(p.grad is None for p in agent.bundle.policies[0].target_critic.parameters())
+
+
+def test_value_head_cannot_exceed_native_return_bound_but_keeps_negative_values():
+    a, _ = fixture()
+    agent = Agent(a, torch.zeros(4, 26), torch.ones(4, 26)*.1, config(), 'cpu')
+    p = agent.bundle.policies[0]
+    with torch.no_grad(): p.critic[-1].weight.zero_(); p.critic[-1].bias.fill_(1000.)
+    inputs = torch.zeros(4, 131)
+    assert (p.value(inputs) <= 40.2).all()
+    with torch.no_grad(): p.critic[-1].bias.fill_(-100.)
+    torch.testing.assert_close(p.value(inputs), torch.full((4,), -100.), atol=1e-5, rtol=0)
+    with torch.no_grad(): p.critic[-1].bias.fill_(10.)
+    p.value(inputs).sum().backward()
+    assert p.critic[-1].bias.grad > 3.9
+
+
+def test_collector_has_clean_and_noisy_rows_in_both_world_splits():
+    stage = torch.zeros(100, dtype=torch.long)
+    factor = collection_noise(stage, [1., .5, .25, .5])
+    assert torch.equal(factor[::2], torch.zeros(50)) and torch.equal(factor[1::2], torch.ones(50))
+    assert (factor[-5:] == 0).any() and (factor[-5:] > 0).any()
+    stage.fill_(2)
+    assert torch.equal(collection_noise(stage, [1., .5, .25, .5])[1::2], torch.full((50,), .25))
+
+
+def test_native_regression_guard_restores_only_affected_private_learner():
+    a, _ = fixture(); agent = Agent(a, torch.zeros(4, 26), torch.ones(4, 26)*.1, config(), 'cpu')
+    def report(rates):
+        return dict(stages={k:dict(successes=int(v*100), candidates=100) for k,v in enumerate(rates)},
+                    object_write_attempts=0, training_state_restore_max_error=0.)
+    agent.native_guard(report([.8, .8, .9, .9]))
+    before = [copy.deepcopy(p.state_dict()) for p in agent.bundle.policies]
+    with torch.no_grad():
+        agent.bundle.policies[2].actor[-1].bias.add_(.2)
+        agent.bundle.policies[2].critic[-1].bias.add_(20.)
+    lr = agent.actor_opts[2].param_groups[0]['lr']
+    decisions = agent.native_guard(report([.8, .8, .1, .9]))
+    assert [r['rollback'] for r in decisions] == [False, False, True, False]
+    for k, p in enumerate(agent.bundle.policies):
+        for name, value in p.state_dict().items(): torch.testing.assert_close(value, before[k][name], atol=0, rtol=0)
+    assert agent.actor_opts[2].param_groups[0]['lr'] == lr/2
+    agent.native_guard(report([.8, .8, .1, .9]))
+    assert agent.actor_opts[2].param_groups[0]['lr'] == lr/4
+
+
+def test_bootstrap_cannot_dominate_reward_gradient():
+    a, f = fixture(40); cfg = config()
+    agent = Agent(a, torch.zeros(4, 26), torch.ones(4, 26)*.1, cfg, 'cpu')
+    class SmoothDynamics(nn.Module):
+        def forward(self, frame, action):
+            s = frame['s'] + torch.cat((.1*action, torch.zeros(len(action), STATE_DIM-26)), -1)
+            return dict(frame, s=s), .1*action[:, 0], torch.zeros(len(action)), torch.zeros(len(action), 6)
+    agent.model = SmoothDynamics()
+    for k, p in enumerate(agent.bundle.policies):
+        p.target_critic = nn.Sequential(nn.Linear(POLICY_DIMS[k]+46, 1)).requires_grad_(False)
+        with torch.no_grad():
+            p.target_critic[0].weight.zero_(); p.target_critic[0].bias.zero_()
+            p.target_critic[0].weight[0, 0] = 1000
+    replay = Replay(9, 40, 'cpu')
+    for _ in range(8): replay.add(record(f))
+    stats = agent.improve(replay)
+    for row in stats.values():
+        assert row['bootstrap_gradient_scale'] < .1
+        assert row['bootstrap_gradient_scale']*row['bootstrap_gradient_norm'] <= row['reward_gradient_norm']*1.0001
+
+
+def test_reward_head_extrapolation_cannot_invent_unbounded_dense_income():
+    a, frame = fixture(); model = WorldModel(a, (32, 32), False)
+    with torch.no_grad():
+        model.head[-1].weight.zero_(); model.head[-1].bias.fill_(-1e6)
+        model.head[-1].bias[0] = 1e6
+    _, reward, _, _ = model(frame, torch.zeros(32, 26))
+    torch.testing.assert_close(reward, torch.full((32,), .2))
+    with torch.no_grad(): model.head[-1].bias[0] = -1e6
+    _, reward, _, _ = model(frame, torch.zeros(32, 26))
+    torch.testing.assert_close(reward, torch.full((32,), -.1))

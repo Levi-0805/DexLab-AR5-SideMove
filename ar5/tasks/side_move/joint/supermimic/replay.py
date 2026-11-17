@@ -18,26 +18,37 @@ class Replay:
         for key, value in record.items(): self.data[key][slot].copy_(value.detach())
         self.steps += 1
 
-    def indices(self, count, length=1, validation=False):
+    def indices(self, count, length=1, validation=False, stage=None, deterministic_only=False):
         low, high = max(0, self.steps - self.capacity), self.steps - length + 1
         if low >= high: raise ValueError('Not enough contiguous replay steps')
-        t = torch.randint(low, high, (count,), device=self.device)
+        candidates = count * 32 if stage is not None or deterministic_only else count
+        t = torch.randint(low, high, (candidates,), device=self.device)
         lo, hi = (self.train_worlds, self.worlds) if validation else (0, self.train_worlds)
-        w = torch.randint(lo, hi, (count,), device=self.device)
+        w = torch.randint(lo, hi, (candidates,), device=self.device)
+        selected = torch.ones(candidates, dtype=torch.bool, device=self.device)
+        if stage is not None: selected &= self.data['stage'][t % self.capacity, w] == stage
+        if deterministic_only:
+            selected &= self.data['noise_scale'][t % self.capacity, w] == 0
+        if stage is not None or deterministic_only:
+            selected = selected.nonzero().flatten()
+            if not len(selected): return None
+            selected = selected[torch.arange(count, device=self.device) % len(selected)]
+            t, w = t[selected], w[selected]
         return t, w
 
-    def windows(self, count, length, validation=False):
-        t, w = self.indices(count, length, validation)
+    def windows(self, count, length, validation=False, stage=None, deterministic_only=False):
+        ix = self.indices(count, length, validation, stage, deterministic_only)
+        if ix is None: return None
+        t, w = ix
         times = (t[None] + torch.arange(length, device=self.device)[:, None]) % self.capacity
         return {key: value[times, w[None]] for key, value in self.data.items()}
 
-    def starts(self, stage, count):
+    def starts(self, stage, count, deterministic_only=True):
         # Sample replay states without relying on transient scene occupancy.
-        t, w = self.indices(count * 16)
-        selected = (self.data['stage'][t % self.capacity, w] == stage).nonzero().flatten()
-        if not len(selected): return None
-        selected = selected[torch.arange(count, device=self.device) % len(selected)]
-        return {key: self.data[key][t[selected] % self.capacity, w[selected]]
+        ix = self.indices(count, stage=stage, deterministic_only=deterministic_only)
+        if ix is None: return None
+        t, w = ix
+        return {key: self.data[key][t % self.capacity, w]
                 for key in ('s', 'aux', 'c', 'ref', 'stage')}
 
     @property

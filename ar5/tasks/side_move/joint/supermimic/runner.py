@@ -18,6 +18,7 @@ from ...stage1_probe.logic import command_limit_cost
 from .adapter import Adapter, POLICY_DIMS, OBS_SCHEMA
 from .agent import Agent
 from .replay import Replay
+from .networks import collection_noise
 
 
 class EvaluationBundle:
@@ -26,6 +27,8 @@ class EvaluationBundle:
 
     def act(self, obs, factor, deterministic=False):
         frame = self.agent.adapter.capture(self.env)
+        if not deterministic:
+            factor = factor * torch.as_tensor(self.agent.cfg['exploration_scale_by_stage'], device=factor.device)[frame['stage']]
         return (self.agent.bundle.act_frame(frame, factor, deterministic),)
 
 
@@ -42,8 +45,10 @@ def make_record(adapter, before, env, reward, success, failed, timeout, info):
     # Diverged rows never enter normalizer statistics or a model loss.
     next_s = torch.where(valid[:, None], after['s'], before['s'])
     dense = torch.where(valid, (reward - terminal + command_cost) / .1, 0.)
-    return dict(before, next_s=next_s, action=env.base.actions.detach().clone(), dense=dense,
-                events=events, boundary=success | failed | timeout, valid=valid.float())
+    return dict(before, next_s=next_s, next_aux=torch.where(valid[:, None], after['aux'], before['aux']),
+                reward=torch.where(valid, reward, 0.).detach().clone(),
+                action=env.base.actions.detach().clone(), dense=dense,
+                events=events, boundary=success | failed | timeout, success=success & ~failed, valid=valid.float())
 
 
 def run(args, cfg):
@@ -61,7 +66,7 @@ def run(args, cfg):
     source = sorted((ROOT / 'ar5').rglob('*.py')) + [ROOT / 'scripts/side_move/joint.py']
     source += [ROOT / 'assets/AR5/joint_config.json', ROOT / 'configs/SidePivotKinematics.json']
     hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source}
-    manifest = dict(algorithm='supermimic_analytic_bptt', recipe=cfg['recipe'], config=cfg,
+    manifest = dict(algorithm='supermimic_native_value_bptt_v3', recipe=cfg['recipe'], config=cfg,
                     source_sha256=hashes, bank_sha256=receipt['bank_sha256'],
                     gpu=torch.cuda.get_device_name(), num_envs=env.num_envs,
                     policy_input_dimensions=POLICY_DIMS, internal_observation_schema=OBS_SCHEMA,
@@ -69,6 +74,8 @@ def run(args, cfg):
                     shared_world_models=1, physics_hz=300, control_hz=50,
                     native_reward_and_success_unchanged=True, holding_contract=holding.CONTRACT,
                     pretrained_weights_loaded=False, copied_probe_weights=False,
+                    critic_targets='Native deterministic-policy TD(lambda), EMA bootstrap, upper return bound 40.2',
+                    collection='Interleaved 50% deterministic worlds; 50% stage-calibrated noise for dynamics coverage',
                     reward_head='learned native dense reward; analytic command cost and terminal outcomes',
                     model_events='learned gate/failure/hard-hold/soft-hold/natural-open; analytic dwell and 150-sample window',
                     references=dict(paper='https://arxiv.org/abs/2610.28480v2',
@@ -127,7 +134,7 @@ def run(args, cfg):
         policy_updates=agent.policy_updates, model_updates=agent.model_updates))
     from torch.utils.tensorboard import SummaryWriter
     writer = SummaryWriter(str(output / 'tensorboard'))
-    recent = []; best = (-1., -1., -1.); last_eval = None
+    recent = []; recent_cohorts = []; best = (-1., -1., -1.); last_eval = None
     if args.checkpoint and (output / 'best.json').exists(): best = score(json.loads((output / 'best.json').read_text()))
     target_updates = args.updates or cfg['updates']
     if args.mode == 'check': target_updates = iteration + cfg.get('check_updates', 4)
@@ -136,13 +143,20 @@ def run(args, cfg):
             tick = time.monotonic(); collection_start = tick; invalid_count = 0
             before = adapter.capture(env)
             for _ in range(cfg['collect_steps']):
-                action = agent.bundle.act_frame(before, env.noise_factor())
+                noise_scale = collection_noise(before['stage'], cfg['exploration_scale_by_stage'])
+                action = agent.bundle.act_frame(before, env.noise_factor() * noise_scale)
                 captured = []
                 def observer(native_env, reward, success, failed, timeout, info):
                     captured.append(make_record(adapter, before, native_env, reward, success, failed, timeout, info))
                 env.transition_observer = observer
                 obs, _, _, _ = env.step(action)
                 record = captured[0]
+                record['noise_scale'] = noise_scale
+                ended = record['boundary'].nonzero().flatten()
+                if len(ended):
+                    cohort = torch.stack((record['stage'][ended], record['success'][ended].long(),
+                                          (noise_scale[ended] > 0).long()), -1)
+                    recent_cohorts.extend(cohort.cpu().tolist())
                 invalid_count += int((record['valid'] == 0).sum())
                 if invalid_count > env.num_envs * cfg['collect_steps'] * .01:
                     raise FloatingPointError('More than 1% of collected transitions are nonfinite')
@@ -158,9 +172,11 @@ def run(args, cfg):
             model_stats = agent.fit(replay)
             torch.cuda.synchronize(); model_seconds = time.monotonic() - fitting
             policy_start = time.monotonic()
+            critic_stats = agent.fit_critics(replay)
             model_ready = (model_stats['wm_val_step_loss'] < cfg['max_wm_val_step_loss'] and
                            model_stats['wm_val_state_loss'] < cfg['max_wm_val_rollout_loss'] and
-                           model_stats['wm_val_dense_reward_rmse'] < cfg.get('max_wm_val_dense_rmse', 1.))
+                           model_stats['wm_val_dense_reward_rmse'] < cfg.get('max_wm_val_dense_rmse', 1.) and
+                           model_stats['wm_val_position_rollout_rmse'] < cfg['max_wm_position_rmse'])
             warmed = iteration >= cfg['warmup_iterations'] or args.mode == 'check'
             policy_stats = agent.improve(replay) if warmed and model_ready else {}
             torch.cuda.synchronize(); policy_seconds = time.monotonic() - policy_start
@@ -168,10 +184,16 @@ def run(args, cfg):
             for row in env.completed:
                 recent.extend(zip(row['stage'].tolist(), row['success'].tolist(), row['source'].tolist(), row['group'].tolist()))
             env.completed.clear(); recent = recent[-32768:]
+            recent_cohorts = recent_cohorts[-32768:]
             stages = {}
             for k in range(4):
                 rows = [r for r in recent if r[0] == k]
-                stages[k] = dict(episodes=len(rows), rolling_success=sum(r[1] for r in rows) / max(1, len(rows)), **policy_stats.get(k, {}))
+                stages[k] = dict(episodes=len(rows), rolling_success=sum(r[1] for r in rows) / max(1, len(rows)),
+                                 **critic_stats.get(k, {}), **policy_stats.get(k, {}))
+                for name, mode in [('deterministic', 0), ('noisy', 1)]:
+                    cohort = [r for r in recent_cohorts if r[0] == k and r[2] == mode]
+                    stages[k][name + '_episodes'] = len(cohort)
+                    stages[k][name + '_success_rate'] = sum(r[1] for r in cohort) / max(1, len(cohort))
             elapsed = previous_elapsed + time.monotonic() - began
             metrics = dict(iteration=iteration, samples=samples, elapsed=elapsed,
                            seconds=time.monotonic() - tick, collect_seconds=collect_seconds,
@@ -200,6 +222,16 @@ def run(args, cfg):
                 skills, obs = evaluate(env, evaluation_bundle, payload, cfg['seed'] + 100000)
                 skills.update(iteration=iteration, elapsed=previous_elapsed + time.monotonic() - began)
                 atomic_json(output / f'eval-{iteration}.json', skills); last_eval = skills
+                decisions = agent.native_guard(skills)
+                atomic_json(output / f'guard-{iteration}.json', dict(iteration=iteration, stages=decisions))
+                if any(row['rollback'] for row in decisions):
+                    checkpoint('recovered.pt')
+                    skills, obs = evaluate(env, evaluation_bundle, payload, cfg['seed'] + 100000)
+                    skills.update(iteration=iteration, elapsed=previous_elapsed + time.monotonic() - began,
+                                  after_native_guard=True)
+                    atomic_json(output / f'eval-recovered-{iteration}.json', skills)
+                    print('NATIVE GUARD', iteration, json.dumps(decisions), flush=True)
+                last_eval = skills
                 if iteration % cfg['chain_eval_every'] == 0 or args.mode == 'check':
                     chain, obs = evaluate(env, evaluation_bundle, payload, cfg['seed'] + 200000, chain=True)
                     chain.update(iteration=iteration, elapsed=previous_elapsed + time.monotonic() - began)
