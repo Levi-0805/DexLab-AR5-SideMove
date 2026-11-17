@@ -2,7 +2,10 @@
 
 On branch `super`, [SideMove / Joint Training](tasks/SideMove/JointTraining/SuperMimic/README.md)
 supports SuperMimic-style world-model analytic gradients and compact per-skill
-Actor inputs. Train with `configs/SideMoveJointSuperMimic.json`; the original PPO
+Actor inputs. Per-skill models use `configs/SideMoveJointSuperMimicTaskModels.json`;
+the equal-budget shared control uses `configs/SideMoveJointSuperMimicSharedBalanced.json`.
+See the [controlled model-sharing study](reports/SideMoveWorldModels-4070/README.md).
+The original PPO
 recipes remain available for comparison.
 
 Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous hands. Policies command 26 **absolute joint positions relative to model zero**: left arm 7, left hand 6, right arm 7, right hand 6. Twenty additional joints retain the asset's PhysX mimic constraints.
@@ -16,7 +19,7 @@ Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous 
 | [SideMove](tasks/SideMove/README.md) / [Stage2 Probe](tasks/SideMove/Stage2Probe/README.md) | Right lowering, natural gap and left underside insertion; archived U200 policy | `scripts/side_move/stage2_probe.py` |
 | [SideMove / Stage3 Probe](tasks/SideMove/Stage3Probe/README.md) | Archived V1 U500 lift with palm-or-thumb side support | `scripts/side_move/stage3_probe_v1_side.py` |
 | [SideMove / Stage4 Probe](tasks/SideMove/Stage4Probe/README.md) | Archived U400 policy; complete 3-second holding on two independent fresh-DR tests | `scripts/side_move/stage4_probe.py` |
-| [SideMove / Joint Training](tasks/SideMove/JointTraining/SuperMimic/README.md) | Four compact skill policies trained through a shared world model; native handoffs and online reset banks; PPO comparison retained | `scripts/side_move/joint.py` |
+| [SideMove / Joint Training](tasks/SideMove/JointTraining/SuperMimic/README.md) | Four compact skill policies with shared or private per-skill world models; native handoffs and online reset banks; PPO comparison retained | `scripts/side_move/joint.py` |
 | [SideMove Reference](tasks/SideMove/Reference/README.md) | Physical rule controller demonstrating the full three-stage route | `scripts/side_pivot_reference.py` |
 
 Each probe is an independent experiment. Stage1 uses one fixed reward recipe and ordinary PPO from random network weights. The local experimental fast variant is separate from this published 50 Hz R7 recipe.
