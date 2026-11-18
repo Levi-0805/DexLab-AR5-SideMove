@@ -3,13 +3,10 @@
 Three-stage geometry/one-hot contracts are shared, but this first experiment
 does not run LHTB, multi-stage sampling, endpoint replacement or a skill chain.
 """
-import json
-from types import SimpleNamespace
 import torch
 from isaaclab.utils.math import matrix_from_quat, quat_from_euler_xyz
-from ar5 import ROOT
 from ar5.control import absolute_targets, gravity_feedforward
-from ar5.reference.kinematics import TensorArm
+from ..kinematics import arm
 from .scene import build, contact_points, JOINTS, ACTIVE
 from . import logic
 
@@ -17,18 +14,6 @@ READY = [2.66745090,-.70462883,-1.42793381,1.57441175,-.69786531,.09183970,-.358
          .052,.0222,.30,.30,.30,.30,
          -.04877327,1.12055910,-.80713570,1.89792085,1.24734724,-.80488950,-.04470383,
          .052,.0222,.55,.55,.55,.55]
-
-
-def arm(tag, device):
-    spec = json.loads((ROOT/'configs/SidePivotKinematics.json').read_text())
-    names = [f'{tag}_joint{i}' for i in range(1,8)]
-    chain, lower, upper = [], [], []
-    for j in spec['arms'][tag]:
-        index = names.index(j['name']) if j['name'] in names else None
-        chain.append((j['T'],index,j['axis'] if index is not None else None,j['name']))
-        if index is not None:
-            lower.append(j['limits'][0]); upper.append(j['limits'][1])
-    return TensorArm(SimpleNamespace(chain=chain,lo=lower,hi=upper),device)
 
 
 class Stage1Env:

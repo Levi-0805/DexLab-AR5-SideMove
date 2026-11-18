@@ -30,6 +30,7 @@ class Replay:
         if deterministic_only:
             selected &= self.data['noise_scale'][t % self.capacity, w] == 0
         if stage is not None or deterministic_only:
+            selected &= self.data['valid'][t % self.capacity, w].bool()
             selected = selected.nonzero().flatten()
             if not len(selected): return None
             selected = selected[torch.arange(count, device=self.device) % len(selected)]

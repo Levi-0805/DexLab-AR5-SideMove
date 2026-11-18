@@ -18,7 +18,8 @@ from ...stage1_probe.logic import command_limit_cost
 from .adapter import Adapter, POLICY_DIMS, OBS_SCHEMA
 from .agent import Agent
 from .replay import Replay
-from .networks import collection_noise
+from .networks import collection_noise, ExplorationNoise
+from .rewards import PhysicalRewards
 
 
 class EvaluationBundle:
@@ -56,13 +57,20 @@ def run(args, cfg):
     torch.manual_seed(cfg['seed']); torch.cuda.manual_seed_all(cfg['seed'])
     # Keep native IK/geometry precision unchanged. Mixed precision is confined
     # to the neural MLPs; global TF32 breaks the fixture's 1 mm IK tolerance.
-    payload, receipt = load_banks(cfg['bank_path'])
+    payload, receipt = load_banks(ROOT / cfg['bank_path'])
     if payload['recipe'] != 'sidemove-joint-sidehold-v2': raise ValueError('SuperMimic uses the current SideHold-v2 contract')
     bank = ResetBank(payload['seeds'], payload['groups'], seed=cfg['seed'])
     env = JointEnv(args.num_envs or cfg['num_envs'], args.device, cfg['seed'], bank, payload['holding_ready'])
     if env.base.robot.joint_names != payload['joint_names']: raise ValueError('Reset-bank joint order differs')
     adapter = Adapter(env.base.ids, env.base.limits, env.scale)
-    agent = Agent(adapter, env.ready, env.initial_std, cfg, env.device)
+    physical_rewards = None
+    curriculum_hash = None
+    if cfg.get('open_force_readout') is not None:
+        physical_rewards = PhysicalRewards(adapter, env.base.arms, cfg['open_force_readout'])
+    if cfg.get('push_start_fraction') and args.mode != 'evaluate':
+        from ..curriculum import configure_push_starts
+        curriculum_hash = configure_push_starts(env, args.push_starts, cfg['push_start_fraction'], receipt['bank_sha256'])
+    agent = Agent(adapter, env.ready, env.initial_std, cfg, env.device, physical_rewards)
     source = sorted((ROOT / 'ar5').rglob('*.py')) + [ROOT / 'scripts/side_move/joint.py']
     source += [ROOT / 'assets/AR5/joint_config.json', ROOT / 'configs/SidePivotKinematics.json']
     hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source}
@@ -87,8 +95,16 @@ def run(args, cfg):
                     references=dict(paper='https://arxiv.org/abs/2610.28480v2',
                         manipulation='https://github.com/emoPointer/supermimic_manipulation'),
                     resume_replay='replay is refilled after resume; optimizer, moments, counters, bank and RNG restored')
+    if physical_rewards is not None:
+        manifest.update(algorithm='sidemove_physical_bptt_v1', policy_optimizer='four independent frozen-world-model BPTT actors',
+                        ppo_updates=0, actor_horizons=agent.horizons, push_starts_sha256=curriculum_hash,
+                        collection='50% deterministic worlds, 50% stage-specific temporally correlated Gaussian controls',
+                        reward_head='Push and Open use physical native dense formulas, Lift and Hold use learned native dense reward',
+                        open_latch='Physical predicate on imagined state, fixed training-split upward-force calibration')
     output = args.output
     iteration = samples = 0; previous_elapsed = 0.
+    # Each stage and source records real rows, completed episodes, successes, gate rows and Open latch rows.
+    native_counts = torch.zeros((8, 5), dtype=torch.long, device=env.device)
     if args.checkpoint:
         saved = torch.load(args.checkpoint, map_location=env.device, weights_only=False)
         old = saved['manifest']
@@ -99,6 +115,10 @@ def run(args, cfg):
         agent.load_state_dict(saved['agent'])
         iteration, samples = saved['iteration'], saved['samples']
         previous_elapsed = saved.get('elapsed', 0.)
+        if 'native_counts' in saved:
+            native_counts.copy_(saved['native_counts'])
+        if args.mode == 'train' and old.get('push_starts_sha256') != curriculum_hash:
+            raise ValueError('Checkpoint training curriculum differs')
         if args.mode == 'train':
             bank.load_state_dict(saved['bank'])
             torch.set_rng_state(saved['rng'].cpu())
@@ -130,7 +150,7 @@ def run(args, cfg):
     began = time.monotonic()
     def checkpoint(name):
         save(output / name, dict(agent=agent.state_dict(), bank=bank.state_dict(), iteration=iteration,
-             samples=samples, manifest=manifest, rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state_all(),
+             samples=samples, native_counts=native_counts, manifest=manifest, rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state_all(),
              elapsed=previous_elapsed + time.monotonic() - began))
     checkpoint('initial.pt' if not args.checkpoint else 'resumed.pt')
     atomic_json(output / 'fresh-start-proof.json', dict(checkpoint=str(args.checkpoint) if args.checkpoint else None,
@@ -145,20 +165,31 @@ def run(args, cfg):
     if args.checkpoint and (output / 'best.json').exists(): best = score(json.loads((output / 'best.json').read_text()))
     target_updates = args.updates or cfg['updates']
     if args.mode == 'check': target_updates = iteration + cfg.get('check_updates', 4)
+    correlated = None
+    if cfg.get('exploration_correlation_by_stage'):
+        correlated = ExplorationNoise(env.scale, cfg['exploration_correlation_by_stage'])
+    previous_boundary = None
     try:
         while iteration < target_updates and not stopping:
             tick = time.monotonic(); collection_start = tick; invalid_count = 0
             before = adapter.capture(env)
+            count_keys, count_values = [], []
             for _ in range(cfg['collect_steps']):
                 noise_scale = collection_noise(before['stage'], cfg['exploration_scale_by_stage'])
-                action = agent.bundle.act_frame(before, env.noise_factor() * noise_scale)
+                noise = correlated.sample(before['stage'], previous_boundary) if correlated is not None else None
+                action = agent.bundle.act_frame(before, env.noise_factor() * noise_scale, noise=noise)
                 captured = []
                 def observer(native_env, reward, success, failed, timeout, info):
                     captured.append(make_record(adapter, before, native_env, reward, success, failed, timeout, info))
+                    if physical_rewards is not None:
+                        count_keys.append(2 * before['stage'] + (native_env.bank_source == -2).long())
+                        count_values.append(torch.stack((torch.ones_like(success), success | failed | timeout,
+                            success & ~failed, info['gate'], native_env.opened & (before['stage'] == 1)), -1).long())
                 env.transition_observer = observer
                 obs, _, _, _ = env.step(action)
                 record = captured[0]
                 record['noise_scale'] = noise_scale
+                previous_boundary = record['boundary']
                 ended = record['boundary'].nonzero().flatten()
                 if len(ended):
                     cohort = torch.stack((record['stage'][ended], record['success'][ended].long(),
@@ -171,9 +202,11 @@ def run(args, cfg):
                 if not torch.isfinite(record['s']).all(): raise FloatingPointError('Nonfinite pre-step state')
                 replay.add(record)
                 agent.observe(record, replay.train_worlds,
-                              fit_actor_norm=iteration < cfg['warmup_iterations'] and not args.checkpoint)
+                              fit_actor_norm=iteration < cfg['warmup_iterations'])
                 before = adapter.capture(env)
             env.transition_observer = None
+            if count_keys:
+                native_counts.index_add_(0, torch.cat(count_keys), torch.cat(count_values))
             torch.cuda.synchronize(); collect_seconds = time.monotonic() - collection_start
             fitting = time.monotonic()
             model_stats = agent.fit(replay)
@@ -204,12 +237,15 @@ def run(args, cfg):
                            seconds=time.monotonic() - tick, collect_seconds=collect_seconds,
                            model_seconds=model_seconds, policy_seconds=policy_seconds,
                            real_transitions=env.num_envs * cfg['collect_steps'],
-                           imagined_transitions=len(policy_stats) * cfg['imagination_batch_size'] * cfg['imagination_horizon'],
+                           imagined_transitions=sum(agent.horizons[k] for k in policy_stats) * cfg['imagination_batch_size'],
                            model_ready=model_ready, warmup=not warmed, stages=stages,
                            replay_bytes=replay.bytes, replay_steps=replay.steps, invalid_transitions=invalid_count,
                            full_chain_training_attempts=env.chain_attempts, full_chain_training_successes=env.chain_successes,
                            gpu_allocated_mb=torch.cuda.memory_allocated() / 2**20,
                            gpu_free_mb=torch.cuda.mem_get_info()[0] / 2**20, **model_stats)
+            if physical_rewards is not None:
+                metrics.update(actor_updates_by_stage=list(agent.policy_updates), ppo_updates=0,
+                               native_counts=native_counts.reshape(4, 2, 5).tolist())
             atomic_json(output / 'status.json', metrics)
             with (output / 'metrics.jsonl').open('a') as f: f.write(json.dumps(metrics) + '\n')
             for key, value in metrics.items():
@@ -223,7 +259,7 @@ def run(args, cfg):
                       'actor_updates', agent.policy_updates, flush=True)
             # Periodic native evaluations count against the elapsed wall clock.
             due = cfg['eval_every'] and iteration % cfg['eval_every'] == 0
-            if due or (args.mode == 'check' and iteration == target_updates):
+            if due or iteration in cfg.get('early_evaluations', []) or (args.mode == 'check' and iteration == target_updates):
                 skills, obs = evaluate(env, evaluation_bundle, payload, cfg['seed'] + 100000)
                 skills.update(iteration=iteration, elapsed=previous_elapsed + time.monotonic() - began)
                 atomic_json(output / f'eval-{iteration}.json', skills); last_eval = skills

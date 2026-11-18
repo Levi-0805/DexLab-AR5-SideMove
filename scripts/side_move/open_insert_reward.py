@@ -7,55 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 
-def force_features(s, weight):
-    import torch
-    # The 14-channel state records underside loads but omits total left upward force.
-    loads = s[:,[107,108,111,112,113,114,117,118]] / weight[:,None]
-    return torch.cat((torch.ones_like(weight[:,None]),loads.clamp(0,5)),dim=-1)
-
-
-def reconstruct(frame, adapter, arms, coefficients, previous_open, action, true_force=None):
-    import torch
-    from ar5.tasks.side_move.joint.supermimic.adapter import matrix6, straight_gate
-    from ar5.tasks.side_move.stage1_probe.logic import FINGER_LEVER
-    from ar5.tasks.side_move.stage2_probe import logic
-    s, c = frame['s'], frame['c']
-    q, qd = s[:,adapter.ids], s[:,46+adapter.ids]
-    poses, speeds = [], []
-    for i,kin in enumerate(arms):
-        sl=slice(13*i,13*i+7)
-        T,J=kin.fk_jac(q[:,sl])
-        twist=(J@qd[:,sl,None]).squeeze(-1)
-        speeds.append(torch.cat((twist[:,:3],FINGER_LEVER*twist[:,3:]),-1).norm(dim=-1))
-        poses.append(T)
-    poses=torch.stack(poses,1)
-    pos=s[:,92:95]
-    rot=matrix6(s[:,95:101])
-    height=c[:,2]+.10
-    gap=(pos[:,2]+.32*rot[:,2,1]-.0625*rot[:,2,2])-height
-    _,_,reach,angles=logic.geometry(pos,rot,poses[:,:,:3,3],poses[:,:,:3,:3],gap)
-    weight=c[:,7]*9.81
-    upward=weight*(force_features(s,weight)@coefficients).clamp_min(0) if true_force is None else true_force
-    right_down=frame['ref'][:,7]-poses[:,1,2,3]
-    roll=torch.atan2(rot[:,2,1],rot[:,2,2])
-    # Physical predicates have their native hard forward values. Use smooth
-    # margin derivatives in imagination. The historical latch is per rollout.
-    margins=torch.stack(((gap-.018)/.004,(roll-.04)/.012,(right_down-.010)/.003,
-        (s[:,108]/weight-.10)/.025,(s[:,117]/weight-.10)/.025,
-        (.10-upward/weight)/.025,(.03-s[:,107]/weight)/.01),-1)
-    opened=1-(1-previous_open)*(1-straight_gate(margins,1.).prod(-1))
-    raw=action*adapter.scale[1]
-    command=raw.clamp(adapter.limits[:,0],adapter.limits[:,1])
-    state=dict(left_gap=gap,com_edge=c[:,1]-.320-pos[:,1],x_error=pos[:,0]-(c[:,0]-.1525),
-        yaw=torch.atan2(rot[:,1,0],rot[:,0,0]),pos=pos,height=height,roll=roll,
-        platform_load=s[:,117],weight=weight,hand_orientation_error=angles,reach=reach,
-        bottom_load=s[:,107:109],natural_open_history=opened,right_down=right_down,
-        left_up_force=upward,speed=s[:,101:104].norm(dim=-1),spin=s[:,104:107].norm(dim=-1),
-        contact_speed=torch.stack(speeds,1),body_force=s[:,120],arm_table_force=s[:,119],
-        hand_table_force=s[:,115:117],command_limit_excess=(raw-command).abs())
-    zeros=torch.zeros_like(opened)
-    reward,_=logic.reward(state,qd,zeros,zeros)
-    return reward,opened,poses[:,:,:3,3]
+from ar5.tasks.side_move.joint.supermimic.rewards import force_features, reconstruct_open as reconstruct
 
 
 def calibrate(args):

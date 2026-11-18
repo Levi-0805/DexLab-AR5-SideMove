@@ -1,7 +1,23 @@
 # SideMove Joint Training with analytic world-model gradients
 
-[PPO Ultra with Push BPTT](PPO_ULTRA_BPTT.md) tests a short analytic actor update against the published PPO curriculum on the RTX 4090.
+## Four-actor BPTT on the RTX 4090
 
+```bash
+python scripts/side_move/joint.py train --task wm-bptt --headless \
+  --output outputs/sidemove/wm-bptt
+```
+
+Four separately initialized actors receive only gradients of short imagined returns. The shared world model fits stage-balanced native transitions. The four value functions learn from native deterministic trajectories. Push and Open backpropagate through 16 control steps, Lift and Hold through eight. Each actor receives its stage-specific observation of 85, 85, 87 or 89 values.
+
+For Push and Open the imagined dense return calls the native task reward on predicted joints, contacts and object motion. Arm kinematics recovers palm poses and speeds. Open carries the physical opening latch between model steps and uses a nine-coefficient estimate of the missing left upward force calibrated on training worlds. Lift and Hold use supervised reward heads. Skill completion and full-chain scores come from native deterministic physics.
+
+Forty percent of sampled Push training resets use the published PPO Ultra **physical state bank**. This bank and the force calibration used historical PPO-generated data. The new actors, critics and dynamics start from fresh weights. Half the training worlds execute deterministic policies and the exploratory half applies stage-specific Gaussian control noise, correlated across time for Push and Open. Both supply imagination starts. The full configuration is [SideMoveJointWMBPTT.json](../../../../configs/SideMoveJointWMBPTT.json).
+
+Each update collects 131,072 native transitions at 4,096 environments. Compare elapsed time and real samples to original-fixture success. The historical PPO U200 Open and U1500 Push checkpoints correspond to U400 and U3000 in this recipe. `status.json` records cumulative accepted actor steps, zero PPO updates and `native_counts[stage][source]`. Source zero is regular or handoff, source one is a Push curriculum start. The five counts are transitions, finished episodes, successes, native success-gate frames and frames with the Open latch set. The first held-out skill evaluation runs at U16, then every 100 updates. Chain scoring uses 256 original starts.
+
+[Native Push/Open failure analysis](../../../../reports/SideMoveWMBPTT/README.md) · [Earlier PPO Ultra with Push-only BPTT](PPO_ULTRA_BPTT.md)
+
+## Earlier shared and private models
 
 The `super` branch supports shared and per-skill differentiable world models.
 `SideMoveJointSuperMimicTaskModels.json` gives each of the four skills its own

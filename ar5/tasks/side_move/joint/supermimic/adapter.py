@@ -159,7 +159,7 @@ class Adapter:
         return torch.cat((state[:, :95] + delta[:, :95], rotation6(rotation),
                           state[:, 101:107] + delta[:, 98:104], delta[:, 104:].clamp_min(0)), -1)
 
-    def advance_aux(self, frame, next_s, probabilities):
+    def advance_aux(self, frame, next_s, probabilities, open_latch=None):
         a, stage = frame['aux'], frame['stage']
         gate, failed, hard, soft, opened = probabilities.unbind(-1)
         g = straight_gate(gate - .5, .1)
@@ -178,6 +178,8 @@ class Adapter:
         pushed = 1 - (1 - a[:, 2]) * (1 - straight_gate(next_s[:, 118] - .4, .2) * (stage == 0))
         received = 1 - (1 - a[:, 3]) * (1 - straight_gate(next_s[:, 108] - .5, .2) * (stage == 0))
         is_open = 1 - (1 - a[:, 4]) * (1 - straight_gate(opened - .5, .1) * (stage == 1))
+        if open_latch is not None:
+            is_open = open_latch
         aux = torch.cat(((a[:, 0] + 1)[:, None], dwell[:, None], pushed[:, None], received[:, None],
                          is_open[:, None], elapsed[:, None], gap[:, None], history), -1)
         success = straight_gate(dwell - self.dwell[stage] + .5, .5)

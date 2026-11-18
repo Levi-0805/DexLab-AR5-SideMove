@@ -1,4 +1,7 @@
 """Native, pre-success Push/Receive starts from successful training-bank trajectories."""
+import hashlib
+import json
+
 import torch
 from .state import STATE_DIM, DWELL
 
@@ -53,3 +56,12 @@ class PushStarts:
             states[ids] = self.states[rows]
             source[ids], index[ids], group[ids] = -2, rows, k
         return chosen, self.history[index[chosen]]
+
+def configure_push_starts(env, path, fraction, bank_hash):
+    if not path:
+        raise ValueError('Supply the training Push curriculum bank')
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if json.loads(path.with_suffix('.json').read_text())['sha256'] != digest:
+        raise ValueError('Push bank checksum mismatch')
+    env.push_starts = PushStarts(torch.load(path, map_location='cpu', weights_only=False), fraction, bank_hash)
+    return digest

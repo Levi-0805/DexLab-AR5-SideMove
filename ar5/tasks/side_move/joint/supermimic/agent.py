@@ -26,8 +26,10 @@ def finite(name, value):
 
 
 class Agent:
-    def __init__(self, adapter, ready, std, cfg, device):
+    def __init__(self, adapter, ready, std, cfg, device, physical_rewards=None):
         self.adapter, self.cfg = adapter, cfg
+        self.physical_rewards = physical_rewards
+        self.horizons = cfg.get('imagination_horizon_by_stage', [cfg['imagination_horizon']] * 4)
         scope, sampling = cfg.get('wm_scope', 'shared'), cfg.get('wm_sampling', 'pooled')
         if sampling not in ('pooled', 'balanced') or (scope == 'per_stage' and sampling != 'balanced'):
             raise ValueError('Private world models require balanced stage sampling')
@@ -127,10 +129,16 @@ class Agent:
         for name, lo, hi in [('q', 0, 46), ('qd', 46, 92), ('position', 92, 95),
                          ('rotation', 95, 98), ('velocity', 98, 104), ('contact', 104, 118)]:
             result['wm_val_' + name + '_loss'] = float((error[:, lo:hi].square().mean(-1) * valid).sum() / valid.sum().clamp_min(1))
+        if self.physical_rewards is not None and stage in (0, 1):
+            action = validation['action'][0]
+            _, cost = self.adapter.command(action, frame['stage'])
+            dense, _ = self.physical_rewards(stage, prediction, action, frame['aux'][:, 4])
+            native = .1 * validation['dense'][0] - cost
+            result['wm_val_actor_dense_rmse'] = float(((dense - native).square() * valid).sum().div(valid.sum().clamp_min(1)).sqrt())
         finite('world-model validation', val)
         result['ready'] = (float(val_step) < self.cfg['max_wm_val_step_loss'] and
                     float(val_state) < self.cfg['max_wm_val_rollout_loss'] and
-                    float(reward_rmse) < self.cfg.get('max_wm_val_dense_rmse', 1.) and
+                    result.get('wm_val_actor_dense_rmse', float(reward_rmse)) < self.cfg.get('max_wm_val_dense_rmse', 1.) and
                     float(position_rmse) < self.cfg['max_wm_position_rmse'])
         return result
 
@@ -154,12 +162,13 @@ class Agent:
         if not rows: raise ValueError('No valid world-model training windows')
         by_stage = {}
         for stage in range(4):
-            window = replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'], validation=True, stage=stage)
+            length = self.horizons[stage] if self.physical_rewards is not None else self.cfg['wm_window']
+            window = replay.windows(self.cfg['wm_batch_size'], min(length, replay.steps), validation=True, stage=stage)
             by_stage[stage] = self.validate_model(window, stage) if window is not None else dict(ready=False)
         if balanced:
             present = [row for row in by_stage.values() if 'wm_val_loss' in row]
             result = {key: sum(row[key] for row in present) / len(present)
-                      for key in present[0] if key != 'ready'} if present else {}
+                      for key in present[0] if key != 'ready' and all(key in row for row in present)} if present else {}
         else:
             result = self.validate_model(replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'], validation=True))
             result.pop('ready')
@@ -230,7 +239,9 @@ class Agent:
         for k, policy in enumerate(self.bundle.policies):
             if ready is not None and not ready[k]: continue
             model = self.model.for_stage(k) if hasattr(self.model, 'for_stage') else self.model
-            initial = replay.starts(k, cfg['imagination_batch_size'])
+            initial = replay.starts(k, cfg['imagination_batch_size'],
+                                    deterministic_only=not cfg.get('actor_starts_include_exploration', False))
+            horizon = self.horizons[k]
             if initial is None: continue
             frame = initial
             anchor_obs = mdp.observation(initial, k)
@@ -245,9 +256,12 @@ class Agent:
             actor_opt.zero_grad(set_to_none=True)
             self.critic_opts[k].zero_grad(set_to_none=True)
             with fixed_parameters(model, policy.target_critic):
-                for _ in range(cfg['imagination_horizon']):
+                for _ in range(horizon):
                     action = policy(mdp.observation(frame, k))
-                    frame, reward, done, _ = model(frame, action)
+                    if self.physical_rewards is not None and k in (0, 1):
+                        frame, reward, done, _ = model(frame, action, self.physical_rewards, k)
+                    else:
+                        frame, reward, done, _ = model(frame, action)
                     finite('imagined state', frame['s'])
                     objective = objective + discount * survival * reward
                     survival = survival * (1 - done)
@@ -259,8 +273,8 @@ class Agent:
                 total_objective = objective + terminal_value
                 if total_objective.detach().max() > 40.201:
                     raise FloatingPointError('Imagined skill return exceeded its native upper bound')
-                reward_loss = -objective.mean() / cfg['imagination_horizon']
-                value_loss = -terminal_value.mean() / cfg['imagination_horizon']
+                reward_loss = -objective.mean() / horizon
+                value_loss = -terminal_value.mean() / horizon
                 loss = reward_loss + value_loss
                 finite('analytic policy loss', loss)
                 params = list(policy.actor.parameters())

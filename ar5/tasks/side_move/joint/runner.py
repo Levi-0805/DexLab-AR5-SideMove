@@ -120,13 +120,8 @@ def run(args,cfg):
     bundle=IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std,cfg['seed'],compact_actor).to(env.device)
     curriculum_hash=None
     if cfg.get('push_start_fraction') and args.mode!='evaluate':
-        from .curriculum import PushStarts
-        if not args.push_starts: raise ValueError('Supply --push-starts for the curriculum configuration')
-        curriculum_hash=hashlib.sha256(args.push_starts.read_bytes()).hexdigest()
-        receipt_path=args.push_starts.with_suffix('.json')
-        if json.loads(receipt_path.read_text())['sha256']!=curriculum_hash: raise ValueError('Push bank checksum mismatch')
-        env.push_starts=PushStarts(torch.load(args.push_starts,map_location='cpu',weights_only=False),
-                                   cfg['push_start_fraction'],receipt['bank_sha256'])
+        from .curriculum import configure_push_starts
+        curriculum_hash = configure_push_starts(env, args.push_starts, cfg['push_start_fraction'], receipt['bank_sha256'])
     ppo=IndependentPPO(bundle,cfg)
     auxiliary = None
     if cfg.get('push_bptt') and args.mode == 'train':

@@ -23,7 +23,13 @@ def geometry(pos, rotation, palms, palm_rotation, gap=None):
     goal = pos[:, None]+torch.einsum('nij,nsj->nsi', rotation, local_goal)
     hook = torch.diag_embed(pos.new_tensor([[-1., 1., -1.], [1., -1., -1.]]))
     desired_R = rotation[:, None]@hook[None]
-    angle = torch.acos(((palm_rotation*desired_R).sum((-1, -2))-1).div(2).clamp(-1, 1))
+    cosine = ((palm_rotation*desired_R).sum((-1, -2))-1).div(2).clamp(-1, 1)
+    angle = torch.acos(cosine.detach() if cosine.requires_grad else cosine)
+    if cosine.requires_grad:
+        # Preserve the native forward angle even at exact alignment. acos has
+        # an infinite derivative at +/-1, which poisons multi-step backprop.
+        smooth = torch.acos(cosine.clamp(-1 + 1e-6, 1 - 1e-6))
+        angle = angle + (smooth - smooth.detach())
     return goal, error, residual.norm(dim=-1), angle
 
 
@@ -67,7 +73,7 @@ def reward(s, joint_velocity, success, failed):
     pose = torch.exp(-(s['x_error']/.045).square()-(s['yaw']/.20).square())
     if 'height' in s:
         pivot_z = s['height']+.0625*torch.cos(s['roll'])-s['com_edge']*torch.sin(s['roll'])
-        pose *= torch.exp(-((s['pos'][:,2]-pivot_z)/.020).square())
+        pose = pose * torch.exp(-((s['pos'][:,2]-pivot_z)/.020).square())
     pivot = (s['platform_load']/(.12*s['weight'])).clamp(0., 1.)
     gap_gate = ((s['left_gap']-.006)/.022).clamp(0., 1.)
     align = 1./(1.+(s['hand_orientation_error'][:, 0]/.7).square())

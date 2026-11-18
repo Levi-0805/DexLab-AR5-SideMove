@@ -1,6 +1,6 @@
 # PPO Ultra with Push world-model gradients
 
-The RTX 4090 experiment compares plain PPO Ultra with a six-step Push/Receive BPTT update. Both arms start from scratch with the same physical curriculum, 4,096 environments, seed, PPO updates and 165-input policies. The active experimental preset is `ppo-ultra-bptt-bounded`. The earlier `ppo-ultra-bptt` preset reproduces the superiority screen described below.
+The RTX 4090 experiment compares plain PPO Ultra with a six-step Push/Receive BPTT update. Both arms start from scratch with the same physical curriculum, 4,096 environments, seed, PPO updates and 165-input policies. The bounded experiment stopped at U248 and is reproducible with `ppo-ultra-bptt-bounded`. The [four-actor WM+BPTT experiment](README.md) runs on the 4090. The earlier `ppo-ultra-bptt` preset reproduces the superiority screen described below.
 
 ```bash
 python scripts/side_move/joint.py train --task ppo-ultra-bptt-bounded --headless --output outputs/sidemove/ultra-bounded

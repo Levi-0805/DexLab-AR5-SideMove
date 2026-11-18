@@ -1,0 +1,719 @@
+{
+  "old_training": {
+    "shared": {
+      "iteration": 3100,
+      "samples": 101580800,
+      "hours": 9.590746759320844,
+      "stage_episodes": [
+        116702,
+        120238,
+        96315,
+        63404
+      ],
+      "stage_successes": [
+        0,
+        0,
+        10414,
+        32645
+      ],
+      "last100_critic_sampled_success_terminals": [
+        0,
+        0,
+        2454,
+        1105
+      ],
+      "accepted_actor_updates": [
+        2970,
+        3032,
+        1849,
+        3036
+      ],
+      "last100_accepted_actor_steps": [
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "private": {
+      "iteration": 3595,
+      "samples": 117800960,
+      "hours": 9.535276583765016,
+      "stage_episodes": [
+        127939,
+        137599,
+        132172,
+        60680
+      ],
+      "stage_successes": [
+        0,
+        0,
+        224,
+        36472
+      ],
+      "last100_critic_sampled_success_terminals": [
+        0,
+        0,
+        0,
+        1733
+      ],
+      "accepted_actor_updates": [
+        3463,
+        3454,
+        3474,
+        3515
+      ],
+      "last100_accepted_actor_steps": [
+        97,
+        100,
+        100,
+        100
+      ]
+    },
+    "matched": {
+      "iteration": 2642,
+      "samples": 86573056,
+      "hours": 8.99351524493223,
+      "stage_episodes": [
+        87326,
+        87010,
+        91691,
+        40414
+      ],
+      "stage_successes": [
+        0,
+        0,
+        0,
+        25874
+      ],
+      "last100_critic_sampled_success_terminals": [
+        0,
+        0,
+        0,
+        2135
+      ],
+      "accepted_actor_updates": [
+        2505,
+        2552,
+        2296,
+        2560
+      ],
+      "last100_accepted_actor_steps": [
+        100,
+        100,
+        100,
+        100
+      ]
+    }
+  },
+  "historic_ppo_fixed_holdout": {
+    "100": {
+      "samples": 26214400,
+      "push_wins": 0,
+      "open_wins": 1,
+      "starts_per_stage": 512
+    },
+    "200": {
+      "samples": 52428800,
+      "push_wins": 0,
+      "open_wins": 471,
+      "starts_per_stage": 512
+    },
+    "1400": {
+      "samples": 367001600,
+      "push_wins": 0,
+      "open_wins": 508,
+      "starts_per_stage": 512
+    },
+    "1500": {
+      "samples": 393216000,
+      "push_wins": 75,
+      "open_wins": 505,
+      "starts_per_stage": 512
+    }
+  },
+  "native_replays": {
+    "shared": {
+      "iteration": 3100,
+      "checkpoint_sha256": "741f836e2b51efe541e7e812adbc0515efb34347f4efd6a274b8f2d559afc8ca",
+      "seed": 20261116,
+      "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+      "fixture_sha256": "220533a6c470587c5bbea1520d17631cd734b46f0cd3b14f95697ef308de54d8",
+      "initial_physics_sha256": "f27788e408e0cdbd9aefe89f6bae1f2268e4f37eb24928699d5992259e1c8cbe",
+      "object_write_attempts": 0,
+      "stages": {
+        "push": {
+          "starts": 512,
+          "successes": 0,
+          "failures": 64,
+          "timeouts": 448,
+          "ever": {
+            "push_contact": 512,
+            "receive_contact": 502,
+            "edge_band": 0,
+            "edge_with_support": 0,
+            "edge_with_alignment": 0,
+            "edge_slow": 0,
+            "edge_supported_and_aligned": 0,
+            "edge_supported_and_slow": 0,
+            "edge_supported_slow_and_safe": 0,
+            "eligible": 0
+          },
+          "maximum_dwell": 0,
+          "failure_predicates": {
+            "nonfinite": 0,
+            "joint_limit": 0,
+            "below_table": 0,
+            "tilt": 0,
+            "outside_x": 0,
+            "outside_y": 64,
+            "linear_speed": 0,
+            "angular_speed": 0
+          },
+          "unattributed_failures": 0,
+          "median_peak_forward_mm": 1.19781494140625
+        },
+        "open": {
+          "starts": 512,
+          "successes": 0,
+          "failures": 493,
+          "timeouts": 19,
+          "ever": {
+            "right_lowered": 512,
+            "left_gap": 512,
+            "rolled": 512,
+            "natural_open": 59,
+            "left_support_after_open": 0,
+            "right_support_after_open": 59,
+            "bilateral_after_open": 0,
+            "eligible": 0
+          },
+          "maximum_dwell": 0,
+          "failure_predicates": {
+            "nonfinite": 0,
+            "joint_limit": 1,
+            "below_table": 1,
+            "tilt": 465,
+            "outside_x": 0,
+            "outside_y": 36,
+            "linear_speed": 0,
+            "angular_speed": 0
+          },
+          "unattributed_failures": 0
+        }
+      }
+    },
+    "private": {
+      "iteration": 3595,
+      "checkpoint_sha256": "216a1fa5819aee14865a0bf7204c25e987918034fea3dbc050ffe9871e76151e",
+      "seed": 20261116,
+      "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+      "fixture_sha256": "220533a6c470587c5bbea1520d17631cd734b46f0cd3b14f95697ef308de54d8",
+      "initial_physics_sha256": "f27788e408e0cdbd9aefe89f6bae1f2268e4f37eb24928699d5992259e1c8cbe",
+      "object_write_attempts": 0,
+      "stages": {
+        "push": {
+          "starts": 512,
+          "successes": 0,
+          "failures": 62,
+          "timeouts": 450,
+          "ever": {
+            "push_contact": 511,
+            "receive_contact": 505,
+            "edge_band": 0,
+            "edge_with_support": 0,
+            "edge_with_alignment": 0,
+            "edge_slow": 0,
+            "edge_supported_and_aligned": 0,
+            "edge_supported_and_slow": 0,
+            "edge_supported_slow_and_safe": 0,
+            "eligible": 0
+          },
+          "maximum_dwell": 0,
+          "failure_predicates": {
+            "nonfinite": 0,
+            "joint_limit": 21,
+            "below_table": 0,
+            "tilt": 0,
+            "outside_x": 11,
+            "outside_y": 30,
+            "linear_speed": 0,
+            "angular_speed": 0
+          },
+          "unattributed_failures": 0,
+          "median_peak_forward_mm": 128.30352783203125
+        },
+        "open": {
+          "starts": 512,
+          "successes": 0,
+          "failures": 459,
+          "timeouts": 53,
+          "ever": {
+            "right_lowered": 256,
+            "left_gap": 502,
+            "rolled": 512,
+            "natural_open": 0,
+            "left_support_after_open": 0,
+            "right_support_after_open": 0,
+            "bilateral_after_open": 0,
+            "eligible": 0
+          },
+          "maximum_dwell": 0,
+          "failure_predicates": {
+            "nonfinite": 0,
+            "joint_limit": 0,
+            "below_table": 0,
+            "tilt": 459,
+            "outside_x": 0,
+            "outside_y": 0,
+            "linear_speed": 0,
+            "angular_speed": 0
+          },
+          "unattributed_failures": 0
+        }
+      }
+    },
+    "matched": {
+      "iteration": 2642,
+      "checkpoint_sha256": "c0530506e845c9e600af458e906726111af5eafb70969f7cd7a3317d9b1303ae",
+      "seed": 20261116,
+      "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+      "fixture_sha256": "220533a6c470587c5bbea1520d17631cd734b46f0cd3b14f95697ef308de54d8",
+      "initial_physics_sha256": "f27788e408e0cdbd9aefe89f6bae1f2268e4f37eb24928699d5992259e1c8cbe",
+      "object_write_attempts": 0,
+      "stages": {
+        "push": {
+          "starts": 512,
+          "successes": 0,
+          "failures": 232,
+          "timeouts": 280,
+          "ever": {
+            "push_contact": 512,
+            "receive_contact": 498,
+            "edge_band": 350,
+            "edge_with_support": 0,
+            "edge_with_alignment": 149,
+            "edge_slow": 137,
+            "edge_supported_and_aligned": 0,
+            "edge_supported_and_slow": 0,
+            "edge_supported_slow_and_safe": 0,
+            "eligible": 0
+          },
+          "maximum_dwell": 0,
+          "failure_predicates": {
+            "nonfinite": 0,
+            "joint_limit": 0,
+            "below_table": 0,
+            "tilt": 232,
+            "outside_x": 0,
+            "outside_y": 0,
+            "linear_speed": 0,
+            "angular_speed": 0
+          },
+          "unattributed_failures": 0,
+          "median_peak_forward_mm": 329.35809326171875
+        },
+        "open": {
+          "starts": 512,
+          "successes": 0,
+          "failures": 69,
+          "timeouts": 443,
+          "ever": {
+            "right_lowered": 512,
+            "left_gap": 43,
+            "rolled": 256,
+            "natural_open": 0,
+            "left_support_after_open": 0,
+            "right_support_after_open": 0,
+            "bilateral_after_open": 0,
+            "eligible": 0
+          },
+          "maximum_dwell": 0,
+          "failure_predicates": {
+            "nonfinite": 0,
+            "joint_limit": 64,
+            "below_table": 0,
+            "tilt": 5,
+            "outside_x": 0,
+            "outside_y": 0,
+            "linear_speed": 0,
+            "angular_speed": 0
+          },
+          "unattributed_failures": 0
+        }
+      }
+    },
+    "ppo": {
+      "iteration": 3800,
+      "checkpoint_sha256": "4e98ba69bf12d474948e5cd24fa322e88ded1ca4dbad6939dc94864e9d38a204",
+      "seed": 20261116,
+      "bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+      "fixture_sha256": "220533a6c470587c5bbea1520d17631cd734b46f0cd3b14f95697ef308de54d8",
+      "initial_physics_sha256": "f27788e408e0cdbd9aefe89f6bae1f2268e4f37eb24928699d5992259e1c8cbe",
+      "object_write_attempts": 0,
+      "stages": {
+        "push": {
+          "starts": 512,
+          "successes": 509,
+          "failures": 3,
+          "timeouts": 0,
+          "ever": {
+            "push_contact": 512,
+            "receive_contact": 512,
+            "edge_band": 509,
+            "edge_with_support": 509,
+            "edge_with_alignment": 509,
+            "edge_slow": 509,
+            "edge_supported_and_aligned": 509,
+            "edge_supported_and_slow": 509,
+            "edge_supported_slow_and_safe": 509,
+            "eligible": 509
+          },
+          "maximum_dwell": 15,
+          "failure_predicates": {
+            "nonfinite": 0,
+            "joint_limit": 3,
+            "below_table": 0,
+            "tilt": 0,
+            "outside_x": 0,
+            "outside_y": 0,
+            "linear_speed": 0,
+            "angular_speed": 0
+          },
+          "unattributed_failures": 0,
+          "median_peak_forward_mm": 321.55035400390625
+        },
+        "open": {
+          "starts": 512,
+          "successes": 512,
+          "failures": 0,
+          "timeouts": 0,
+          "ever": {
+            "right_lowered": 512,
+            "left_gap": 512,
+            "rolled": 512,
+            "natural_open": 512,
+            "left_support_after_open": 512,
+            "right_support_after_open": 512,
+            "bilateral_after_open": 512,
+            "eligible": 512
+          },
+          "maximum_dwell": 15,
+          "failure_predicates": {
+            "nonfinite": 0,
+            "joint_limit": 0,
+            "below_table": 0,
+            "tilt": 0,
+            "outside_x": 0,
+            "outside_y": 0,
+            "linear_speed": 0,
+            "angular_speed": 0
+          },
+          "unattributed_failures": 0
+        }
+      }
+    }
+  },
+  "input_ppo_controls_u200": {
+    "original": {
+      "0": [
+        0,
+        512
+      ],
+      "1": [
+        490,
+        512
+      ],
+      "2": [
+        455,
+        512
+      ],
+      "3": [
+        469,
+        512
+      ]
+    },
+    "compact": {
+      "0": [
+        0,
+        512
+      ],
+      "1": [
+        495,
+        512
+      ],
+      "2": [
+        483,
+        512
+      ],
+      "3": [
+        476,
+        512
+      ]
+    }
+  },
+  "hybrid_4090": {
+    "U1": {
+      "0": [
+        0,
+        512
+      ],
+      "1": [
+        0,
+        512
+      ],
+      "2": [
+        0,
+        512
+      ],
+      "3": [
+        450,
+        512
+      ]
+    },
+    "U24": {
+      "0": [
+        0,
+        512
+      ],
+      "1": [
+        0,
+        512
+      ],
+      "2": [
+        0,
+        512
+      ],
+      "3": [
+        452,
+        512
+      ]
+    },
+    "U100": {
+      "0": [
+        0,
+        512
+      ],
+      "1": [
+        63,
+        512
+      ],
+      "2": [
+        0,
+        512
+      ],
+      "3": [
+        462,
+        512
+      ]
+    },
+    "U200": {
+      "0": [
+        0,
+        512
+      ],
+      "1": [
+        509,
+        512
+      ],
+      "2": [
+        505,
+        512
+      ],
+      "3": [
+        467,
+        512
+      ]
+    }
+  },
+  "heldout_dense_physical_reward": {
+    "push": {
+      "rows": 6400,
+      "rmse": 1.4179056051943917e-05,
+      "max_absolute_error": 7.503572851419449e-05
+    },
+    "open": {
+      "rows": 6656,
+      "rmse": 0.00014744533109478652,
+      "max_absolute_error": 0.004662571474909782,
+      "latch_accuracy": 1.0
+    },
+    "finite_state_and_action_gradients": true
+  },
+  "pure_4090": {
+    "task": "wm-bptt",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "scope": "shared",
+    "world_models": 1,
+    "input_widths": [
+      85,
+      85,
+      87,
+      89
+    ],
+    "native_bank": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+    "push_training_bank": "647f1feed56e85043a2211ca75d1d906ac791f52a8941a04abeeab48603a3df3",
+    "fresh_start": {
+      "checkpoint": null,
+      "random_initialization": true,
+      "probe_weights_loaded": false,
+      "actor_optimizer_states": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "critic_optimizer_states": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "model_optimizer_states": [
+        0
+      ],
+      "policy_updates": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "model_updates": 0
+    },
+    "sampled_status": {
+      "iteration": 130,
+      "elapsed": 1626.4718449851498,
+      "samples": 17039360,
+      "actor_updates_by_stage": [
+        110,
+        122,
+        66,
+        122
+      ],
+      "ppo_updates": 0,
+      "wm_updates": 2080,
+      "invalid_transitions": 0,
+      "native_counts": [
+        [
+          [
+            4082801,
+            7797,
+            0,
+            0,
+            0
+          ],
+          [
+            2708447,
+            5135,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            5599599,
+            13645,
+            0,
+            28,
+            545645
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            2861538,
+            15105,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            1786975,
+            7399,
+            4933,
+            799149,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "wm_ready_by_stage": [
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    "native_skill_evaluations": {
+      "16": {
+        "0": [
+          0,
+          512
+        ],
+        "1": [
+          0,
+          512
+        ],
+        "2": [
+          0,
+          512
+        ],
+        "3": [
+          459,
+          512
+        ]
+      },
+      "100": {
+        "0": [
+          0,
+          512
+        ],
+        "1": [
+          0,
+          512
+        ],
+        "2": [
+          0,
+          512
+        ],
+        "3": [
+          448,
+          512
+        ]
+      }
+    },
+    "native_chain_u100": {
+      "candidates": 256,
+      "successes": 0,
+      "object_write_attempts": 0,
+      "stage_completions": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

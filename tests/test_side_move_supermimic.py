@@ -287,3 +287,50 @@ def test_reward_head_extrapolation_cannot_invent_unbounded_dense_income():
     with torch.no_grad(): model.head[-1].bias[0] = -1e6
     _, reward, _, _ = model(frame, torch.zeros(32, 26))
     torch.testing.assert_close(reward, torch.full((32,), -.1))
+
+
+def test_physical_bptt_is_independent_of_the_learned_dense_head_and_open_latch():
+    from ar5.tasks.side_move.kinematics import arm
+    from ar5.tasks.side_move.joint.supermimic.rewards import PhysicalRewards, reconstruct_open
+
+    a, frame = fixture(8)
+    cfg = json.loads((Path(__file__).resolve().parents[1] / 'configs/SideMoveJointWMBPTT.json').read_text())
+    arms = [arm(tag, 'cpu') for tag in ('L', 'R')]
+    rewards = PhysicalRewards(a, arms, cfg['open_force_readout'])
+    model = WorldModel(a, (32, 32), False)
+    with torch.no_grad():
+        model.dynamics.weight.normal_(std=.005)
+    for stage in (0, 1):
+        frame['stage'].fill_(stage)
+        action = torch.full((8, 26), .1, requires_grad=True)
+        with torch.no_grad():
+            model.head[-1].bias[0] = -8
+            model.head[-1].bias[5] = -8
+        baseline = model(frame, action, rewards, stage)[1].detach()
+        with torch.no_grad():
+            model.head[-1].bias[0] = 8
+            model.head[-1].bias[5] = 8
+        predicted, dense_with_terminal, _, _ = model(frame, action, rewards, stage)
+        torch.testing.assert_close(dense_with_terminal, baseline)
+        grad, = torch.autograd.grad(dense_with_terminal.sum(), action)
+        assert grad.isfinite().all() and grad.abs().sum() > 0
+        if stage == 1:
+            _, expected_open, _ = reconstruct_open(predicted, a, arms, rewards.coefficients, frame['aux'][:, 4], action)
+            torch.testing.assert_close(predicted['aux'][:, 4], expected_open)
+            assert torch.all(expected_open == 0)
+
+
+def test_correlated_exploration_starts_with_independent_noise_at_each_handoff():
+    from ar5.tasks.side_move.joint.supermimic.networks import ExplorationNoise
+
+    count = 512
+    noise = ExplorationNoise(torch.zeros(1), [.9] * 4)
+    stage = torch.zeros(count, dtype=torch.long)
+    previous = noise.sample(stage, None)
+    boundary = torch.arange(count) % 2 == 0
+    torch.manual_seed(2026)
+    updated = noise.sample(stage, boundary)
+    torch.manual_seed(2026)
+    independent = torch.randn_like(updated)
+    torch.testing.assert_close(updated[boundary], independent[boundary])
+    torch.testing.assert_close(updated[~boundary], .9 * previous[~boundary] + (1 - .9**2)**.5 * independent[~boundary])

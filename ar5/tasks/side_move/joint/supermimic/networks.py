@@ -29,6 +29,23 @@ def collection_noise(stage, scales):
     return torch.as_tensor(scales, device=stage.device)[stage] * noisy
 
 
+class ExplorationNoise:
+    """Unit-variance temporally correlated controls, restarted at each native boundary."""
+    def __init__(self, reference, correlations):
+        self.rho = reference.new_tensor(correlations)
+        if self.rho.shape != (4,) or (self.rho.abs() >= 1).any():
+            raise ValueError('Specify four exploration correlations with absolute value below one')
+        self.previous = None
+
+    def sample(self, stage, previous_boundary):
+        noise = torch.randn((len(stage), 26), device=stage.device)
+        if self.previous is not None:
+            rho = self.rho[stage, None] * (~previous_boundary[:, None])
+            noise = rho * self.previous + (1 - rho.square()).sqrt() * noise
+        self.previous = noise
+        return noise
+
+
 class Norm(nn.Module):
     def __init__(self, width, floor=.1):
         super().__init__()
@@ -81,18 +98,20 @@ class WorldModel(nn.Module):
         # Unbiased BCE labels; do not inflate rare contact/success events.
         with torch.no_grad(): self.head[-1].bias[1:] = -3.
 
-    def forward(self, frame, action):
+    def forward(self, frame, action, physical_reward=None, stage=None):
         command, cost = self.adapter.command(action, frame['stage'])
         hidden = call(self.trunk, self.in_norm(self.adapter.inputs(frame, command)), self.amp)
         delta = call(self.dynamics, hidden, self.amp) * self.out_norm.std() + self.out_norm.mean
         next_s = self.adapter.integrate(frame['s'], delta)
         heads = call(self.head, torch.cat((hidden, self.adapter.task_input(frame)), -1), self.amp)
-        aux, terminal, done = self.adapter.advance_aux(frame, next_s, heads[:, 1:].sigmoid())
-        next_frame = dict(frame, s=next_s, aux=aux)
-        # Every native dense reward (excluding command and terminal terms) lies
-        # in this envelope. Off-support learned heads cannot invent more income.
-        reward = (.1 * heads[:, 0]).clamp(-.1, .2) - cost + terminal
-        return next_frame, reward, done, heads
+        post = dict(frame, s=next_s)
+        open_latch = None
+        if physical_reward is None:
+            dense = (.1 * heads[:, 0]).clamp(-.1, .2) - cost
+        else:
+            dense, open_latch = physical_reward(stage, post, action, frame['aux'][:, 4])
+        aux, terminal, done = self.adapter.advance_aux(frame, next_s, heads[:, 1:].sigmoid(), open_latch)
+        return dict(post, aux=aux), dense + terminal, done, heads
 
 
 class WorldModels(nn.Module):
@@ -193,13 +212,16 @@ class Bundle(nn.Module):
                 self.policies.append(Policy(width, ready[k] / adapter.scale[k], std[k], amp=amp))
 
     @torch.no_grad()
-    def act_frame(self, frame, factor, deterministic=False):
+    def act_frame(self, frame, factor, deterministic=False, noise=None):
         action = frame['s'].new_empty(len(frame['s']), 26)
         for k, policy in enumerate(self.policies):
             mask = frame['stage'] == k
             if not mask.any(): continue
             sub = {name: value[mask] for name, value in frame.items()}
             mean = policy(self.adapter.observation(sub, k))
-            noise = torch.randn_like(mean) * policy.std * factor[mask, None]
-            action[mask] = mean if deterministic else mean + noise
+            if deterministic:
+                action[mask] = mean
+            else:
+                epsilon = torch.randn_like(mean) if noise is None else noise[mask]
+                action[mask] = mean + epsilon * policy.std * factor[mask, None]
         return action
