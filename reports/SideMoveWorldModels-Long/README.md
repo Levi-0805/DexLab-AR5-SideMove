@@ -5,6 +5,8 @@ three skills do not establish that WM+BPTT is ineffective. The historical PPO
 timeline shows why a longer observation window is necessary. The pilot artifacts
 remain unchanged in `../SideMoveWorldModels-4070/`.
 
+The three learners were stopped by request during phase 5 on November 18. The final checkpoints preserve 3,100 shared, 3,595 full-private and 2,642 matched-private updates. Every most recent full-chain evaluation scored 0/256. The [follow-up experiment](../SideMoveJointPPORepair/README.md) uses these results as a reference.
+
 ## Configurations
 
 | ID | World models | Hidden widths | Total WM parameters |

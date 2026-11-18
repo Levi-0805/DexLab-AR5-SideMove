@@ -3,7 +3,7 @@ import copy
 import torch
 from torch import nn
 from torch.distributions import Normal
-from ..stage1_probe.ppo import ActorCritic as OriginalActorCritic
+from ..stage1_probe.ppo import ActorCritic as OriginalActorCritic, mlp
 
 
 class FeatureNorm(nn.Module):
@@ -42,14 +42,49 @@ class PrivatePolicy(OriginalActorCritic):
         return self.critic(self.norm(obs)).squeeze(-1)*self.value_scale+self.value_mean
 
 
+class SelectCompact(nn.Module):
+    def __init__(self, indices):
+        super().__init__()
+        self.register_buffer('indices', torch.tensor(indices, dtype=torch.long))
+
+    def forward(self, observation):
+        return observation.index_select(-1, self.indices)
+
+
+class CompactActorPolicy(PrivatePolicy):
+    """Use exactly the WM actor coordinates and retain the native PPO critic."""
+    def __init__(self, obs_dim, ready_action, std, stage):
+        from .supermimic.adapter import OBS_DIM, POLICY_INDICES
+        native_width = obs_dim - OBS_DIM
+        super().__init__(native_width, ready_action, std)
+        self.native_width = native_width
+        self.norm = FeatureNorm(obs_dim-4)
+        indices = [native_width-4+i for i in POLICY_INDICES[stage]]
+        actor = mlp(len(indices), 26, .002)
+        with torch.no_grad():
+            actor[-1].bias.copy_(ready_action)
+        self.actor = nn.Sequential(SelectCompact(indices), *actor)
+
+    def value(self, obs):
+        normal = self.norm(obs)
+        native = torch.cat((normal[:, :self.native_width-4], normal[:, -4:]), -1)
+        return self.critic(native).squeeze(-1)*self.value_scale+self.value_mean
+
+
+def private_policy(obs_dim, ready_action, std, stage, compact_actor):
+    if compact_actor:
+        return CompactActorPolicy(obs_dim, ready_action, std, stage)
+    return PrivatePolicy(obs_dim, ready_action, std)
+
+
 class IndependentBundle(nn.Module):
-    def __init__(self,obs_dim,ready,scale,std,seed=20261115):
+    def __init__(self,obs_dim,ready,scale,std,seed=20261115,compact_actor=False):
         super().__init__()
         self.policies=nn.ModuleList()
         for k in range(4):
             with torch.random.fork_rng(devices=[]):
                 torch.default_generator.manual_seed(seed+k)
-                self.policies.append(PrivatePolicy(obs_dim,ready[k]/scale[k],std[k]))
+                self.policies.append(private_policy(obs_dim,ready[k]/scale[k],std[k],k,compact_actor))
 
     @torch.no_grad()
     def act(self,obs,factor,deterministic=False):

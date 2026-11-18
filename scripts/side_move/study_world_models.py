@@ -36,6 +36,14 @@ def collect(args):
     adapter = Adapter(env.base.ids, env.base.limits, env.scale)
     agent = Agent(adapter, env.ready, env.initial_std, cfg, env.device)
     agent.load_state_dict(saved['agent'])
+    teacher = None
+    if args.ppo_collector:
+        from ar5.tasks.side_move.joint.ppo import IndependentBundle
+        frozen = torch.load(args.ppo_collector, map_location=args.device, weights_only=False)
+        if frozen['manifest']['bank_sha256']!=receipt['bank_sha256']:
+            raise ValueError('PPO collector uses a different reset bank')
+        teacher = IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std,cfg['seed']).to(env.device)
+        teacher.load_state_dict(frozen['model'])
     n = env.num_envs; train_worlds = int(n * .8)
     # Pairs interleave the deterministic/noisy cohorts for EVERY skill and split.
     stages = (torch.arange(n, device=env.device) // 2) % 4
@@ -58,9 +66,16 @@ def collect(args):
     began = time.monotonic()
     with torch.no_grad():
         for t in range(args.steps):
-            before = adapter.capture(env)
+            state = env.state()
+            before = adapter.capture(env,state)
             noise_scale = collection_noise(before['stage'], cfg['exploration_scale_by_stage'])
-            action = agent.bundle.act_frame(before, env.noise_factor() * noise_scale)
+            factor=env.noise_factor(state)
+            action = agent.bundle.act_frame(before, factor * noise_scale)
+            if teacher is not None:
+                use_teacher = torch.arange(n,device=env.device) % 16 < 8
+                teacher_action = teacher.act(env.observation(state),factor,deterministic=True)[0]
+                action[use_teacher] = teacher_action[use_teacher]
+                noise_scale[use_teacher] = 0
             original, attempted = guards(env)
             try:
                 reward, success, failed, timeout, info = env.advance(action)
@@ -69,6 +84,11 @@ def collect(args):
             write_attempts += len(attempted)
             row = make_record(adapter, before, env, reward, success, failed, timeout, info)
             row['noise_scale'] = noise_scale
+            if teacher is not None:
+                row['left_up_force'] = info['state']['left_up_force'].clone()
+                row['open_event'] = env.opened.clone()
+                row['teacher_action'] = use_teacher
+                row['palms'] = info['state']['palms'].clone()
             if not (row['valid'] > 0).all(): raise FloatingPointError('Nonfinite fixed dataset')
             records.append({key: value.cpu() for key, value in row.items()})
             ended = row['boundary'].nonzero().flatten()
@@ -84,9 +104,13 @@ def collect(args):
         checkpoint_sha256=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(), seed=args.seed,
         steps=args.steps, worlds=n, transitions=n*args.steps, train_worlds=train_worlds,
         validation='Disjoint worlds; resets exclusively from native held-out fixtures',
-        collection='Frozen common R3 policies; fixed per-skill slots; interleaved calibrated exploration',
+        collection='Frozen WM policy; fixed per-skill slots; interleaved calibrated exploration',
         object_write_attempts=write_attempts, boundaries=boundaries, successes=wins,
         reset_counts=reset_counts, bank_sha256=receipt['bank_sha256'], seconds=time.monotonic()-began)
+    if teacher is not None:
+        manifest.update(collection='Half historical PPO deterministic; half frozen WM policy with interleaved exploration',
+                        ppo_collector_sha256=hashlib.sha256(args.ppo_collector.read_bytes()).hexdigest(),
+                        ppo_iteration=frozen['iteration'],teacher_fraction=float(data['teacher_action'].float().mean()))
     torch.save(dict(data=data, manifest=manifest, config=cfg, bundle=agent.bundle.state_dict(),
         adapter=dict(active_ids=adapter.ids.cpu(), limits=adapter.limits.cpu(), scale=adapter.scale.cpu()),
         ready=env.ready.cpu(), std=env.initial_std.cpu()), args.output / 'dataset.pt')
@@ -113,6 +137,7 @@ def fit(args):
     reports = []
     for seed in args.seeds:
         for name, (scope, hidden, sampling) in variants.items():
+            if args.shared_only and name != 'shared_balanced': continue
             cfg = dict(saved['config'], seed=seed, wm_scope=scope, wm_sampling=sampling,
                        wm_hidden=hidden, wm_batches=64, wm_max_batches=64, wm_adaptive_batches=False)
             torch.manual_seed(seed)
@@ -165,6 +190,8 @@ def main():
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--checkpoint', type=Path)
     parser.add_argument('--data', type=Path)
+    parser.add_argument('--ppo-collector',type=Path)
+    parser.add_argument('--shared-only',action='store_true')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--steps', type=int, default=256)
     parser.add_argument('--num-envs', type=int, default=512)

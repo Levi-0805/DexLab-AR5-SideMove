@@ -1,0 +1,124 @@
+{
+  "push_bank": {
+    "parent_bank_sha256": "9dedea9d1868a40d867f0f33eb50a0712ce326e7b777748ae8e11bda56828e63",
+    "source_split": "train",
+    "checkpoint_sha256": "4e98ba69bf12d474948e5cd24fa322e88ded1ca4dbad6939dc94864e9d38a204",
+    "policy_iteration": 3800,
+    "seed": 20261118,
+    "families": [
+      "left_contact",
+      "approach_edge",
+      "receiver_support"
+    ],
+    "counts": [
+      2041,
+      2041,
+      2041
+    ],
+    "successes": 2041,
+    "starts": 2048,
+    "seconds": 28.02926796700922,
+    "sha256": "647f1feed56e85043a2211ca75d1d906ac791f52a8941a04abeeab48603a3df3"
+  },
+  "wm_data": {
+    "transitions": 131072,
+    "train_worlds": 409,
+    "worlds": 512,
+    "ppo_collector_fraction": 0.5,
+    "ppo_iteration": 3800,
+    "object_write_attempts": 0
+  },
+  "open_reward_reconstruction": {
+    "train_rows": 26112,
+    "heldout_rows": 6656,
+    "dense_rmse": 0.00014744533109478652,
+    "oracle_force_dense_rmse": 1.63472523126984e-05,
+    "palm_position_rmse_m": 2.9126454137440305e-06,
+    "latch_accuracy": 1.0,
+    "train_open_rows": 10265,
+    "train_successes": 408
+  },
+  "direction_probe": {
+    "eligible": 94,
+    "zero_reproduced": true,
+    "native_dense": {
+      "vs_zero": {
+        "n": 94,
+        "mean": 0.007918142713606358,
+        "positive_fraction": 0.6276595592498779,
+        "ci95": [
+          0.0032819469925016165,
+          0.013082045130431652
+        ]
+      },
+      "vs_minus": {
+        "n": 94,
+        "mean": 0.012066389434039593,
+        "positive_fraction": 0.6808510422706604,
+        "ci95": [
+          0.0063601527363061905,
+          0.01783616840839386
+        ]
+      },
+      "vs_random": {
+        "n": 94,
+        "mean": 0.00350695732049644,
+        "positive_fraction": 0.5957446694374084,
+        "ci95": [
+          -0.0006125320214778185,
+          0.007567921653389931
+        ]
+      },
+      "vs_learned": {
+        "n": 94,
+        "mean": 0.0032524738926440477,
+        "positive_fraction": 0.521276593208313,
+        "ci95": [
+          -0.0010232111671939492,
+          0.007406962104141712
+        ]
+      }
+    },
+    "supported_open_steps": {
+      "n": 94,
+      "mean": 0.010638297535479069,
+      "positive_fraction": 0.010638297535479069,
+      "ci95": [
+        0.0,
+        0.03191489353775978
+      ]
+    },
+    "passed": false,
+    "decision": "Keep native PPO for policy optimization"
+  },
+  "probe_horizon": 8,
+  "controls": {
+    "matched": 94,
+    "candidates": 128,
+    "dense_absolute_difference": {
+      "n": 94,
+      "mean": 0.0,
+      "positive_fraction": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "full_absolute_difference": {
+      "n": 94,
+      "mean": 0.0,
+      "positive_fraction": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "method": "Fresh native simulator per signed condition, same stage-2 starts and policy; 20-step prefix, half of stage-2 worlds use PPO before the probe, others use the frozen WM policy.",
+  "sha256": {
+    "force-readout.pt": "d4de510cdd3f536569e95f8354c27b00599a3ef55db69957e3118f079ffbf663",
+    "reference-ppo.pt": "4e98ba69bf12d474948e5cd24fa322e88ded1ca4dbad6939dc94864e9d38a204",
+    "wm-fit/shared_balanced-17.pt": "35b9a3f416f6b22fd2f4bd2b0a9fe61d06c3e120787c1a1729d4870680fb960b",
+    "wm-data/dataset.pt": "1de2a943d8334b39a63b98ec01ffcaf83a79497e7d0a42de41ffa789be866538"
+  }
+}

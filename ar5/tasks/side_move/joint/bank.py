@@ -84,7 +84,7 @@ class ResetBank:
     def record(self,stages,sources,indices,success,groups):
         stages,sources,indices,success,groups=[v.detach().cpu() for v in (stages,sources,indices,success,groups)]
         for k in range(4):
-            selected=stages==k;n=int(selected.sum())
+            selected=(stages==k)&(sources!=-2);n=int(selected.sum())
             if not n:continue
             self.stage_success[k].lerp_(success[selected].float().mean(),1-.99**n)
             self.stage_episodes[k]+=n;self.stage_wins[k]+=int(success[selected].sum())

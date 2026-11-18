@@ -15,6 +15,7 @@ def main():
     p.add_argument('--num-envs',type=int)
     p.add_argument('--updates',type=int)
     p.add_argument('--checkpoint',type=Path)
+    p.add_argument('--push-starts',type=Path,help='Qualified training-only Push/Receive snapshots')
     p.add_argument('--fork-from',type=Path,help='New side-hold experiment: retain Stage1-3, initialize Stage4 anew.')
     from isaaclab.app import AppLauncher
     AppLauncher.add_app_launcher_args(p)

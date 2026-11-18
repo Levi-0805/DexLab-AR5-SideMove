@@ -32,6 +32,10 @@ def run(args):
     adapter = Adapter(env.base.ids, env.base.limits, env.scale)
     agent = Agent(adapter, env.ready, env.initial_std, cfg, env.device)
     agent.load_state_dict(saved['agent'])
+    coefficients=None
+    if args.open_calibration:
+        from open_insert_reward import reconstruct
+        coefficients=torch.load(args.open_calibration,map_location=env.device,weights_only=False)['coefficients']
     n = env.num_envs; per_stage = n // 4
     if n % 4: raise ValueError('Need equally sized per-stage groups')
     generator = torch.Generator().manual_seed(args.seed + 1)
@@ -47,6 +51,13 @@ def run(args):
         labels.append(torch.full((per_stage,), k, dtype=torch.long))
     labels = torch.cat(labels).to(env.device); ids = torch.arange(n, device=env.device)
     env.restore(torch.cat(states), ids, labels)
+    prefix_policy=None
+    if args.ppo_prefix:
+        from ar5.tasks.side_move.joint.ppo import IndependentBundle
+        frozen=torch.load(args.ppo_prefix,map_location=env.device,weights_only=False)
+        if frozen['manifest']['bank_sha256']!=receipt['bank_sha256']: raise ValueError('Prefix bank mismatch')
+        prefix_policy=IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std).to(env.device)
+        prefix_policy.load_state_dict(frozen['model'])
     original, attempted = guards(env)
     warm_boundary = torch.zeros(n, dtype=torch.bool, device=env.device)
     try:
@@ -54,6 +65,10 @@ def run(args):
             for _ in range(args.warmup):
                 frame = adapter.capture(env)
                 action = agent.bundle.act_frame(frame, torch.ones(n, device=env.device), deterministic=True)
+                if prefix_policy is not None:
+                    prefix=(ids%2==1)&(labels==1)
+                    teacher_action=prefix_policy.act(env.observation(),torch.ones(n,device=env.device),True)[0]
+                    action[prefix]=teacher_action[prefix]
                 _, success, failed, timeout, _ = env.advance(action)
                 warm_boundary |= success | failed | timeout
         initial = adapter.capture(env)
@@ -66,12 +81,24 @@ def run(args):
                 bias = torch.zeros(len(ix), 26, device=env.device, requires_grad=True)
                 dense = torch.zeros(len(ix), device=env.device); objective = torch.zeros_like(dense)
                 alive = torch.ones_like(dense); discount = 1.
-                with fixed_parameters(agent.model.for_stage(k), policy):
+                # Native dense terms contain in-place accumulations. Preserve saved
+                # tensors for autograd when that exact reward is used in BPTT.
+                from contextlib import nullcontext
+                analytic=k==1 and coefficients is not None
+                safe_backward=torch.autograd.graph.allow_mutation_on_saved_tensors() if analytic else nullcontext()
+                with fixed_parameters(agent.model.for_stage(k), policy), safe_backward:
                     for _ in range(cfg['imagination_horizon']):
                         action = policy(adapter.observation(frame, k)) + bias * policy.std
                         cost = adapter.command(action, frame['stage'])[1]
+                        prev_open=frame['aux'][:,4]
                         frame, reward, done, heads = agent.model.for_stage(k)(frame, action)
-                        dense = dense + discount * ((.1*heads[:, 0]).clamp(-.1, .2)-cost)
+                        step_dense=(.1*heads[:,0]).clamp(-.1,.2)-cost
+                        if analytic:
+                            geometric,opened,_=reconstruct(frame,adapter,env.base.arms,coefficients,prev_open,action)
+                            reward=reward+geometric-step_dense
+                            step_dense=geometric
+                            frame=dict(frame,aux=torch.cat((frame['aux'][:,:4],opened[:,None],frame['aux'][:,5:]),-1))
+                        dense = dense + discount * step_dense
                         objective = objective + discount * alive * reward
                         alive = alive*(1-done); discount *= cfg['gamma']
                     bootstrap = discount*alive*policy.value(adapter.critic_input(frame, k), target=True)
@@ -82,7 +109,8 @@ def run(args):
                 # measured in local bias coordinates rather than Actor weights.
                 scale = (cfg['max_bootstrap_grad_ratio']*gr[ix].norm().clamp_min(cfg['bootstrap_grad_floor']) /
                          gv[ix].norm().clamp_min(1e-12)).clamp_max(1.)
-                bootstrap_scale[k] = float(scale); direction[ix] = gr[ix] + scale*gv[ix]
+                bootstrap_scale[k] = float(scale)
+                direction[ix] = gd[ix] if args.dense_only else gr[ix] + scale*gv[ix]
         elif args.direction == 'random':
             g = torch.Generator(device=env.device).manual_seed(args.seed + 200 + args.random_index)
             direction = torch.randn(n, 26, device=env.device, generator=g)
@@ -92,6 +120,7 @@ def run(args):
         delta = args.sign * args.radius * direction * std
         alive = ~warm_boundary; boundary = warm_boundary.clone()
         dense_native = torch.zeros(n, device=env.device); reward_native = torch.zeros_like(dense_native)
+        support_steps=torch.zeros_like(dense_native);opened_native=initial['aux'][:,4].bool().clone()
         discount = 1.
         with torch.no_grad():
             for _ in range(cfg['imagination_horizon']):
@@ -100,6 +129,10 @@ def run(args):
                 action[~alive] = env.base.targets[~alive] / env.scale[env.stage[~alive]]
                 reward, success, failed, timeout, info = env.advance(action)
                 record = make_record(adapter, before, env, reward, success, failed, timeout, info)
+                s=info['state']
+                bilateral=(s['bottom_load'] > s['weight'][:,None]*s['pos'].new_tensor([.07,.10])).all(-1)
+                support_steps+=(alive & bilateral & env.opened).float()
+                opened_native|=alive & env.opened
                 cost = adapter.command(action, before['stage'])[1]
                 dense_native += discount * alive * (.1*record['dense']-cost)
                 reward_native += discount * alive * reward
@@ -118,12 +151,16 @@ def run(args):
         fit_seed=saved['report']['seed'], dataset_sha256=saved['report']['dataset_sha256'],
         model_sha256=hashlib.sha256(args.model.read_bytes()).hexdigest(), bank_sha256=receipt['bank_sha256'],
         neural_inference='Common FP32 Actor/Critic/model', object_write_attempts=len(attempted),
-        direction_definition='BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates',
+        direction_definition=('dense objective in local action-bias coordinates' if args.dense_only else
+                              'BPTT reward gradient + norm-budgeted bootstrap gradient in per-state action-bias coordinates'),
+        open_reward='geometry and predicted contact' if coefficients is not None else 'learned scalar',
+        ppo_prefix_sha256=hashlib.sha256(args.ppo_prefix.read_bytes()).hexdigest() if args.ppo_prefix else None,
+        force_readout_sha256=hashlib.sha256(args.open_calibration.read_bytes()).hexdigest() if args.open_calibration else None,
         bootstrap_gradient_scale=bootstrap_scale)
     torch.save(dict(initial={key: value.cpu() for key, value in initial.items()}, labels=labels.cpu(),
         bundle={key: value.cpu() for key, value in agent.bundle.state_dict().items()},
         dense=dense_native.cpu(), reward=reward_native.cpu(), full=full_native.cpu(),
-        boundary=boundary.cpu(), direction=direction.cpu(), dense_gradient=gd.cpu(),
+        boundary=boundary.cpu(),warm_boundary=warm_boundary.cpu(),support_steps=support_steps.cpu(),opened=opened_native.cpu(), direction=direction.cpu(), dense_gradient=gd.cpu(),
         reward_gradient=gr.cpu(), bootstrap_gradient=gv.cpu(), manifest=manifest), args.output/'raw.pt')
     atomic_json(args.output/'manifest.json', manifest)
     print('FRESH DIRECTION', args.output.name,
@@ -174,11 +211,35 @@ def summarize(args):
                 dense_plus_minus=stats((plus['dense']-minus['dense'])[mask]),
                 full_plus_change=stats((plus['full']-base['full'])[mask]),
                 full_plus_minus=stats((plus['full']-minus['full'])[mask]))
+        if 'support_steps' in plus:
+            # Include terminal trials; the cumulative return already stops at their boundary.
+            same=all(v<5e-4 for v in (*ep.values(),*em.values(),*control_errors.values()))
+            if not same: raise ValueError('Cannot compare all-start contact outcomes with mismatched starts')
+            mask=(base['labels']==1) & ~base['warm_boundary']
+            rows[1]['all_starts']=dict(dense_plus_change=stats((plus['dense']-base['dense'])[mask]),
+                dense_plus_minus=stats((plus['dense']-minus['dense'])[mask]),
+                support_step_change=stats((plus['support_steps']-base['support_steps'])[mask]),
+                open_rate_change=stats((plus['opened'].float()-base['opened'].float())[mask]))
         results.append(dict(name=name[:-5], condition=plus['manifest'],
                             initial_max_errors_plus=ep, initial_max_errors_minus=em, stages=rows))
     report = dict(protocol='Fresh independent simulator for each +/- direction; same seed, native fixtures and world IDs',
         limitation='Local per-state action-bias diagnostic, not exact Actor Adam steps or convergence. CI resamples held-out starts.',
         controls=controls, duplicate_initial_max_errors=control_errors, conditions=results)
+    if {'analytic-plus','analytic-minus','learned-plus','random-plus'} <= records.keys():
+        required=('zero1','analytic-plus','analytic-minus','learned-plus','random-plus')
+        if any(not torch.equal(records[key]['warm_boundary'],base['warm_boundary']) for key in required):
+            raise ValueError('Probe conditions differ before treatment')
+        stage=(base['labels']==1)&~base['warm_boundary']
+        plus=records['analytic-plus']
+        zero_exact=all(torch.equal(duplicate[key][stage],base[key][stage]) for key in ('dense','reward','support_steps','opened'))
+        estimates={name:stats((plus['dense']-records[other]['dense'])[stage]) for name,other in
+                   [('vs_zero','zero0'),('vs_minus','analytic-minus'),('vs_random','random-plus'),('vs_learned','learned-plus')]}
+        support=stats((plus['support_steps']-base['support_steps'])[stage])
+        passed=bool(stage.any()) and zero_exact and all(estimates[key]['ci95'][0]>0
+                   for key in ('vs_zero','vs_minus','vs_random')) and support['mean']>0
+        report['open_insert_screen']=dict(eligible=int(stage.sum()),zero_reproduced=zero_exact,
+                native_dense=estimates,supported_open_steps=support,passed=passed,
+                decision='Eligible for a controlled auxiliary policy pilot' if passed else 'Keep native PPO for policy optimization')
     temporary=args.output/'fresh-direction-report.tmp'; temporary.write_text(json.dumps(report,indent=2)+'\n')
     temporary.replace(args.output/'fresh-direction-report.json')
     print(json.dumps(dict(control_matched={k:v['matched'] for k,v in controls.items()}, conditions=len(results))), flush=True)
@@ -191,6 +252,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--model', type=Path)
     parser.add_argument('--direction', choices=('zero','random','model'), default='model')
+    parser.add_argument('--ppo-prefix',type=Path)
+    parser.add_argument('--open-calibration',type=Path)
+    parser.add_argument('--dense-only',action='store_true')
     parser.add_argument('--sign', type=int, choices=(-1,1), default=1)
     parser.add_argument('--random-index', type=int, default=0)
     parser.add_argument('--radius', type=float, default=.15)
