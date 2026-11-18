@@ -13,7 +13,7 @@ def main():
     p.add_argument('mode',choices=('probe-chain','probe-check','build-banks','check','train','evaluate'))
     preset = p.add_mutually_exclusive_group(required=True)
     preset.add_argument('--config', type=Path)
-    preset.add_argument('--task', choices=['ppo-ultra', 'ppo-ultra-bptt'], help='Use the published SideMove Joint Training PPO Ultra recipe')
+    preset.add_argument('--task', choices=['ppo-ultra', 'ppo-ultra-bptt', 'ppo-ultra-bptt-bounded'], help='Use the published SideMove Joint Training PPO Ultra recipe')
     p.add_argument('--push-starts', type=Path, help='Override the physical Push curriculum bank')
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--num-envs',type=int)
@@ -27,8 +27,10 @@ def main():
     a.output.mkdir(parents=True,exist_ok=True)
     config_path = a.config if a.config else ROOT/'configs/SideMoveJointPPOUltra.json'
     cfg = json.loads(config_path.read_text())
-    if a.task == 'ppo-ultra-bptt':
+    if a.task in ('ppo-ultra-bptt', 'ppo-ultra-bptt-bounded'):
         cfg['push_bptt'] = json.loads((ROOT/'configs/SideMovePushBPTT.json').read_text())
+        if a.task == 'ppo-ultra-bptt-bounded':
+            cfg['push_bptt'].update(acceptance='bounded_trial', increment_kl=.0005)
     if a.push_starts is None and cfg.get('push_starts_path'):
         a.push_starts = ROOT/cfg['push_starts_path']
     if cfg.get('push_starts_path') and a.mode == 'train':

@@ -94,3 +94,11 @@ def test_candidate_without_native_evidence_restores_actor_and_leaves_ppo_rng_alo
     assert report['reason'] == 'native_gate' and report['native_lcb_vs_ppo'] == 0.
     assert all(torch.equal(v, p) for v, p in zip(before, policy.actor.parameters()))
     assert torch.equal(torch.get_rng_state(), rng)
+
+
+def test_bounded_arm_exposes_uncertain_directions_to_a_paired_physical_test():
+    from ar5.tasks.side_move.joint.push_bptt import direction_supported
+    assert direction_supported('bounded_trial', -.003, -.001, .002)
+    assert not direction_supported('superiority', -.003, -.001, .002)
+    assert not direction_supported('bounded_trial', -.004, -.001, -.0001)
+    assert not direction_supported('bounded_trial', None, None, None)

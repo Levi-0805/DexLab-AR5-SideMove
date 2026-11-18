@@ -98,6 +98,18 @@ def lower_bound(difference, world, count):
     return float(means.mean() - 1.96*means.std()/math.sqrt(len(means)))
 
 
+def direction_supported(mode, lower_ppo, lower_random, upper_ppo):
+    if lower_ppo is None or lower_random is None or upper_ppo is None:
+        return False
+    if mode == 'superiority':
+        return min(lower_ppo, lower_random) > 0
+    if mode == 'bounded_trial':
+        # The paired native skill/chain evaluations are the efficacy test.
+        # Veto a direction with clear native surrogate harm even at this small KL.
+        return upper_ppo >= 0
+    raise ValueError(f'Unknown BPTT acceptance mode {mode}')
+
+
 class PushBPTT:
     def __init__(self, policy, env, cfg, seed):
         self.cfg, self.policy = cfg, policy
@@ -244,9 +256,14 @@ class PushBPTT:
                 increment = float(.5*((mean-base_mean)/sigma).square().sum(-1).mean())
                 vs_base = lower_bound(candidate-base, ids % n, n)
                 vs_random = lower_bound(candidate-random_score, ids % n, n)
-                accepted = (vs_base is not None and vs_random is not None and min(vs_base, vs_random)>0
-                            and .5*increment <= random_kl <= 2*increment
-                            and float(kl)<=2*ppo_cfg['target_kl'] and increment<=2*cfg['increment_kl'])
+                upper_base = lower_bound(base-candidate, ids % n, n)
+                if upper_base is not None:
+                    upper_base = -upper_base
+                mode = cfg.get('acceptance', 'superiority')
+                supported = direction_supported(mode, vs_base, vs_random, upper_base)
+                trusted = (0 < increment <= 2*cfg['increment_kl'] and .5*increment <= random_kl <= 2*increment
+                           and float(kl) <= 2*ppo_cfg['target_kl'])
+                accepted = supported and trusted
             finally:
                 if not accepted:
                     for p, original in zip(params, initial):
@@ -255,7 +272,8 @@ class PushBPTT:
         return dict(report, trials=self.trials, accepted=self.accepted, applied=accepted,
                     reason='accepted' if accepted else 'native_gate', imagined_return=float(objective.detach()),
                     gradient_norm=float(norm), gate_rows=len(ids), gate_worlds=len((ids%n).unique()),
-                    native_lcb_vs_ppo=vs_base, native_lcb_vs_random=vs_random,
+                    acceptance=mode, passes_superiority=direction_supported('superiority', vs_base, vs_random, upper_base),
+                    native_lcb_vs_ppo=vs_base, native_ucb_vs_ppo=upper_base, native_lcb_vs_random=vs_random,
                     incremental_kl=increment, random_incremental_kl=random_kl, behavior_kl=float(kl))
 
     def state_dict(self):

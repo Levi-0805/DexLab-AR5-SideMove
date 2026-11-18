@@ -32,3 +32,15 @@ python scripts/side_move/compare_ppo_ultra.py --control outputs/sidemove/ultra-c
 On November 18 the PPO control and the BPTT run each collected 6,291,456 native transitions through update 24. The control took 368.27 learner seconds and the BPTT run took 370.04 seconds, a 0.48% increase in this single timed pair. The four initial policy hashes also matched the 4070 Ti SUPER reference. On the 4090 the first native rollout produced the same stage sample counts and reward means across both arms.
 
 After 576 model optimizer steps, the six-control validation loss was 0.193 against 0.638 for a constant-state prediction. All 11 proposed actor steps through U24 fell short of the native acceptance criteria. All 92 policy-bundle tensors across the four skills were bit-identical between the two snapshots. The ongoing full-chain comparison measures whether accepted updates later reduce the time to the same success rate. [Measured U24 tensor and gate results](../../../../reports/SideMovePPOUltra4090/paired-u24.json)
+
+## Bounded BPTT treatment on the 4090
+
+Through U100 the superiority-screened arm fitted the model 2,400 times and accepted zero of 49 proposed actor updates. Its U100 checkpoint represents 26,214,400 native transitions. A second cold-start treatment measures the effect of actually using the model gradient under a smaller trust region.
+
+```bash
+python scripts/side_move/joint.py train --task ppo-ultra-bptt-bounded --headless --output outputs/sidemove/ultra-bounded
+```
+
+The model, six-step analytic return, seed and native PPO recipe are identical. The trial targets incremental KL 0.0005 per proposal and limits the measured increment to 0.001. The absolute behavior KL ceiling stays at 0.05. Model validation, world separation and matched-scale random diagnostics also apply. The trial vetoes an update when the upper end of the world-clustered interval for its native surrogate difference against PPO is below zero. Each record includes both bounds, acceptance mode, and whether the stricter superiority criterion would also have passed. A confidence interval spanning zero represents uncertainty. Independent frozen skill and chain scores determine whether this experimental treatment accelerates learning.
+
+The 4090 runs the bounded arm followed by a full pure PPO arm. Use the comparison command above with `--bptt outputs/sidemove/ultra-bounded` for this pair.
