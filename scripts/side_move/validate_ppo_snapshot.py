@@ -36,7 +36,7 @@ def validate(args):
     bundle.load_state_dict(snap['model'])
     chain = args.kind == 'chain'
     result,_ = evaluate(env,bundle,payload,cfg['seed']+(200000 if chain else 100000),chain,stochastic=args.kind=='noisy')
-    result.update(iteration=snap['iteration'],samples=snap['samples'],learner_elapsed=snap['elapsed'],
+    result.update(iteration=snap['iteration'],samples=snap['samples'],learner_elapsed=snap.get('elapsed', 0.),
                   bank_sha256=receipt['bank_sha256'],gpu=torch.cuda.get_device_name(),
                   snapshot_sha256=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest())
     atomic_json(args.output,result)

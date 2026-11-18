@@ -7,6 +7,8 @@ recipes and archived results below provide its baseline.
 
 The [November 18 PPO and world-model experiment](../../../reports/SideMoveJointPPORepair/README.md) tracks curriculum training, compact-input controls and native Open/Insert gradient checks.
 
+[PPO Ultra](PPOUltra/README.md) trains the four SideHold-v2 policies from scratch with the published Push curriculum and asynchronous held-out evaluation.
+
 ## Current deployment and frozen BBC
 
 The current RTX 4090 deployment is [SideHold v2](SideHold-v2/README.md), with palm **or spatially verified thumb side contact** and a 3 s holding window requiring at least 95% valid samples and no contact gap longer than 100 ms. The historical strict-palm experiment below remains documented separately. A [fresh random-weight replication](SideHold-v2/RandomInitialization/README.md) runs independently on the RTX 4070 Ti SUPER.

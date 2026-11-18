@@ -4,25 +4,43 @@ import json
 import os
 from pathlib import Path
 import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('mode',choices=('probe-chain','probe-check','build-banks','check','train','evaluate'))
-    p.add_argument('--config',type=Path,required=True)
+    preset = p.add_mutually_exclusive_group(required=True)
+    preset.add_argument('--config', type=Path)
+    preset.add_argument('--task', choices=['ppo-ultra'], help='Use the published SideMove Joint Training PPO Ultra recipe')
+    p.add_argument('--push-starts', type=Path, help='Override the physical Push curriculum bank')
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--num-envs',type=int)
     p.add_argument('--updates',type=int)
     p.add_argument('--checkpoint',type=Path)
-    p.add_argument('--push-starts',type=Path,help='Qualified training-only Push/Receive snapshots')
     p.add_argument('--fork-from',type=Path,help='New side-hold experiment: retain Stage1-3, initialize Stage4 anew.')
     from isaaclab.app import AppLauncher
     AppLauncher.add_app_launcher_args(p)
     a=p.parse_args()
     if a.fork_from and (a.checkpoint or a.mode!='train'):p.error('--fork-from is for a new training run, without --checkpoint')
     a.output.mkdir(parents=True,exist_ok=True)
-    cfg=json.loads(a.config.read_text());app=AppLauncher(a);status=0
+    config_path = a.config if a.config else ROOT/'configs/SideMoveJointPPOUltra.json'
+    cfg = json.loads(config_path.read_text())
+    if a.push_starts is None and cfg.get('push_starts_path'):
+        a.push_starts = ROOT/cfg['push_starts_path']
+    if cfg.get('push_starts_path') and a.mode == 'train':
+        import fcntl
+        lock = (a.output/'.learner.lock').open('a')
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            p.error('A learner is already using this output directory')
+        if (a.output/'manifest.json').exists() and not a.checkpoint:
+            p.error('Choose a fresh --output or supply --checkpoint to resume')
+        if a.fork_from:
+            p.error('PPO Ultra starts with four random policies')
+    app=AppLauncher(a);status=0
     try:
         if a.mode in ('probe-chain','probe-check','build-banks'):
             from ar5.tasks.side_move.joint.bootstrap import probe_chain,probe_check,build

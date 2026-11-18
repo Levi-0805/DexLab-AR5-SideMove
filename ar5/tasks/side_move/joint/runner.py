@@ -107,7 +107,7 @@ def check(env,bundle,ppo,payload,output):
 
 def run(args,cfg):
     torch.set_num_threads(4);torch.manual_seed(cfg['seed']);torch.cuda.manual_seed_all(cfg['seed'])
-    n=args.num_envs or cfg['num_envs'];payload,receipt=load_banks(cfg['bank_path'])
+    n=args.num_envs or cfg['num_envs'];payload,receipt=load_banks(ROOT/cfg['bank_path'])
     bank=ResetBank(payload['seeds'],payload['groups'],seed=cfg['seed'])
     if cfg['recipe']!=payload['recipe']:raise ValueError('Training recipe and reset bank differ')
     env=JointEnv(n,args.device,cfg['seed'],bank,holding_ready=payload.get('holding_ready'))
@@ -174,6 +174,7 @@ def run(args,cfg):
         skill,_=evaluate(env,bundle,payload,cfg['seed']+100000)
         chain,_=evaluate(env,bundle,payload,cfg['seed']+200000,chain=True)
         atomic_json(args.output/'evaluation.json',dict(skills=skill,full_chain=chain));print('JOINT EVAL',json.dumps(dict(skills=skill,full_chain=chain)),flush=True);return
+    (args.output/'exit.json').unlink(missing_ok=True)
     obs=env.reset(None if args.checkpoint else cfg['seed'])
     if not args.checkpoint:
         for k,p in enumerate(bundle.policies):
@@ -272,6 +273,14 @@ def run(args,cfg):
                 ranking=score(report)
                 if ranking>best:best=ranking;checkpoint('best.pt');atomic_json(args.output/'best.json',dict(iteration=iteration,**report))
                 print('JOINT EVAL',iteration,json.dumps(report),flush=True)
+            threshold = cfg.get('stop_chain_rate')
+            marker = args.output/'first-chain-99.json'
+            if external and threshold is not None and marker.is_file():
+                measured = json.loads(marker.read_text())
+                if (measured['bank_sha256'] == receipt['bank_sha256'] and measured['iteration'] <= iteration
+                        and measured['candidates'] == 256 and measured['success_rate'] >= threshold):
+                    print('Held-out chain target reached at snapshot', measured['iteration'], flush=True)
+                    stopping = True
             minimum=cfg.get('min_free_gpu_gb',2.)
             if torch.cuda.mem_get_info()[0]<minimum*1024**3:
                 stopping=True;print(f'Own joint learner stopping below {minimum} GiB free VRAM',flush=True)
