@@ -1,5 +1,7 @@
 # DexLab-AR5
 
+The 4090 [PPO Ultra and Push BPTT experiment](tasks/SideMove/JointTraining/SuperMimic/PPO_ULTRA_BPTT.md) uses `scripts/side_move/joint.py train --task ppo-ultra-bptt-bounded`. The paired baseline is `--task ppo-ultra`.
+
 On branch `super`, [SideMove / Joint Training](tasks/SideMove/JointTraining/SuperMimic/README.md)
 supports SuperMimic-style world-model analytic gradients and compact per-skill
 Actor inputs. Per-skill models use `configs/SideMoveJointSuperMimicTaskModels.json`;

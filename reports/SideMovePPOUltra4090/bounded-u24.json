@@ -1,0 +1,128 @@
+{
+  "iteration": 24,
+  "arms": {
+    "ppo-timing": {
+      "samples": 6291456,
+      "learner_seconds": 368.2664227485657,
+      "median_update_seconds": 15.136751651763916,
+      "snapshot_sha256": "1308c956c2f9f1cb1b1d3234774ddb4638c8ef026d9a482026846f72ce1af591",
+      "native_skills": {
+        "push_receive": {
+          "successes": 0,
+          "candidates": 512,
+          "mean_max_progress": 0.09199739247560501
+        },
+        "open_insert": {
+          "successes": 0,
+          "candidates": 512,
+          "mean_max_progress": 0.1142299622297287
+        },
+        "lift": {
+          "successes": 0,
+          "candidates": 512,
+          "mean_max_progress": 0.5351133942604065
+        },
+        "hold": {
+          "successes": 452,
+          "candidates": 512,
+          "mean_max_progress": 0.9988827705383301
+        }
+      },
+      "native_chain": {
+        "successes": 0,
+        "candidates": 256,
+        "stage_completions": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "object_write_attempts": 0
+      }
+    },
+    "bounded": {
+      "samples": 6291456,
+      "learner_seconds": 367.93790435791016,
+      "median_update_seconds": 15.332394480705261,
+      "trials": 11,
+      "applied": 7,
+      "passed_superiority": 1,
+      "applied_updates": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        18,
+        20
+      ],
+      "model_steps": 576,
+      "snapshot_sha256": "a85c6f9b157ff3f3d9caaa0cdf164aadb56f897043cc9bbd78fb1b4c74a0aa85",
+      "native_skills": {
+        "push_receive": {
+          "successes": 0,
+          "candidates": 512,
+          "mean_max_progress": 0.09691992402076721
+        },
+        "open_insert": {
+          "successes": 0,
+          "candidates": 512,
+          "mean_max_progress": 0.10966718941926956
+        },
+        "lift": {
+          "successes": 0,
+          "candidates": 512,
+          "mean_max_progress": 0.4875718951225281
+        },
+        "hold": {
+          "successes": 452,
+          "candidates": 512,
+          "mean_max_progress": 0.9988906383514404
+        }
+      },
+      "native_chain": {
+        "successes": 0,
+        "candidates": 256,
+        "stage_completions": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "object_write_attempts": 0
+      }
+    }
+  },
+  "actor_weights_by_stage": {
+    "0": {
+      "actor_tensors": 8,
+      "identical": false,
+      "max_abs": 0.013471782207489014,
+      "rms": 0.002143101499023584
+    },
+    "1": {
+      "actor_tensors": 8,
+      "identical": false,
+      "max_abs": 0.0092991404235363,
+      "rms": 0.001420114936472898
+    },
+    "2": {
+      "actor_tensors": 8,
+      "identical": false,
+      "max_abs": 0.008235421031713486,
+      "rms": 0.001071700399157848
+    },
+    "3": {
+      "actor_tensors": 8,
+      "identical": false,
+      "max_abs": 0.00037688064549001865,
+      "rms": 1.4608829790466599e-05
+    }
+  },
+  "seed": 20261116,
+  "train_gpu": "RTX 4090",
+  "evaluation_gpu": "RTX 5060 Ti",
+  "control_commit": "3f4f85fd8bfa31df8d17c8ee25ddfc0c950f3e08",
+  "bounded_commit": "9b61eb04ef37e836ef77a58a7224cb2928e7b420",
+  "shared_push_bank_sha256": "647f1feed56e85043a2211ca75d1d906ac791f52a8941a04abeeab48603a3df3"
+}
