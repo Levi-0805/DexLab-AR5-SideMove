@@ -154,8 +154,11 @@ def run(args,cfg):
         if saved['manifest']['recipe']!=cfg['recipe'] or saved['manifest']['bank_sha256']!=receipt['bank_sha256']:
             raise ValueError('Checkpoint recipe/bank differs')
         if args.mode=='train' and saved['manifest']['source_sha256']!=hashes:raise ValueError('Changed source requires a fresh learner')
-        if args.mode=='train' and (saved['manifest'].get('push_starts_sha256')!=curriculum_hash or saved['manifest']['config']!=cfg):
-            raise ValueError('Resume requires the same curriculum and configuration')
+        old=saved['manifest']
+        if args.mode=='train' and (old.get('push_starts_sha256')!=curriculum_hash or
+                old['config'].get('push_start_fraction',0)!=cfg.get('push_start_fraction',0) or
+                old.get('compact_actor',False)!=compact_actor):
+            raise ValueError('Resume requires the same curriculum and actor inputs')
         bundle.load_state_dict(saved['model']);ppo.load_state_dict(saved['ppo'])
         iteration=saved['iteration'];samples=saved['samples']
         migration=saved['manifest'].get('migration')
