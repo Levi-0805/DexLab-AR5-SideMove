@@ -135,7 +135,7 @@ def command_limit_cost(excess_rad):
     return .002*torch.where(x<1.,.5*x.square(),x-.5).sum(-1)
 
 
-def reward_v7(s, joint_velocity, success, failed):
+def continuous_reward_v7(s, joint_velocity):
     """Three direct task terms: pose progress, true role contact, endpoint hold.
 
     No potential, approach, palm orientation, action slew or progress difference
@@ -159,19 +159,24 @@ def reward_v7(s, joint_velocity, success, failed):
     velocity_cost = realized_velocity_cost(s,joint_velocity)
     limit_cost = command_limit_cost(s['command_limit_excess'])
     penalty = collision_cost+velocity_cost+limit_cost
-    result = dense-penalty-.006+40.*success.float()-3.*failed.float()
+    result = dense-penalty-.006
     zero = torch.zeros_like(progress)
     terms = dict(progress=progress,potential=zero,movement=zero,pose=pose,goal_progress=goal_progress,
         push=push,receive=receive,pose_reward=pose_reward,left_contact_reward=left_reward,
         right_contact_reward=right_reward,hold_reward=hold_reward,dense=dense,
         penalty=penalty,collision_cost=collision_cost,velocity_cost=velocity_cost,limit_cost=limit_cost,
         right_load_fraction=s['bottom_load'][:,1]/s['weight'],left_push_N=s['left_push'],
-        right_opposing_N=s['right_block'],
         command_clip_fraction=(s['command_limit_excess']>1e-6).float().mean(-1),
         right_wrist_clip_fraction=(s['command_limit_excess'][:,18]>1e-6).float(),
-        right_wrist_excess_rad=s['command_limit_excess'][:,18],
-        left_arm_margin_rad=s['arm_margin_min'][:,0],right_arm_margin_rad=s['arm_margin_min'][:,1])
+        right_wrist_excess_rad=s['command_limit_excess'][:,18])
     return result,terms
+
+
+def reward_v7(s, joint_velocity, success, failed):
+    result, terms = continuous_reward_v7(s, joint_velocity)
+    terms.update(right_opposing_N=s['right_block'], left_arm_margin_rad=s['arm_margin_min'][:,0],
+                 right_arm_margin_rad=s['arm_margin_min'][:,1])
+    return result + 40.*success.float() - 3.*failed.float(), terms
 
 
 def reward_v6(s, target_delta_rad, joint_velocity, success, failed, previous_potential):

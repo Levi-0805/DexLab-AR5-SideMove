@@ -1,5 +1,8 @@
 # SideMove Joint Training with analytic world-model gradients
 
+[PPO Ultra with Push BPTT](PPO_ULTRA_BPTT.md) tests a short analytic actor update against the published PPO curriculum on the RTX 4090.
+
+
 The `super` branch supports shared and per-skill differentiable world models.
 `SideMoveJointSuperMimicTaskModels.json` gives each of the four skills its own
 complete model, normalizers and optimizer; `SideMoveJointSuperMimicSharedBalanced.json`

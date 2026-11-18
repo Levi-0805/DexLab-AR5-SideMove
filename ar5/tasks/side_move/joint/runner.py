@@ -37,7 +37,7 @@ def load_banks(path):
     return p,receipt
 
 
-def collect(env,bundle,ppo,obs,horizon):
+def collect(env,bundle,ppo,obs,horizon,collect_push_context=False):
     keys=('obs','action','logp','value','mean','sigma','factor','raw_reward','reward','boundary')
     records={key:[] for key in keys};terms={}
     factor=env.noise_factor()
@@ -45,6 +45,9 @@ def collect(env,bundle,ppo,obs,horizon):
         action,lp,value,mean,sigma=bundle.act(obs,factor)
         stage=obs[:,-4:].argmax(-1)
         next_obs,reward,boundary,info=env.step(action,with_noise_factor=True)
+        if collect_push_context:
+            state = info['state']
+            records.setdefault('push_context', []).append(torch.cat((state['weight'][:, None], state['contact_speed']), dim=1).detach())
         scaled=(reward/ppo.reward_second[stage].sqrt().clamp_min(.5)).clamp(-80,80)
         values=(obs,action,lp,value,mean,sigma,factor,reward,scaled,boundary)
         for key,v in zip(keys,values):records[key].append(v.detach())
@@ -125,6 +128,12 @@ def run(args,cfg):
         env.push_starts=PushStarts(torch.load(args.push_starts,map_location='cpu',weights_only=False),
                                    cfg['push_start_fraction'],receipt['bank_sha256'])
     ppo=IndependentPPO(bundle,cfg)
+    auxiliary = None
+    if cfg.get('push_bptt') and args.mode == 'train':
+        if compact_actor or not env.side_hold:
+            raise ValueError('Push BPTT requires the native 165-input SideHold-v2 policy')
+        from .push_bptt import PushBPTT
+        auxiliary = PushBPTT(bundle.policies[0], env, cfg['push_bptt'], cfg['seed'])
     source=sorted((ROOT/'ar5').rglob('*.py'))+[ROOT/'scripts/side_move/joint.py',ROOT/'assets/AR5/joint_config.json',ROOT/'configs/SidePivotKinematics.json']
     hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in source}
     manifest=dict(recipe=cfg['recipe'],config=cfg,source_sha256=hashes,bank_sha256=receipt['bank_sha256'],
@@ -157,9 +166,11 @@ def run(args,cfg):
         old=saved['manifest']
         if args.mode=='train' and (old.get('push_starts_sha256')!=curriculum_hash or
                 old['config'].get('push_start_fraction',0)!=cfg.get('push_start_fraction',0) or
-                old.get('compact_actor',False)!=compact_actor):
+                old.get('compact_actor',False)!=compact_actor or old['config'].get('push_bptt')!=cfg.get('push_bptt')):
             raise ValueError('Resume requires the same curriculum and actor inputs')
         bundle.load_state_dict(saved['model']);ppo.load_state_dict(saved['ppo'])
+        if auxiliary is not None:
+            auxiliary.load_state_dict(saved['push_bptt'])
         iteration=saved['iteration'];samples=saved['samples']
         migration=saved['manifest'].get('migration')
         if migration:
@@ -185,8 +196,12 @@ def run(args,cfg):
         stopping=True
     signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
     def checkpoint(name):
-        save(args.output/name,dict(model=bundle.state_dict(),ppo=ppo.state_dict(),bank=bank.state_dict(),
-            iteration=iteration,samples=samples,manifest=manifest,rng=torch.get_rng_state(),cuda_rng=torch.cuda.get_rng_state_all()))
+        state = dict(model=bundle.state_dict(), ppo=ppo.state_dict(), bank=bank.state_dict(),
+                     iteration=iteration, samples=samples, manifest=manifest,
+                     rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state_all())
+        if auxiliary is not None:
+            state['push_bptt'] = auxiliary.state_dict()
+        save(args.output/name, state)
     checkpoint('initial.pt' if not args.checkpoint else 'resumed.pt')
     atomic_json(args.output/'fresh-start-proof.json',dict(checkpoint=str(args.checkpoint) if args.checkpoint else None,
         iteration=iteration,samples=samples,actor_optimizer_states=[len(o.state) for o in ppo.actor_opts],
@@ -200,8 +215,9 @@ def run(args,cfg):
         best=score(json.loads((args.output/'best.json').read_text()))
     try:
         while iteration<(args.updates or cfg['updates']) and not stopping:
-            start=time.time();obs,batch,terms,info,error=collect(env,bundle,ppo,obs,cfg['horizon'])
+            start=time.time();obs,batch,terms,info,error=collect(env,bundle,ppo,obs,cfg['horizon'],auxiliary is not None)
             stats=ppo.update(batch);iteration+=1;samples+=n*cfg['horizon']
+            aux_stats = auxiliary.update(batch, iteration, cfg) if auxiliary is not None else None
             for row in env.completed:
                 recent.extend(zip(row['stage'].tolist(),row['success'].tolist(),row['source'].tolist(),row['group'].tolist()))
             env.completed.clear();recent=recent[-32768:]
@@ -230,6 +246,11 @@ def run(args,cfg):
                 stages=groups,bank=bank.stats(),reward_terms=terms_out,critic_storage_max_error=error,
                 full_chain_training_attempts=env.chain_attempts,full_chain_training_successes=env.chain_successes,
                 gpu_allocated_mb=torch.cuda.memory_allocated()/2**20,gpu_free_mb=torch.cuda.mem_get_info()[0]/2**20)
+            if aux_stats is not None:
+                record['push_bptt'] = aux_stats
+                for name, value in aux_stats.items():
+                    if isinstance(value, (int, float)):
+                        writer.add_scalar(f'push_bptt/{name}', value, iteration)
             atomic_json(args.output/'status.json',record)
             with (args.output/'metrics.jsonl').open('a') as f:f.write(json.dumps(record)+'\n')
             for k,row in groups.items():
@@ -250,7 +271,8 @@ def run(args,cfg):
                         observation_dim=env.observation_dim,compact_actor=compact_actor,ready=env.ready[k],scale=env.scale[k],initial_std=env.initial_std[k],noise_ceiling_factor=p.noise_ceiling_factor))
             due=cfg['eval_every'] and iteration%cfg['eval_every']==0
             external=cfg.get('external_evaluation',False)
-            if external and (due or iteration==1):
+            extra_snapshot = auxiliary is not None and iteration in cfg['push_bptt'].get('comparison_updates', [])
+            if external and (due or iteration==1 or extra_snapshot):
                 queue=args.output/'evaluation-queue'
                 queue.mkdir(exist_ok=True)
                 save(queue/f'policy-{iteration}.pt',dict(model=bundle.state_dict(),iteration=iteration,

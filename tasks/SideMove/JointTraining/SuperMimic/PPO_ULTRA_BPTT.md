@@ -1,0 +1,28 @@
+# PPO Ultra with Push world-model gradients
+
+This experiment tests whether a short world-model update accelerates the Push/Receive bottleneck in the four-policy SideMove joint task. Start both arms from scratch with the same physical curriculum, 4,096 environments, seed, PPO updates and 165-input policies.
+
+```bash
+python scripts/side_move/joint.py train --task ppo-ultra-bptt --headless --output outputs/sidemove/ultra-bptt
+python scripts/side_move/evaluate_ppo_queue.py --run outputs/sidemove/ultra-bptt
+```
+
+Run the second command from the evaluation GPU with access to the training directory. For the control, run the same commands with `--task ppo-ultra` and a new output directory. Evaluation consumes the same frozen native starts. The primary endpoint is learner wall time and actual transitions to the first deterministic full-chain score of at least 99% on 256 starts. Also compare time to first successful Push and scores at equal transitions. A 24-update timing pilot measures the per-update overhead on the same device. The treatment exports an extra snapshot at that update.
+
+## Training
+
+A Push-specific residual model learns the changing coordinates of the native observation and both contact-point speeds from consecutive on-policy transitions. It receives the executed joint command through the servo error and the measured object weight. Table and stage-entry coordinates stay fixed in imagination, with exact updates for commanded targets, time and process latches. Training draws three-step windows and excludes every boundary and the final rollout row without a successor. The model fits for 24 minibatches of 512 windows per PPO update.
+
+Every second update after warmup, the current Push actor is unrolled through six differentiable control steps (120 ms). The objective sums the native nonterminal R7 reward, including pose, left push, right underside support, stable endpoint, collision, velocity and command-limit terms. Model parameters are frozen during BPTT. Native PhysX supplies all PPO rewards, terminal bonuses, dwell and full-chain outcomes.
+
+One fifth of world indices supply validation data only for the auxiliary procedure. PPO still uses its usual rollout. A proposal requires lower six-step prediction error than constant-state prediction and observed nonterminal reward reconstruction MAE below 0.002. The actor direction is scaled to a target incremental Gaussian KL of 0.002 on model-training worlds. On separate validation worlds its clipped native GAE surrogate must improve over the post-PPO actor and a comparable-KL random direction, with both world-clustered 1.96-standard-error lower bounds above zero. The old-behavior and incremental KL ceilings are 0.05 and 0.004. A rejected proposal restores the actor exactly. This surrogate screens a local direction on training data. Independent skill and chain evaluations measure policy performance.
+
+`status.json` and `metrics.jsonl` include a `push_bptt` object with windows, predictive loss, persistence loss, native reward reconstruction, cumulative trials and accepted updates. Trial records also include both lower bounds, the incremental KLs and the behavior KL. The full training checkpoint stores the auxiliary model, optimizer, private random generator and counters. The evaluator uses only the four PPO policies.
+
+[Model and gate settings](../../../../configs/SideMovePushBPTT.json) · [PPO Ultra recipe](../PPOUltra/README.md)
+
+Once both arms have metrics and initialization receipts, the following command checks baseline configuration, starting-policy hashes, GPU, bank, evaluation seeds and sample counts. It publishes a time ratio for each milestone when both arms have reached it.
+
+```bash
+python scripts/side_move/compare_ppo_ultra.py --control outputs/sidemove/ultra-control --bptt outputs/sidemove/ultra-bptt --output comparison.json
+```
