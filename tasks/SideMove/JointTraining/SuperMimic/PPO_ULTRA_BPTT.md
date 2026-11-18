@@ -26,3 +26,9 @@ Once both arms have metrics and initialization receipts, the following command c
 ```bash
 python scripts/side_move/compare_ppo_ultra.py --control outputs/sidemove/ultra-control --bptt outputs/sidemove/ultra-bptt --output comparison.json
 ```
+
+## RTX 4090 paired startup
+
+On November 18 the PPO control and the BPTT run each collected 6,291,456 native transitions through update 24. The control took 368.27 learner seconds and the BPTT run took 370.04 seconds, a 0.48% increase in this single timed pair. The four initial policy hashes also matched the 4070 Ti SUPER reference. On the 4090 the first native rollout produced the same stage sample counts and reward means across both arms.
+
+After 576 model optimizer steps, the six-control validation loss was 0.193 against 0.638 for a constant-state prediction. All 11 proposed actor steps through U24 fell short of the native acceptance criteria. All 92 policy-bundle tensors across the four skills were bit-identical between the two snapshots. The ongoing full-chain comparison measures whether accepted updates later reduce the time to the same success rate. [Measured U24 tensor and gate results](../../../../reports/SideMovePPOUltra4090/paired-u24.json)
