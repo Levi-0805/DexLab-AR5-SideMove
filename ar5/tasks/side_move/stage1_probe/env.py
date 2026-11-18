@@ -207,10 +207,10 @@ class Stage1Env:
             self.robot.set_joint_effort_target(gravity_feedforward(gravity,self.robot.joint_names,self.ids,JOINTS['mimic_joints']))
             self.scene.write_data_to_sim(); self.sim.step(render=False); self.scene.update(self.physics_dt)
 
-    def state(self):
+    def state(self, contacts=None):
         pos = self.box.data.root_pos_w-self.scene.env_origins
         R = matrix_from_quat(self.box.data.root_quat_w)
-        p,f = contact_points(self.scene['box_contact'],self.num_envs,self.physics_dt)
+        p,f = contacts if contacts is not None else contact_points(self.scene['box_contact'],self.num_envs,self.physics_dt)
         local = torch.einsum('nfwi,nij->nfwj',p-self.box.data.root_pos_w[:,None,None],R)
         fl = torch.einsum('nfwi,nij->nfwj',f,R)
         bottom = ((local[...,2]+.0625).abs()<.014) & (local[...,0].abs()<.185) & (local[...,1].abs()<.333)

@@ -12,6 +12,7 @@ Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous 
 | [SideMove / Stage3 Probe](tasks/SideMove/Stage3Probe/README.md) | Archived V1 U500 lift with palm-or-thumb side support | `scripts/side_move/stage3_probe_v1_side.py` |
 | [SideMove / Stage4 Probe](tasks/SideMove/Stage4Probe/README.md) | Archived U400 policy; complete 3-second holding on two independent fresh-DR tests | `scripts/side_move/stage4_probe.py` |
 | [SideMove / Joint Training](tasks/SideMove/JointTraining/README.md) | Four independent LHTB-style PPO learners, online reset banks and physical rule handoffs; training on 4070 | `scripts/side_move/joint.py` |
+| [SideMove / Joint Training PPO Ultra](tasks/SideMove/JointTraining/PPOUltra/README.md) | Physical Push curriculum and asynchronous native evaluation | `scripts/side_move/joint.py train --task ppo-ultra` |
 | [SideMove Reference](tasks/SideMove/Reference/README.md) | Physical rule controller demonstrating the full three-stage route | `scripts/side_pivot_reference.py` |
 
 Each probe is an independent experiment. Stage1 uses one fixed reward recipe and ordinary PPO from random network weights. The local experimental fast variant is separate from this published 50 Hz R7 recipe.

@@ -40,17 +40,18 @@ def load_banks(path):
 def collect(env,bundle,ppo,obs,horizon):
     keys=('obs','action','logp','value','mean','sigma','factor','raw_reward','reward','boundary')
     records={key:[] for key in keys};terms={}
+    factor=env.noise_factor()
     for _ in range(horizon):
-        factor=env.noise_factor()
         action,lp,value,mean,sigma=bundle.act(obs,factor)
         stage=obs[:,-4:].argmax(-1)
-        next_obs,reward,boundary,info=env.step(action)
+        next_obs,reward,boundary,info=env.step(action,with_noise_factor=True)
         scaled=(reward/ppo.reward_second[stage].sqrt().clamp_min(.5)).clamp(-80,80)
         values=(obs,action,lp,value,mean,sigma,factor,reward,scaled,boundary)
         for key,v in zip(keys,values):records[key].append(v.detach())
         for k,group in info['terms'].items():
             for name,stats in group.items():terms.setdefault((k,name),[]).append(stats)
         obs=next_obs
+        factor=info['next_noise_factor']
     data={key:torch.stack(v) for key,v in records.items()}
     with torch.no_grad():
         advantage,returns=gae(data['reward'],data['value'],data['boundary'],bundle.value(obs))
@@ -99,19 +100,28 @@ def check(env,bundle,ppo,payload,output):
 
 def run(args,cfg):
     torch.set_num_threads(4);torch.manual_seed(cfg['seed']);torch.cuda.manual_seed_all(cfg['seed'])
-    n=args.num_envs or cfg['num_envs'];payload,receipt=load_banks(cfg['bank_path'])
+    n=args.num_envs or cfg['num_envs'];payload,receipt=load_banks(ROOT/cfg['bank_path'])
     bank=ResetBank(payload['seeds'],payload['groups'],seed=cfg['seed'])
     if cfg['recipe']!=payload['recipe']:raise ValueError('Training recipe and reset bank differ')
     env=JointEnv(n,args.device,cfg['seed'],bank,holding_ready=payload.get('holding_ready'))
     if env.base.robot.joint_names!=payload['joint_names']:raise ValueError('Robot joint order differs from seed states')
     bundle=IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std,cfg['seed']).to(env.device)
+    curriculum_hash=None
+    if cfg.get('push_start_fraction') and args.mode!='evaluate':
+        from .curriculum import PushStarts
+        if not args.push_starts: raise ValueError('Supply --push-starts for the curriculum configuration')
+        curriculum_hash=hashlib.sha256(args.push_starts.read_bytes()).hexdigest()
+        receipt_path=args.push_starts.with_suffix('.json')
+        if json.loads(receipt_path.read_text())['sha256']!=curriculum_hash: raise ValueError('Push bank checksum mismatch')
+        env.push_starts=PushStarts(torch.load(args.push_starts,map_location='cpu',weights_only=False),
+                                   cfg['push_start_fraction'],receipt['bank_sha256'])
     ppo=IndependentPPO(bundle,cfg)
     source=sorted((ROOT/'ar5').rglob('*.py'))+[ROOT/'scripts/side_move/joint.py',ROOT/'assets/AR5/joint_config.json',ROOT/'configs/SidePivotKinematics.json']
     hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in source}
     manifest=dict(recipe=cfg['recipe'],config=cfg,source_sha256=hashes,bank_sha256=receipt['bank_sha256'],
         num_envs=n,observation_dim=env.observation_dim,actions=26,stage_names=STAGE_NAMES,
         actor_hidden=[512,256,128],critic_hidden=[512,256,128],private_policies=4,adam_optimizers=8,
-        onehot_in_actor_and_critic=True,physics_hz=300,control_hz=50,
+        onehot_in_actor_and_critic=True,push_starts_sha256=curriculum_hash,physics_hz=300,control_hz=50,
         action_mapping='clamp(action * per-stage scale, native joint limits), absolute from robot zero',
         ready=env.ready.tolist(),action_scale=env.scale.tolist(),initial_std_rad=(env.initial_std*env.scale).tolist(),
         strict_stage4_palms=not env.side_hold,holding_contract=holding.CONTRACT if env.side_hold else None,
@@ -134,6 +144,10 @@ def run(args,cfg):
         if saved['manifest']['recipe']!=cfg['recipe'] or saved['manifest']['bank_sha256']!=receipt['bank_sha256']:
             raise ValueError('Checkpoint recipe/bank differs')
         if args.mode=='train' and saved['manifest']['source_sha256']!=hashes:raise ValueError('Changed source requires a fresh learner')
+        old=saved['manifest']
+        if args.mode=='train' and (old.get('push_starts_sha256')!=curriculum_hash or
+                old['config'].get('push_start_fraction',0)!=cfg.get('push_start_fraction',0)):
+            raise ValueError('Resume requires the same curriculum and actor inputs')
         bundle.load_state_dict(saved['model']);ppo.load_state_dict(saved['ppo'])
         iteration=saved['iteration'];samples=saved['samples']
         migration=saved['manifest'].get('migration')
@@ -149,6 +163,7 @@ def run(args,cfg):
         skill,_=evaluate(env,bundle,payload,cfg['seed']+100000)
         chain,_=evaluate(env,bundle,payload,cfg['seed']+200000,chain=True)
         atomic_json(args.output/'evaluation.json',dict(skills=skill,full_chain=chain));print('JOINT EVAL',json.dumps(dict(skills=skill,full_chain=chain)),flush=True);return
+    (args.output/'exit.json').unlink(missing_ok=True)
     obs=env.reset(None if args.checkpoint else cfg['seed'])
     if not args.checkpoint:
         for k,p in enumerate(bundle.policies):
@@ -189,7 +204,8 @@ def run(args,cfg):
                     rollout_fraction=float((stage==k).float().mean()))
                 cohorts={}
                 for label,source,family in [('seed_generated',0,0),('seed_predecessor',0,1),
-                                           ('online_predecessor_bank',1,1),('physical_handoff',-1,1)]:
+                                           ('online_predecessor_bank',1,1),('physical_handoff',-1,1),
+                                           ('left_contact',-2,0),('approach_edge',-2,1),('receiver_support',-2,2)]:
                     part=[v for v in episodes if v[2]==source and v[3]==family]
                     cohorts[label]=dict(episodes=len(part),successes=sum(v[1] for v in part),
                                         success_rate=sum(v[1] for v in part)/len(part) if part else None)
@@ -221,7 +237,14 @@ def run(args,cfg):
                     target=args.output/'skills'/f'stage{k+1}';target.mkdir(parents=True,exist_ok=True)
                     save(target/'policy.pt',dict(model=p.state_dict(),stage=k,iteration=iteration,recipe=cfg['recipe'],
                         observation_dim=env.observation_dim,ready=env.ready[k],scale=env.scale[k],initial_std=env.initial_std[k],noise_ceiling_factor=p.noise_ceiling_factor))
-            if cfg['eval_every'] and iteration%cfg['eval_every']==0:
+            due=cfg['eval_every'] and iteration%cfg['eval_every']==0
+            external=cfg.get('external_evaluation',False)
+            if external and (due or iteration==1):
+                queue=args.output/'evaluation-queue'
+                queue.mkdir(exist_ok=True)
+                save(queue/f'policy-{iteration}.pt',dict(model=bundle.state_dict(),iteration=iteration,
+                     samples=samples,elapsed=record['elapsed'],manifest=manifest))
+            if due and not external:
                 from .evaluation import evaluate,score
                 report,obs=evaluate(env,bundle,payload,cfg['seed']+100000)
                 for k,row in report['stages'].items():
@@ -239,6 +262,14 @@ def run(args,cfg):
                 ranking=score(report)
                 if ranking>best:best=ranking;checkpoint('best.pt');atomic_json(args.output/'best.json',dict(iteration=iteration,**report))
                 print('JOINT EVAL',iteration,json.dumps(report),flush=True)
+            threshold = cfg.get('stop_chain_rate')
+            marker = args.output/'first-chain-99.json'
+            if external and threshold is not None and marker.is_file():
+                measured = json.loads(marker.read_text())
+                if (measured['bank_sha256'] == receipt['bank_sha256'] and measured['iteration'] <= iteration
+                        and measured['candidates'] == 256 and measured['success_rate'] >= threshold):
+                    print('Held-out chain target reached at snapshot', measured['iteration'], flush=True)
+                    stopping = True
             minimum=cfg.get('min_free_gpu_gb',2.)
             if torch.cuda.mem_get_info()[0]<minimum*1024**3:
                 stopping=True;print(f'Own joint learner stopping below {minimum} GiB free VRAM',flush=True)

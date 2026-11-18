@@ -10,6 +10,7 @@ from ..lift_probe import logic as lift
 from ..stage3_probe_v1_side import logic as s3
 from .state import DWELL, SECONDS, capture, unpack
 from . import holding
+from .curriculum import restore_history
 
 
 class JointEnv:
@@ -30,6 +31,7 @@ class JointEnv:
         self.bank_index=torch.zeros_like(self.stage)
         self.bank_group=torch.full_like(self.stage,-1)
         self.banks=banks
+        self.push_starts=None
         self.holding_ready=holding_ready
         self.side_hold=holding_ready is not None
         self.hold_window=holding.HoldWindow(num_envs,device) if self.side_hold else None
@@ -97,12 +99,21 @@ class JointEnv:
         ids=torch.arange(self.num_envs,device=self.device) if ids is None else ids
         if self.banks is None:
             raise ValueError('A validated reset bank is required for training reset')
-        states,stage,source,index,group=self.banks.sample(len(ids),fixed_stage)
+        batch=self.banks.sample(len(ids),fixed_stage)
+        if self.push_starts is not None:
+            chosen, history = self.push_starts.mix(batch, self.banks.generator)
+        states,stage,source,index,group=batch
         self.restore(states,ids,stage.to(self.device),source,index,group)
+        if self.push_starts is not None and len(chosen):
+            selected = ids[chosen.to(self.device)]
+            restore_history(self, selected, history.to(self.device))
+            self.chain_origin[selected] = False
         return self.observation()
 
     def state(self):
-        b=self.base;s=b.state()
+        b=self.base
+        points,force=contact_points(b.scene['box_contact'],self.num_envs,b.physics_dt)
+        s=b.state((points,force))
         d2,e2,r2,a2=s2.geometry(s['pos'],s['R'],s['palms'],s['palm_R'],s['left_gap'])
         dl,el,rl,al,gap=lift.geometry(s['pos'],s['R'],s['palms'],s['palm_R'])
         for key,original,v2,vl in [('desired_palms',s['desired_palms'],d2,dl),('reach_vector',s['reach_vector'],e2,el),
@@ -110,7 +121,6 @@ class JointEnv:
             mask2=(self.stage==1).reshape(-1,*([1]*(original.ndim-1)))
             maskl=(self.stage>=2).reshape(-1,*([1]*(original.ndim-1)))
             s[key]=torch.where(maskl,vl,torch.where(mask2,v2,original))
-        points,force=contact_points(b.scene['box_contact'],self.num_envs,b.physics_dt)
         local=torch.einsum('nfki,nij->nfkj',points-b.box.data.root_pos_w[:,None,None],s['R'])
         fl=torch.einsum('nfki,nij->nfkj',force,s['R'])
         mask=((local[...,2]+.0625).abs()<.014)&(local[...,0].abs()<.185)&(local[...,1].abs()<.333)
@@ -155,7 +165,8 @@ class JointEnv:
         if probe:
             return [torch.cat((base[self.stage==k],*([extra2[self.stage==k]] if k==1 else [extral[self.stage==k]] if k>=2 else []),
                 onehot[self.stage==k,:3] if k<2 else onehot[self.stage==k]),-1).clamp(-10,10) for k in range(4)]
-        return torch.cat((base,extra2,extral,s['thumb_side_load']/s['weight'][:,None],onehot),-1).clamp(-10,10)
+        physical = torch.cat((base,extra2,extral,s['thumb_side_load']/s['weight'][:,None]),-1)
+        return torch.cat((physical,onehot),-1).clamp(-10,10)
 
     def noise_factor(self,s=None):
         if s is None:
@@ -208,7 +219,7 @@ class JointEnv:
             terms[k]={name:torch.stack((value.sum(),value.square().sum(),value.new_tensor(len(ids)))).detach() for name,value in t.items()}
         return reward,success,failed,timeout,dict(state=s,gate=gate,progress=progress,terms=terms)
 
-    def step(self,actions):
+    def step(self,actions,with_noise_factor=False):
         old_stage=self.stage.clone()
         reward,success,failed,timeout,info=self.advance(actions)
         boundary=success|failed|timeout
@@ -232,4 +243,7 @@ class JointEnv:
                 self.chain_attempts+=int(self.chain_origin[resets].sum())
                 self.reset(ids=resets)
         info.update(stage=old_stage,success=success,failed=failed,timeout=timeout,boundary=boundary)
-        return self.observation() if len(ended) else self.observation(info['state']),reward,boundary,info
+        next_state = self.state() if len(ended) else info['state']
+        if with_noise_factor:
+            info['next_noise_factor'] = self.noise_factor(next_state)
+        return self.observation(next_state),reward,boundary,info
