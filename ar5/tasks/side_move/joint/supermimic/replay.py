@@ -50,7 +50,7 @@ class Replay:
         if ix is None: return None
         t, w = ix
         return {key: self.data[key][t % self.capacity, w]
-                for key in ('s', 'aux', 'c', 'ref', 'stage')}
+                for key in ('s', 'aux', 'c', 'ref', 'stage', 'target') if key in self.data}
 
     @property
     def bytes(self):

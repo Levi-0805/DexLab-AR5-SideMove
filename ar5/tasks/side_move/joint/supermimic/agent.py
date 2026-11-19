@@ -10,6 +10,7 @@ from torch import nn
 from torch.nn import functional as F
 from .networks import WorldModels, Bundle, fixed_parameters
 from .adapter import frozen_frame
+from .contact import contact_loss
 
 
 def lambda_returns(rewards, dones, values, gamma=.995, lam=.95):
@@ -82,6 +83,8 @@ class Agent:
             error = self.adapter.targets(truth, frame['s'])
             error = torch.cat((error[:, :104], error[:, 104:] - truth[:, 107:]), -1)
             dynamics = (error / scale).square().mean(-1)
+            if self.cfg.get('contact_loss_weight', 0) and stage in (0, 1):
+                dynamics = dynamics + self.cfg['contact_loss_weight'] * contact_loss(frame['s'], truth, frame['c'])
             dense = (heads[:, 0] - window['dense'][t]).square()
             events = F.binary_cross_entropy_with_logits(heads[:, 1:], window['events'][t], reduction='none').mean(-1)
             losses.append((dynamics + dense + events) * valid)
@@ -109,6 +112,7 @@ class Agent:
         predicted_gate = heads[:, 1].sigmoid() >= .5
         native_gate = validation['events'][0, :, 0] >= .5
         negative = (~native_gate).float() * valid; positive = native_gate.float() * valid
+        positives, negatives = int(positive.sum()), int(negative.sum())
         gate_false_positive = (predicted_gate.float() * negative).sum() / negative.sum().clamp_min(1)
         gate_false_negative = ((~predicted_gate).float() * positive).sum() / positive.sum().clamp_min(1)
         audit = {key: validation[key][0] for key in ('s', 'aux', 'c', 'ref', 'stage')}
@@ -123,8 +127,9 @@ class Agent:
         result = dict(wm_val_loss=float(val), wm_val_state_loss=float(val_state),
                   wm_val_head_loss=float(val_head), wm_val_step_loss=float(val_step),
                   wm_val_dense_reward_rmse=float(reward_rmse),
-                  wm_val_gate_false_positive_rate=float(gate_false_positive),
-                  wm_val_gate_false_negative_rate=float(gate_false_negative),
+                  wm_val_gate_positive_rows=positives, wm_val_gate_negative_rows=negatives,
+                  wm_val_gate_false_positive_rate=float(gate_false_positive) if negatives else None,
+                  wm_val_gate_false_negative_rate=float(gate_false_negative) if positives else None,
                   wm_val_position_rollout_rmse=float(position_rmse))
         for name, lo, hi in [('q', 0, 46), ('qd', 46, 92), ('position', 92, 95),
                          ('rotation', 95, 98), ('velocity', 98, 104), ('contact', 104, 118)]:
@@ -142,12 +147,22 @@ class Agent:
                     float(position_rmse) < self.cfg['max_wm_position_rmse'])
         return result
 
-    def fit(self, replay):
+    def fit(self, replay, contact_replay=None):
         rows = []; used_batches = self.fit_batches
         balanced = self.cfg.get('wm_sampling', 'pooled') == 'balanced'
         for batch in range(used_batches):
             stage = batch % 4 if balanced else None
-            window = replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'], stage=stage)
+            size, length = self.cfg['wm_batch_size'], self.cfg['wm_window']
+            if contact_replay is not None and stage in (0, 1):
+                archive = contact_replay.windows(size // 2, length, stage=stage)
+                online = replay.windows(size - size // 2, length, stage=stage)
+                if online is None:
+                    window = archive
+                else:
+                    window = {key: torch.cat((online[key], archive[key]), 1)
+                              for key in online.keys() & archive.keys()}
+            else:
+                window = replay.windows(size, length, stage=stage)
             if window is None: continue
             member = self.model.for_stage(stage or 0)
             opt = self.model_opts[stage if self.model.scope == 'per_stage' else 0]
@@ -165,10 +180,21 @@ class Agent:
             length = self.horizons[stage] if self.physical_rewards is not None else self.cfg['wm_window']
             window = replay.windows(self.cfg['wm_batch_size'], min(length, replay.steps), validation=True, stage=stage)
             by_stage[stage] = self.validate_model(window, stage) if window is not None else dict(ready=False)
+            if contact_replay is not None and stage in (0, 1):
+                from .contact_experiment import validate_contact
+                contact = self.cfg['contact']
+                audit = validate_contact(self, contact_replay.validation_window(
+                    stage, length, self.cfg['wm_batch_size'], self.cfg['seed'] + stage), stage)
+                row = by_stage[stage]
+                row['ready'] = (row['ready'] and audit['positive'] >= contact['min_validation_positives'] and
+                                audit['negative'] >= contact['min_validation_positives'] and
+                                audit['oracle_mismatches'] == 0 and audit['recall'] >= contact['min_gate_recall'] and
+                                audit['false_positive_rate'] <= contact['max_gate_false_positive'])
+                row.update({f'wm_physical_gate_{key}': value for key, value in audit.items() if value is not None})
         if balanced:
             present = [row for row in by_stage.values() if 'wm_val_loss' in row]
             result = {key: sum(row[key] for row in present) / len(present)
-                      for key in present[0] if key != 'ready' and all(key in row for row in present)} if present else {}
+                      for key in present[0] if key != 'ready' and all(isinstance(row.get(key), (int, float)) for row in present)} if present else {}
         else:
             result = self.validate_model(replay.windows(self.cfg['wm_batch_size'], self.cfg['wm_window'], validation=True))
             result.pop('ready')
@@ -185,7 +211,7 @@ class Agent:
             if balanced: self.fit_batches = max(4, self.fit_batches // 4 * 4)
         return result
 
-    def fit_critics(self, replay):
+    def fit_critics(self, replay, stages=None):
         """Ground values in native deterministic-policy transitions, never fantasies.
 
         Native terminal states are captured before reset. Success/failure/timeout
@@ -195,6 +221,7 @@ class Agent:
         cfg = self.cfg; result = {}
         length = min(cfg['critic_window'], replay.steps, replay.capacity)
         for k, policy in enumerate(self.bundle.policies):
+            if stages is not None and k not in stages: continue
             window = replay.windows(cfg['critic_batch_size'], length, stage=k, deterministic_only=True)
             if window is None: continue
             shape = window['reward'].shape
@@ -245,7 +272,7 @@ class Agent:
             if initial is None: continue
             frame = initial
             anchor_obs = mdp.observation(initial, k)
-            with torch.no_grad(): anchor_action = policy(anchor_obs).clone()
+            with torch.no_grad(): anchor_action = mdp.policy_action(initial, policy(anchor_obs)).clone()
             rewards = []
             survival = frame['s'].new_ones(len(frame['s']))
             objective = frame['s'].new_zeros(len(frame['s']))
@@ -257,7 +284,7 @@ class Agent:
             self.critic_opts[k].zero_grad(set_to_none=True)
             with fixed_parameters(model, policy.target_critic):
                 for _ in range(horizon):
-                    action = policy(mdp.observation(frame, k))
+                    action = mdp.policy_action(frame, policy(mdp.observation(frame, k)))
                     if self.physical_rewards is not None and k in (0, 1):
                         frame, reward, done, _ = model(frame, action, self.physical_rewards, k)
                     else:
@@ -285,13 +312,14 @@ class Agent:
                 reward_norm, value_norm = norm(reward_grads), norm(value_grads)
                 budget = cfg['max_bootstrap_grad_ratio'] * reward_norm.clamp_min(cfg['bootstrap_grad_floor'])
                 value_scale = (budget / value_norm.clamp_min(1e-12)).clamp_max(1.)
+                value_scale = value_scale * cfg.get('bootstrap_gradient_weight_by_stage', [1.] * 4)[k]
                 for param, gr, gv in zip(params, reward_grads, value_grads):
                     param.grad = ((torch.zeros_like(param) if gr is None else gr) +
                                   value_scale * (torch.zeros_like(param) if gv is None else gv)).detach()
                 grad = nn.utils.clip_grad_norm_(policy.actor.parameters(), 1.)
                 finite('analytic policy gradient', grad); actor_opt.step()
             with torch.no_grad():
-                after = policy(anchor_obs)
+                after = mdp.policy_action(initial, policy(anchor_obs))
                 drift = ((after - anchor_action) / policy.std.clamp_min(.001)).square().mean().sqrt()
             accepted = bool(torch.isfinite(drift) and drift <= cfg['max_action_drift_std'])
             if not accepted:

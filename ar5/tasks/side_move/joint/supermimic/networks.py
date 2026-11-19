@@ -86,12 +86,13 @@ class WorldModel(nn.Module):
     def __init__(self, adapter, hidden=(512, 512, 512), amp=True):
         super().__init__()
         self.adapter, self.amp = adapter, amp
-        width = STATE_DIM + CONTEXT_DIM + 26
+        width = getattr(adapter, 'state_dim', STATE_DIM) + CONTEXT_DIM + 26
+        delta_dim = getattr(adapter, 'delta_dim', DELTA_DIM)
         self.in_norm = Norm(width, .01)
-        self.out_norm = Norm(DELTA_DIM, .001)
+        self.out_norm = Norm(delta_dim, .001)
         self.trunk = nn.Sequential(*mlp(width, hidden[:-1], hidden[-1], norm=True),
                                    nn.LayerNorm(hidden[-1]), nn.SiLU())
-        self.dynamics = nn.Linear(hidden[-1], DELTA_DIM)
+        self.dynamics = nn.Linear(hidden[-1], delta_dim)
         self.head = mlp(hidden[-1] + 20, (256, 128), 6)
         nn.init.zeros_(self.dynamics.weight); nn.init.zeros_(self.dynamics.bias)
         nn.init.zeros_(self.head[-1].weight); nn.init.zeros_(self.head[-1].bias)
@@ -105,12 +106,16 @@ class WorldModel(nn.Module):
         next_s = self.adapter.integrate(frame['s'], delta)
         heads = call(self.head, torch.cat((hidden, self.adapter.task_input(frame)), -1), self.amp)
         post = dict(frame, s=next_s)
-        open_latch = None
+        if 'target' in frame:
+            post['target'] = command
+        open_latch = physical_gate = None
         if physical_reward is None:
             dense = (.1 * heads[:, 0]).clamp(-.1, .2) - cost
+        elif hasattr(physical_reward, 'transition'):
+            dense, open_latch, physical_gate = physical_reward.transition(stage, post, action, frame['aux'])
         else:
             dense, open_latch = physical_reward(stage, post, action, frame['aux'][:, 4])
-        aux, terminal, done = self.adapter.advance_aux(frame, next_s, heads[:, 1:].sigmoid(), open_latch)
+        aux, terminal, done = self.adapter.advance_aux(frame, next_s, heads[:, 1:].sigmoid(), open_latch, physical_gate)
         return dict(post, aux=aux), dense + terminal, done, heads
 
 
@@ -165,7 +170,10 @@ class WorldModels(nn.Module):
             next_aux = next_aux.index_copy(0, ix, predicted['aux'])
             reward = reward.index_copy(0, ix, r); done = done.index_copy(0, ix, d)
             heads = heads.index_copy(0, ix, h)
-        return dict(frame, s=next_s, aux=next_aux), reward, done, heads
+        post = dict(frame, s=next_s, aux=next_aux)
+        if 'target' in frame:
+            post['target'], _ = self.members[0].adapter.command(action, frame['stage'])
+        return post, reward, done, heads
 
 
 class Policy(nn.Module):
@@ -220,8 +228,9 @@ class Bundle(nn.Module):
             sub = {name: value[mask] for name, value in frame.items()}
             mean = policy(self.adapter.observation(sub, k))
             if deterministic:
-                action[mask] = mean
+                proposal = mean
             else:
                 epsilon = torch.randn_like(mean) if noise is None else noise[mask]
-                action[mask] = mean + epsilon * policy.std * factor[mask, None]
+                proposal = mean + epsilon * policy.std * factor[mask, None]
+            action[mask] = self.adapter.policy_action(sub, proposal)
         return action

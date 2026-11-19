@@ -59,18 +59,50 @@ def run(args, cfg):
     # to the neural MLPs; global TF32 breaks the fixture's 1 mm IK tolerance.
     payload, receipt = load_banks(ROOT / cfg['bank_path'])
     if payload['recipe'] != 'sidemove-joint-sidehold-v2': raise ValueError('SuperMimic uses the current SideHold-v2 contract')
-    bank = ResetBank(payload['seeds'], payload['groups'], seed=cfg['seed'])
+    contact = cfg.get('contact')
+    seeds, groups = payload['seeds'], payload['groups']
+    allowed_origins = {}
+    if contact:
+        from .contact import fixture_rows, ContactAdapter, ContactRewards
+        from .contact_replay import ContactReplay
+        from .contact_experiment import file_sha, open_checkpoint
+        seeds, groups = seeds.clone(), groups.clone()
+        for k in (0, 1):
+            allowed = allowed_origins[k] = fixture_rows(payload, k, 'train')
+            ix = allowed[torch.arange(seeds.shape[1]) % len(allowed)]
+            seeds[k], groups[k] = payload['seeds'][k, ix], payload['groups'][k, ix]
+    bank = ResetBank(seeds, groups, seed=cfg['seed'])
     env = JointEnv(args.num_envs or cfg['num_envs'], args.device, cfg['seed'], bank, payload['holding_ready'])
     if env.base.robot.joint_names != payload['joint_names']: raise ValueError('Reset-bank joint order differs')
     adapter = Adapter(env.base.ids, env.base.limits, env.scale)
     physical_rewards = None
     curriculum_hash = None
-    if cfg.get('open_force_readout') is not None:
+    archive = None
+    archive_hash = model_hash = None
+    if contact:
+        adapter = ContactAdapter(env.base.ids, env.base.limits, env.scale, contact['arm_step_rad'], contact['hand_step_rad'])
+        physical_rewards = ContactRewards(adapter, env.base.arms, cfg['open_force_readout'], contact['stability_gradient_weight'])
+        if args.contact_data and args.mode != 'evaluate':
+            stored = open_checkpoint(args.contact_data)
+            if stored['manifest']['bank_sha256'] != receipt['bank_sha256']:
+                raise ValueError('Native contact archive uses a different reset bank')
+            archive = ContactReplay(stored, env.device, cfg['seed'] + 1)
+            archive.verify_controls(adapter, contact)
+            archive_hash = file_sha(args.contact_data)
+            del stored
+    elif cfg.get('open_force_readout') is not None:
         physical_rewards = PhysicalRewards(adapter, env.base.arms, cfg['open_force_readout'])
     if cfg.get('push_start_fraction') and args.mode != 'evaluate':
         from ..curriculum import configure_push_starts
-        curriculum_hash = configure_push_starts(env, args.push_starts, cfg['push_start_fraction'], receipt['bank_sha256'])
+        curriculum_hash = configure_push_starts(env, args.push_starts, cfg['push_start_fraction'], receipt['bank_sha256'], allowed_origins.get(0))
     agent = Agent(adapter, env.ready, env.initial_std, cfg, env.device, physical_rewards)
+    if contact and args.contact_model:
+        fitted = open_checkpoint(args.contact_model)
+        if (fitted['data_sha256'] != archive_hash or cfg['wm_hidden'] != [fitted['width']] * 3 or
+                any(fitted[k] != contact[k] for k in ('arm_step_rad', 'hand_step_rad'))):
+            raise ValueError('Contact-model width, controls or training archive differ')
+        agent.model.for_stage(0).load_state_dict(fitted['model'])
+        model_hash = file_sha(args.contact_model)
     source = sorted((ROOT / 'ar5').rglob('*.py')) + [ROOT / 'scripts/side_move/joint.py']
     source += [ROOT / 'assets/AR5/joint_config.json', ROOT / 'configs/SidePivotKinematics.json']
     hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source}
@@ -101,6 +133,11 @@ def run(args, cfg):
                         collection='50% deterministic worlds, 50% stage-specific temporally correlated Gaussian controls',
                         reward_head='Push and Open use physical native dense formulas, Lift and Hold use learned native dense reward',
                         open_latch='Physical predicate on imagined state, fixed training-split upward-force calibration')
+    if contact:
+        manifest.update(algorithm='sidemove_contact_bptt_v1',contact_archive_sha256=archive_hash,
+                        initial_dynamics_sha256=model_hash, pretrained_weights_loaded=bool(model_hash),
+                        open_latch='Native upward force, signed contact centroid, physical gate and dwell',
+                        teacher_use='Fixed PhysX trajectories, supervised dynamics only')
     output = args.output
     iteration = samples = 0; previous_elapsed = 0.
     # Each stage and source records real rows, completed episodes, successes, gate rows and Open latch rows.
@@ -112,6 +149,13 @@ def run(args, cfg):
             raise ValueError('Checkpoint algorithm/reset bank differs')
         if args.mode == 'train' and (old['source_sha256'] != hashes or old['config'] != cfg):
             raise ValueError('Changed source/config requires a fresh experiment')
+        if contact:
+            if args.mode == 'train' and old['contact_archive_sha256'] != archive_hash:
+                raise ValueError('Resumed dynamics archive differs')
+            for key in ('contact_archive_sha256', 'initial_dynamics_sha256','pretrained_weights_loaded'):
+                manifest[key] = old[key]
+            if archive is not None:
+                archive.rng.set_state(saved['contact_rng'].cpu())
         agent.load_state_dict(saved['agent'])
         iteration, samples = saved['iteration'], saved['samples']
         previous_elapsed = saved.get('elapsed', 0.)
@@ -151,10 +195,12 @@ def run(args, cfg):
     def checkpoint(name):
         save(output / name, dict(agent=agent.state_dict(), bank=bank.state_dict(), iteration=iteration,
              samples=samples, native_counts=native_counts, manifest=manifest, rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state_all(),
+             contact_rng=archive.rng.get_state() if archive is not None else None,
              elapsed=previous_elapsed + time.monotonic() - began))
     checkpoint('initial.pt' if not args.checkpoint else 'resumed.pt')
     atomic_json(output / 'fresh-start-proof.json', dict(checkpoint=str(args.checkpoint) if args.checkpoint else None,
-        random_initialization=not bool(args.checkpoint), probe_weights_loaded=False,
+        random_initialization=not bool(args.checkpoint or model_hash), random_actor_initialization=not bool(args.checkpoint),
+        initial_dynamics_sha256=manifest.get('initial_dynamics_sha256'), probe_weights_loaded=False,
         actor_optimizer_states=[len(o.state) for o in agent.actor_opts],
         critic_optimizer_states=[len(o.state) for o in agent.critic_opts],
         model_optimizer_states=[len(o.state) for o in agent.model_opts],
@@ -209,7 +255,7 @@ def run(args, cfg):
                 native_counts.index_add_(0, torch.cat(count_keys), torch.cat(count_values))
             torch.cuda.synchronize(); collect_seconds = time.monotonic() - collection_start
             fitting = time.monotonic()
-            model_stats = agent.fit(replay)
+            model_stats = agent.fit(replay, archive)
             torch.cuda.synchronize(); model_seconds = time.monotonic() - fitting
             policy_start = time.monotonic()
             critic_stats = agent.fit_critics(replay)
@@ -290,9 +336,11 @@ def run(args, cfg):
                 print('Stopping own learner: free VRAM below configured reserve', flush=True); stopping = True
             if cfg.get('max_hours') and elapsed >= cfg['max_hours'] * 3600: stopping = True
         if args.mode == 'check':
-            if not all(agent.policy_updates): raise AssertionError('Check did not update all four Actors through the model')
+            eligible = model_stats['wm_ready_by_stage'] if contact else [True]*4
+            if any(ok and not count for ok, count in zip(eligible, agent.policy_updates)):
+                raise AssertionError('A qualified actor did not update through the model')
             atomic_json(output / 'check.json', dict(policy_updates=agent.policy_updates,
-                model_updates=agent.model_updates, policy_dimensions=POLICY_DIMS,
+                model_updates=agent.model_updates, ready_by_stage=eligible, policy_dimensions=POLICY_DIMS,
                 native_evaluation=last_eval, finite=True, native_terminal_capture=True,
                 handoff_physics_unchanged=True, partial_reset_isolated=True))
     finally:

@@ -77,15 +77,21 @@ def potential_difference(previous, current, terminal, gamma=GAMMA):
     return 20.*(gamma*torch.where(terminal,0.,current)-previous)
 
 
+def push_gate(s):
+    safe = (s['body_force'] < 2.) & (s['arm_table_force'] < 2.)
+    stable = (s['speed'] < .08) & (s['spin'] < .5) & safe
+    right = (s['bottom_load'][:, 1] > .10*s['weight']) & (s['finger_count'][:, 1] >= 1)
+    gate = (s['com_edge'] >= .008) & (s['com_edge'] < .065) & right & stable
+    gate &= (s['tilt'] < .14) & (s['center_height_error'].abs() < .035)
+    return gate & (s['x_error'].abs() < .045) & (s['yaw'].abs() < .18)
+
+
 def gates(s):
     """Each endpoint requires real support, bounded pose/velocity and no arm assist."""
     safe = (s['body_force'] < 2.) & (s['arm_table_force'] < 2.)
     stable = (s['speed'] < .08) & (s['spin'] < .5) & safe
-    right = (s['bottom_load'][:, 1] > .10*s['weight']) & (s['finger_count'][:, 1] >= 1)
     bilateral = (s['bottom_load'] > .07*s['weight'][:, None]).all(-1)
-    s1 = (s['com_edge'] >= .008) & (s['com_edge'] < .065) & right & stable
-    s1 &= (s['tilt'] < .14) & (s['center_height_error'].abs() < .035)
-    s1 &= (s['x_error'].abs() < .045) & (s['yaw'].abs() < .18)
+    s1 = push_gate(s)
     s2 = (s['left_gap'] > .020) & (s['left_gap'] < .065) & bilateral & stable
     s2 &= (s['roll'] > .035) & (s['tilt'] < .22) & (s['com_edge'] > 0.)
     s2 &= (s['platform_load'] > .15) & (s['support_x'].abs() < .08).all(-1)

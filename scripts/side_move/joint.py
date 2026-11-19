@@ -13,8 +13,10 @@ def main():
     p.add_argument('mode',choices=('probe-chain','probe-check','build-banks','check','train','evaluate'))
     preset = p.add_mutually_exclusive_group(required=True)
     preset.add_argument('--config', type=Path)
-    preset.add_argument('--task', choices=['ppo-ultra', 'ppo-ultra-bptt', 'ppo-ultra-bptt-bounded', 'wm-bptt'], help='Select a SideMove Joint Training recipe')
+    preset.add_argument('--task', choices=['ppo-ultra', 'ppo-ultra-bptt', 'ppo-ultra-bptt-bounded', 'wm-bptt', 'wm-bptt-contact'], help='Select a SideMove Joint Training recipe')
     p.add_argument('--push-starts', type=Path, help='Override the physical Push curriculum bank')
+    p.add_argument('--contact-data', type=Path, help='Persistent real contact archive for wm-bptt-contact')
+    p.add_argument('--contact-model', type=Path, help='Optional fitted dynamics for a fresh contact learner')
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--num-envs',type=int)
     p.add_argument('--updates',type=int)
@@ -25,9 +27,20 @@ def main():
     a=p.parse_args()
     if a.fork_from and (a.checkpoint or a.mode!='train'):p.error('--fork-from is for a new training run, without --checkpoint')
     a.output.mkdir(parents=True,exist_ok=True)
-    preset_name = 'SideMoveJointWMBPTT.json' if a.task == 'wm-bptt' else 'SideMoveJointPPOUltra.json'
+    preset_name = 'SideMoveJointWMBPTT.json' if a.task in ('wm-bptt','wm-bptt-contact') else 'SideMoveJointPPOUltra.json'
     config_path = a.config if a.config else ROOT/'configs'/preset_name
     cfg = json.loads(config_path.read_text())
+    if a.task == 'wm-bptt-contact':
+        cfg['contact'] = json.loads((ROOT/'configs/SideMoveContactBPTT.json').read_text())
+        cfg['contact_loss_weight'] = cfg['contact']['contact_loss_weight']
+        cfg['wm_hidden'] = [cfg['contact']['joint_width']] * 3
+        cfg['bootstrap_gradient_weight_by_stage'] = cfg['contact']['joint_bootstrap_gradient_weights']
+    if cfg.get('contact') and a.mode in ('train','check') and not a.contact_data:
+        p.error('Supply --contact-data produced by the contact_bptt collect command')
+    if a.contact_model and (not cfg.get('contact') or a.checkpoint or a.mode not in ('train','check')):
+        p.error('--contact-model initializes dynamics on a new contact run')
+    if a.contact_data and not cfg.get('contact'):
+        p.error('--contact-data requires the contact recipe')
     if a.task in ('ppo-ultra-bptt', 'ppo-ultra-bptt-bounded'):
         cfg['push_bptt'] = json.loads((ROOT/'configs/SideMovePushBPTT.json').read_text())
         if a.task == 'ppo-ultra-bptt-bounded':

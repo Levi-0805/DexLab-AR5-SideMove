@@ -1,5 +1,7 @@
 # SideMove Joint Training with analytic world-model gradients
 
+The contact-replay experiment adds native action-direction tests and a four-stage training entry point. [Contact BPTT recipe and matched evaluation](CONTACT_BPTT.md)
+
 ## Four-actor BPTT on the RTX 4090
 
 ```bash

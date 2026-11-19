@@ -34,15 +34,20 @@ def physical_state(frame, adapter, arms, action):
     return state, rotation, torch.stack(poses, 1), qd
 
 
-def reconstruct_push(frame, adapter, arms, action):
+def push_state(frame, adapter, arms, action):
     state, rotation, _, qd = physical_state(frame, adapter, arms, action)
     state.update(stage1_start_y=frame['c'][:, 1], stage1_span=.345,
                  stage1_x_error=state['x_error'], center_height_error=state['pos'][:, 2] - (state['height'] + .0625),
                  tilt=torch.atan2(rotation[:, :2, 2].norm(dim=-1), rotation[:, 2, 2]))
+    return state, qd
+
+
+def reconstruct_push(frame, adapter, arms, action):
+    state, qd = push_state(frame, adapter, arms, action)
     return push.continuous_reward_v7(state, qd)[0]
 
 
-def reconstruct_open(frame, adapter, arms, coefficients, previous_open, action, true_force=None):
+def open_state(frame, adapter, arms, coefficients, previous_open, action, true_force=None):
     state, rotation, poses, qd = physical_state(frame, adapter, arms, action)
     s, pos, weight = frame['s'], state['pos'], state['weight']
     gap = pos[:, 2] + .32 * rotation[:, 2, 1] - .0625 * rotation[:, 2, 2] - state['height']
@@ -58,6 +63,12 @@ def reconstruct_open(frame, adapter, arms, coefficients, previous_open, action, 
     opened = 1 - (1 - previous_open) * (1 - straight_gate(margins, 1.).prod(-1))
     state.update(left_gap=gap, roll=roll, hand_orientation_error=angles, reach=reach,
                  natural_open_history=opened, right_down=right_down, left_up_force=upward)
+    state['tilt'] = torch.atan2(rotation[:, :2, 2].norm(dim=-1), rotation[:, 2, 2])
+    return state, qd, opened, poses
+
+
+def reconstruct_open(frame, adapter, arms, coefficients, previous_open, action, true_force=None):
+    state, qd, opened, poses = open_state(frame, adapter, arms, coefficients, previous_open, action, true_force)
     zero = torch.zeros_like(opened)
     return opening.reward(state, qd, zero, zero)[0], opened, poses[:, :, :3, 3]
 

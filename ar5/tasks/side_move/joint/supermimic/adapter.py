@@ -108,6 +108,9 @@ class Adapter:
         return frozen_frame(dict(s=physical, aux=aux, c=torch.cat((table, b.dr), -1),
                                  ref=reference, stage=env.stage.clone()))
 
+    def policy_action(self, frame, proposal):
+        return proposal
+
     def command(self, action, stage):
         raw = action * self.scale[stage]
         executed = raw.clamp(self.limits[:, 0], self.limits[:, 1])
@@ -128,7 +131,7 @@ class Adapter:
                            ((aux[:, 6] / 5) * (stage == 3))[:, None]), -1)
         obs = torch.cat((s[:, self.ids] / math.pi, s[:, 46 + self.ids] / 2,
                          2 * (pos - c[:, :3]), s[:, 95:107],
-                         s[:, 107:] / self.contact_scale,
+                         s[:, 107:STATE_DIM] / self.contact_scale,
                          (aux[:, 0] / self.max_steps[stage])[:, None],
                          (aux[:, 1] / self.dwell[stage])[:, None], flags, extra), -1)
         obs = obs.clamp(-10, 10)
@@ -159,10 +162,10 @@ class Adapter:
         return torch.cat((state[:, :95] + delta[:, :95], rotation6(rotation),
                           state[:, 101:107] + delta[:, 98:104], delta[:, 104:].clamp_min(0)), -1)
 
-    def advance_aux(self, frame, next_s, probabilities, open_latch=None):
+    def advance_aux(self, frame, next_s, probabilities, open_latch=None, physical_gate=None):
         a, stage = frame['aux'], frame['stage']
         gate, failed, hard, soft, opened = probabilities.unbind(-1)
-        g = straight_gate(gate - .5, .1)
+        g = straight_gate(gate - .5, .1) if physical_gate is None else physical_gate
         h, good = straight_gate(hard - .5, .1), straight_gate(soft - .5, .1)
         # Match native HoldWindow, including clearing the 150-sample history.
         valid_sample = h * good
