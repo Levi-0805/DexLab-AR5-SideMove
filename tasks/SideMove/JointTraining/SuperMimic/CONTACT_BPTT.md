@@ -2,6 +2,8 @@
 
 The Open experiment tests whether an actual update to a policy through a learned dynamics model improves its return and 15-control-step hold in PhysX. The start policy and native value functions come from the pure BPTT U4000 checkpoint. A frozen PPO reference provides native trajectories for supervised dynamics fitting and a control for checking whether a chosen actuator slew rate permits the skill. Every candidate actor update differentiates an imagined return. Its initial states and value targets come from the bounded BPTT policy's own native trajectories.
 
+The RTX 4090 study records the controller feasibility tests, native paired estimates, and the short joint run. [November 19 measurements](../../../../reports/SideMoveWMBPTT/CONTACT_REPAIR.md)
+
 ## Run one paired intervention
 
 Use the Isaac Lab Python environment, the SideHold-v2 reset bank, the pure BPTT checkpoint and the matching frozen reference PPO checkpoint. The collector accepts a full reference checkpoint or a gzipped checkpoint containing its actor, normalizer, iteration and manifest. Set `PARENT`, `TEACHER` and `RUN` to the two checkpoint paths and a new output directory.

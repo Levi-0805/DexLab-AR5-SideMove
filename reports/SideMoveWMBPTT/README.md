@@ -2,6 +2,8 @@
 
 On November 18 we replayed frozen actors on the original SideHold-v2 holdout. Each policy received the same 512 Push and 512 Open fixtures in a fresh Isaac process on the RTX 5060 Ti. The replay starts at the normal stage entry, disables action noise, records the physical outcomes before handoff, and ends each candidate on its first success, failure or timeout. The fixture bytes and restored physics hashes match across runs. No object writes occurred during rollout. The PPO U3800 replay measures what a successful trajectory does on these same starts. The separate historical timeline supplies the training-budget comparison.
 
+The subsequent RTX 4090 experiment measured the contact-replay repair on paired native fixtures, including both signs of each BPTT update. [November 19 repair results](CONTACT_REPAIR.md)
+
 ## Native failure on identical starts
 
 | Frozen actors | Median peak forward motion | Entered Push edge band | At edge with right support | Completed Push | Open latch set | Left support after latch | Completed Open |
