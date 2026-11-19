@@ -392,12 +392,21 @@ def propose(a, settings):
     ):
         raise ValueError('Fitted dynamics and policy data belong to different experiments')
     agent.model.for_stage(1).load_state_dict(model['model'])
+    agent.adapter.absolute_policy = a.absolute_policy
+    if a.absolute_policy:
+        replay.policy_mode = 5
     policy = agent.bundle.policies[1]
     base = copy.deepcopy(policy.actor.state_dict())
     calibration = replay.starts(1, 1024)
     obs = agent.adapter.observation(calibration, 1)
+
+    def motor_action():
+        proposal = agent.adapter.policy_action(calibration, policy(obs))
+        executed, _ = agent.adapter.command(proposal, calibration['stage'])
+        return executed / agent.adapter.scale[calibration['stage']]
+
     with torch.no_grad():
-        old_command = agent.adapter.policy_action(calibration, policy(obs))
+        old_command = motor_action()
     began = time.monotonic()
     for _ in range(settings['critic_steps']):
         critic = agent.fit_critics(replay, stages=(1,))[1]
@@ -410,7 +419,7 @@ def propose(a, settings):
     @torch.no_grad()
     def distance(scale):
         apply_delta(policy.actor, base, delta, scale)
-        command = agent.adapter.policy_action(calibration, policy(obs))
+        command = motor_action()
         return float(((command - old_command) / policy.std.clamp_min(0.001)).square().mean().sqrt())
 
     def max_distance(scale):
@@ -446,6 +455,7 @@ def propose(a, settings):
         critic_updates=agent.critic_updates[1],
         ppo_updates=0,
         teacher_actor_rows=0,
+        absolute_policy=a.absolute_policy,
         learner_contact_start_counts=start_pools,
         critic=critic,
         actor=changes,
@@ -484,9 +494,11 @@ def evaluate(a, settings):
     if a.sign and not a.candidate:
         raise ValueError('A signed trial needs a BPTT candidate')
     candidate_sha = None
+    absolute = a.absolute_parent
     if a.sign:
         candidate = open_checkpoint(a.candidate)
         m = candidate['manifest']
+        absolute = m.get('absolute_policy', False)
         if (
             m['parent_sha256'] != parent_sha
             or m['ppo_updates'] != 0
@@ -555,7 +567,7 @@ def evaluate(a, settings):
                 proposal = teacher.act(env.observation(state), env.noise_factor(state), True)[0]
             act = (
                 proposal
-                if a.absolute_parent or a.reference_control == 'absolute'
+                if absolute or a.reference_control == 'absolute'
                 else ad.policy_action(frame, proposal)
             )
             act = torch.where(active[:, None], act, env.base.targets / env.scale[env.stage])
@@ -634,7 +646,7 @@ def evaluate(a, settings):
         elapsed_s=time.monotonic() - began,
         object_write_attempts=len(attempted),
     )
-    controller = 'absolute_parent' if a.absolute_parent else 'bounded'
+    controller = 'absolute_parent' if absolute else 'bounded'
     result.update(
         controller=controller if a.reference_control is None else 'reference_' + a.reference_control,
         arm_step_rad=settings['arm_step_rad'],

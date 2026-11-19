@@ -44,7 +44,12 @@ def compare_trials(root, tags, seed):
         ):
             if not (base[key] == fwd[key] == rev[key]):
                 raise ValueError(f'Native paired experiment differs in {key}')
-        for key in ('controller', 'arm_step_rad', 'hand_step_rad'):
+        settings = (
+            ('controller',)
+            if base.get('controller') == 'absolute_parent'
+            else ('controller', 'arm_step_rad', 'hand_step_rad')
+        )
+        for key in settings:
             if not (base.get(key) == fwd.get(key) == rev.get(key)):
                 raise ValueError(f'Native paired controllers differ in {key}')
         if (fwd['sign'], base['sign'], rev['sign']) != (1, 0, -1) or fwd['candidate_sha256'] != rev[

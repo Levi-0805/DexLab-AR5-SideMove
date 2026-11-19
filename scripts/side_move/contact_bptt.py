@@ -27,6 +27,11 @@ def main():
     p.add_argument(
         '--reference-control', choices=('absolute', 'bounded'), help='Frozen reference feasibility control'
     )
+    p.add_argument(
+        '--absolute-policy',
+        action='store_true',
+        help='Fit a matched actor step for the original absolute controller',
+    )
     p.add_argument('--arm-step', type=float, help='Override arm slew in rad per 20-ms control')
     p.add_argument('--hand-step', type=float, help='Override hand slew in rad per 20-ms control')
     p.add_argument(
@@ -50,6 +55,8 @@ def main():
     else:
         p.add_argument('--device', default='cuda:0')
     a = p.parse_args()
+    if a.absolute_policy and a.mode != 'propose':
+        p.error('An absolute candidate is declared at propose time and carried in its checkpoint')
     if a.absolute_parent and (a.mode != 'evaluate' or a.sign != 0 or a.candidate or a.reference_control):
         p.error('The absolute parent is a standalone baseline with --sign 0')
     if a.reference_control and (a.mode != 'evaluate' or not a.teacher or a.sign != 0 or a.candidate):

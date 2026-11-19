@@ -19,6 +19,7 @@ class ContactAdapter(Adapter):
         super().__init__(active_ids, limits, scale)
         if min(arm_step, hand_step) <= 0:
             raise ValueError('Arm and hand target increments must be positive radians per control')
+        self.absolute_policy = False
         self.step_limit = limits.new_tensor(([arm_step] * 7 + [hand_step] * 6) * 2)
         self.error_floor = torch.cat((self.error_floor, limits.new_tensor([0.005, 0.005, 0.1])))
 
@@ -30,6 +31,8 @@ class ContactAdapter(Adapter):
         return frame
 
     def policy_action(self, frame, proposal):
+        if self.absolute_policy:
+            return proposal
         scale = self.scale[frame['stage']]
         prev = frame['target']
         delta = (proposal * scale - prev) / self.step_limit

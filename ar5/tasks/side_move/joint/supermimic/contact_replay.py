@@ -34,6 +34,7 @@ class ContactReplay:
         self.classes = (gate, lost, near & ~gate & ~lost, ~(gate | lost | near))
         self.cache = {}
         self.actor_contact_pools = None
+        self.policy_mode = 6
 
     def verify_controls(self, adapter, settings):
         if self.manifest['version'] >= 2:
@@ -55,7 +56,7 @@ class ContactReplay:
                 raise ValueError(f'V1 logged {name} differs from requested controller')
 
     def _pools(self, stage, length, validation, clean, stratify, ending):
-        key = stage, length, validation, clean, stratify, ending
+        key = stage, length, validation, self.policy_mode if clean else None, stratify, ending
         if key in self.cache:
             return self.cache[key]
         t = torch.arange(self.steps, device=self.device)[:, None]
@@ -64,7 +65,7 @@ class ContactReplay:
         if stage is not None:
             mask &= self.data['stage'] == stage
         if clean:
-            mask &= ((w // 2) % 8 == 6) & ~self.data['teacher']
+            mask &= ((w // 2) % 8 == self.policy_mode) & ~self.data['teacher']
         if ending:
             mask &= t - self.episode_start >= length - 1
         else:
@@ -113,7 +114,7 @@ class ContactReplay:
     def prioritize_learner_contact(self):
         """Use only bounded learner states known before the first imagined control."""
         world = torch.arange(self.worlds, device=self.device)
-        keep = (world < self.train_worlds) & ((world // 2) % 8 == 6)
+        keep = (world < self.train_worlds) & ((world // 2) % 8 == self.policy_mode)
         keep = keep & self.data['valid'].bool() & ~self.data['teacher'] & (self.data['stage'] == 1)
         s = self.data['s']
         weight = self.data['c'][..., 7] * 9.81
@@ -131,7 +132,7 @@ class ContactReplay:
         }
 
     def starts(self, stage, count, deterministic_only=True):
-        # Actor starts always come from the actual bounded learner in the training partition.
+        # Actor starts always come from the matching deterministic learner in the training partition.
         pools = self._pools(stage, 1, False, True, True, False)
         if stage == 1 and self.actor_contact_pools is not None:
             pools = self.actor_contact_pools

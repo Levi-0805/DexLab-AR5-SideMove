@@ -39,6 +39,9 @@ def test_motor_targets_move_once_per_control_and_keep_signed_centroids():
     assert (target[:, 0] < target[:, 7]).all()
     late = dict(f, stage=torch.tensor([2, 3]))
     torch.testing.assert_close(ad.policy_action(late, proposal), proposal)
+    ad.absolute_policy = True
+    torch.testing.assert_close(ad.policy_action(f, proposal), proposal)
+    ad.absolute_policy = False
     action.sum().backward()
     assert (proposal.grad > 0).all()
     mdl = WorldModel(ad, (16, 16), False)
@@ -118,6 +121,9 @@ def test_archive_partitions_sources_and_keeps_native_terminal_windows():
     assert (starts['s'][:, 1] == 4).sum() == 25
     # No contact in the previous episode can classify a freshly reset state as a loss.
     assert replay.actor_contact_pools[1][:, 0].max() == 6
+    replay.policy_mode = 5
+    legacy = replay.windows(128, 4, stage=1, deterministic_only=True)
+    assert ((legacy['fixture'] // 2) % 8 == 5).all() and not legacy['teacher'].any()
 
 
 def test_hash_splits_keep_duplicate_fixtures_together_and_exclude_holdout():
