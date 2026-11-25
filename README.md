@@ -1,5 +1,10 @@
 # DexLab-AR5
 
+**Levi lab-model migration:** see [SideMove with explicit torque PD](docs/SideMoveLabTorque.md)
+for the new robot, controller contract, validation and training entry point on
+the `dexgym-lab-torque` branch. The tasks documented below retain their original
+legacy model by default.
+
 Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous hands. Policies command 26 **absolute joint positions relative to model zero**: left arm 7, left hand 6, right arm 7, right hand 6. Twenty additional joints retain the asset's PhysX mimic constraints.
 
 ## Tasks
@@ -22,8 +27,8 @@ Each probe is an independent experiment. Stage1 uses one fixed reward recipe and
 Use a configured **Isaac Sim 5.1 / Isaac Lab 0.47.2 / Python 3.11 / PyTorch 2.7** environment. The robot USD base asset is stored with Git LFS.
 
 ```bash
-git clone git@github.com:jiamandu/DexLab-AR5.git
-cd DexLab-AR5
+git clone git@github.com:Levi-0805/DexGym-AR5-SideMove.git
+cd DexGym-AR5-SideMove
 git lfs pull
 python -m pip install -e .
 python -m pytest -q

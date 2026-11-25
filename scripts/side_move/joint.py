@@ -20,6 +20,7 @@ def main():
     p.add_argument('--updates',type=int)
     p.add_argument('--checkpoint',type=Path)
     p.add_argument('--fork-from',type=Path,help='New side-hold experiment: retain Stage1-3, initialize Stage4 anew.')
+    p.add_argument('--robot-profile',choices=('legacy','dexgym-lab'))
     from isaaclab.app import AppLauncher
     AppLauncher.add_app_launcher_args(p)
     a=p.parse_args()
@@ -27,9 +28,12 @@ def main():
     a.output.mkdir(parents=True,exist_ok=True)
     config_path = a.config if a.config else ROOT/'configs/SideMoveJointPPOUltra.json'
     cfg = json.loads(config_path.read_text())
+    os.environ['AR5_ROBOT_PROFILE'] = a.robot_profile or cfg.get('robot_profile','legacy')
     if a.push_starts is None and cfg.get('push_starts_path'):
         a.push_starts = ROOT/cfg['push_starts_path']
-    if cfg.get('push_starts_path') and a.mode == 'train':
+    if os.environ['AR5_ROBOT_PROFILE']=='dexgym-lab' and a.mode in ('probe-chain','probe-check','build-banks'):
+        p.error('Use prepare_lab_candidates.py and qualify_lab_bank.py for new-model reset banks')
+    if a.mode == 'train':
         import fcntl
         lock = (a.output/'.learner.lock').open('a')
         try:
@@ -38,7 +42,7 @@ def main():
             p.error('A learner is already using this output directory')
         if (a.output/'manifest.json').exists() and not a.checkpoint:
             p.error('Choose a fresh --output or supply --checkpoint to resume')
-        if a.fork_from:
+        if a.fork_from and (cfg.get('push_starts_path') or os.environ['AR5_ROBOT_PROFILE']=='dexgym-lab'):
             p.error('PPO Ultra starts with four random policies')
     app=AppLauncher(a);status=0
     try:

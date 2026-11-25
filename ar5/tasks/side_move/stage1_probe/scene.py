@@ -8,14 +8,19 @@ from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
 from isaaclab.sensors import ContactSensorCfg
 from isaaclab.utils import configclass
 from ar5 import ROOT
+from ar5.robot_profile import LAB, JOINTS, ACTIVE, USD
 from .logic import TABLE_CENTER, ARM_VELOCITY_LIMIT, HAND_VELOCITY_LIMIT
 
-JOINTS = json.loads((ROOT/'assets/AR5/joint_config.json').read_text())
-ACTIVE = [j['name'] for j in JOINTS['active_joints']]
 HAND_BODIES = ['base_link','Link0','Link1','Link13','Link14','Link2','Link22','Link23',
                'Link3','Link32','Link33','Link4','Link42','Link43','Link5','Link52','Link53']
 ARM_BODIES = [f'{s}_{b}' for s in ('L','R') for b in
               [*[f'ar5_link{i}' for i in range(1,8)], 'ar5_flange','wrist_adapter']]
+if LAB:
+    import xml.etree.ElementTree as ET
+    from ar5.lab_model import URDF, ARM_NAMES
+    hand_names = [f'{s}_hand_{b}' for s in 'LR' for b in HAND_BODIES]
+    ARM_BODIES = [link.get('name') for link in ET.parse(URDF).findall('link')
+                  if link.find('collision') is not None and link.get('name') not in hand_names]
 
 
 def build(num_envs, ready, device='cuda:0'):
@@ -26,18 +31,29 @@ def build(num_envs, ready, device='cuda:0'):
              [('stiffness','kp'),('damping','kd'),('effort_limit_sim','effort')]}
     motor['velocity_limit_sim'] = {j['name']:HAND_VELOCITY_LIMIT if 'B06' in j['name'] else ARM_VELOCITY_LIMIT
                                   for j in JOINTS['active_joints']}
-    hand_paths = [f'{{ENV_REGEX_NS}}/Robot/{s}_B06_{b}' for s in ('L','R') for b in HAND_BODIES]
+    hand_paths = [f'{{ENV_REGEX_NS}}/Robot/{s}_{"hand" if LAB else "B06"}_{b}' for s in ('L','R') for b in HAND_BODIES]
     arm_paths = [f'{{ENV_REGEX_NS}}/Robot/{b}' for b in ARM_BODIES]
     material = sim.RigidBodyMaterialCfg(static_friction=.35,dynamic_friction=.30,restitution=0.)
+    actuators = {'motors':ImplicitActuatorCfg(joint_names_expr=ACTIVE,**motor)}
+    if LAB:
+        arms = [j for j in JOINTS['active_joints'] if j['name'] in ARM_NAMES]
+        hands = [j for j in JOINTS['active_joints'] if j['name'] not in ARM_NAMES]
+        actuators = dict(
+            arms=ImplicitActuatorCfg(joint_names_expr=ARM_NAMES, stiffness=0., damping=0., friction=0.,
+                dynamic_friction=0., viscous_friction=0.,
+                effort_limit_sim={j['name']:j['effort'] for j in arms},
+                velocity_limit_sim={j['name']:j['velocity'] for j in arms}),
+            hands=ImplicitActuatorCfg(joint_names_expr=[j['name'] for j in hands],
+                stiffness=6., damping=.20, effort_limit_sim=1., velocity_limit_sim=HAND_VELOCITY_LIMIT))
     @configclass
     class SceneCfg(InteractiveSceneCfg):
         robot = ArticulationCfg(prim_path='{ENV_REGEX_NS}/Robot',
-            spawn=sim.UsdFileCfg(usd_path=str(ROOT/'assets/AR5/usd/ar5_b06_full.usd'),
+            spawn=sim.UsdFileCfg(usd_path=str(USD),
                 activate_contact_sensors=True,
                 articulation_props=sim.ArticulationRootPropertiesCfg(enabled_self_collisions=False,
                     solver_position_iteration_count=16,solver_velocity_iteration_count=4)),
             init_state=ArticulationCfg.InitialStateCfg(joint_pos=initial,joint_vel={'.*':0.}),
-            actuators={'motors':ImplicitActuatorCfg(joint_names_expr=ACTIVE,**motor)})
+            actuators=actuators)
         box = RigidObjectCfg(prim_path='{ENV_REGEX_NS}/Box',
             spawn=sim.CuboidCfg(size=(.345,.64,.125),activate_contact_sensors=True,
                 mass_props=sim.MassPropertiesCfg(mass=1.),
@@ -57,10 +73,11 @@ def build(num_envs, ready, device='cuda:0'):
             update_period=0.,max_contact_data_count_per_prim=256)
         table_contact = ContactSensorCfg(prim_path='{ENV_REGEX_NS}/Table',
             filter_prim_paths_expr=arm_paths+hand_paths,update_period=0.,max_contact_data_count_per_prim=128)
-        ground = AssetBaseCfg(prim_path='/World/Ground',spawn=sim.GroundPlaneCfg())
+        ground = AssetBaseCfg(prim_path='/World/Ground',spawn=(sim.UsdFileCfg(
+            usd_path=str(ROOT/'assets/dexgym_lab/dexgym/resources/floor.usda')) if LAB else sim.GroundPlaneCfg()))
         light = AssetBaseCfg(prim_path='/World/Light',spawn=sim.DomeLightCfg(intensity=2200,color=(.85,.9,1.)))
     cfg = SceneCfg(num_envs=num_envs,env_spacing=3.,replicate_physics=True)
-    context = sim.SimulationContext(sim.SimulationCfg(dt=1/300,render_interval=6,device=device,
+    context = sim.SimulationContext(sim.SimulationCfg(dt=.001 if LAB else 1/300,render_interval=20 if LAB else 6,device=device,
         physx=sim.PhysxCfg(gpu_max_rigid_contact_count=2**21,gpu_max_rigid_patch_count=2**19)))
     scene = InteractiveScene(cfg)
     context.reset()

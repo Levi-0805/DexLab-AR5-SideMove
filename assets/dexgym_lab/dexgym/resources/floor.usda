@@ -1,0 +1,55 @@
+#usda 1.0
+(
+    defaultPrim = "Floor"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Floor"
+{
+    def "Materials"
+    {
+        def Material "Surface"
+        {
+            token outputs:surface.connect = </Floor/Materials/Surface/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.19, 0.22, 0.25)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.9
+                token outputs:surface
+            }
+        }
+
+        def Material "Contact" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:restitution = 0
+            float physics:staticFriction = 0.8
+        }
+    }
+
+    def Mesh "Surface" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        rel material:binding = </Floor/Materials/Surface>
+        point3f[] points = [(-100, -100, 0), (100, -100, 0), (100, 100, 0), (-100, 100, 0)]
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Plane "CollisionPlane" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        rel material:binding:physics = </Floor/Materials/Contact>
+        uniform token purpose = "guide"
+    }
+}

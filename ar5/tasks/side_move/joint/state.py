@@ -1,7 +1,10 @@
 """Complete physical handoffs; positions are environment-local, quaternions wxyz."""
 import torch
+from ar5.robot_profile import LAB
 
 WIDTHS = dict(q=46, qd=46, target=26, box=13, table=7, dr=6)
+if LAB:
+    WIDTHS['servo'] = 28
 STATE_DIM = sum(WIDTHS.values())
 STAGE_NAMES = ('push_receive', 'open_insert', 'lift', 'hold')
 DWELL = (15,15,25,150)
@@ -14,7 +17,7 @@ def pack(states):
 
 def unpack(states):
     if states.shape[-1] != STATE_DIM:
-        raise ValueError('Expected q46/qd46/target26/box13/table7/DR6')
+        raise ValueError(f'Expected state fields {WIDTHS}')
     return dict(zip(WIDTHS,states.split(list(WIDTHS.values()),-1)))
 
 
@@ -24,5 +27,8 @@ def capture(base, ids):
     table=base.table.data.root_state_w[ids,:7].clone()
     box[:,:3]-=base.scene.env_origins[ids]
     table[:,:3]-=base.scene.env_origins[ids]
-    return pack(dict(q=base.robot.data.joint_pos[ids],qd=base.robot.data.joint_vel[ids],
-        target=base.targets[ids],box=box,table=table,dr=base.dr[ids])).detach().cpu()
+    states = dict(q=base.robot.data.joint_pos[ids],qd=base.robot.data.joint_vel[ids],
+                  target=base.targets[ids],box=box,table=table,dr=base.dr[ids])
+    if LAB:
+        states['servo'] = base.servo.capture(ids)
+    return pack(states).detach().cpu()

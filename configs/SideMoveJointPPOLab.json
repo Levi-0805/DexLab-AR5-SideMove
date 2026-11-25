@@ -1,0 +1,46 @@
+{
+  "recipe": "sidemove-lab-torque-v1",
+  "seed": 20261116,
+  "num_envs": 1024,
+  "horizon": 64,
+  "minibatch": 4096,
+  "epochs": 5,
+  "updates": 5000,
+  "save_every": 10,
+  "eval_every": 100,
+  "actor_lr": 5e-05,
+  "critic_lr": 0.0003,
+  "gamma": 0.995,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "target_kl": 0.025,
+  "bank_path": "assets/reset_banks/SideMoveLabTorque-v1.pt",
+  "lhtb_reference": {
+    "repository": "https://github.com/jiamandu/LHTB",
+    "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+    "independent_actor_critic_optimizers": true
+  },
+  "strict_stage4_palms": false,
+  "eval_stochastic": true,
+  "min_free_gpu_gb": 0.75,
+  "initialization": "Four random actor/critic pairs; freshly qualified new-model physical resets; no teacher weights",
+  "actor_lr_by_stage": [
+    5e-05,
+    5e-05,
+    5e-05,
+    1e-05
+  ],
+  "min_actor_lr_by_stage": [
+    5e-06,
+    5e-06,
+    5e-06,
+    5e-07
+  ],
+  "chain_eval_every": 100,
+  "external_evaluation": false,
+  "push_start_fraction": 0.0,
+  "push_starts_path": null,
+  "stop_chain_rate": null,
+  "robot_profile": "dexgym-lab",
+  "migration_notes": "PPO Ultra optimization and four skills retained. Start with new-model qualified resets; legacy Push intermediate-state curriculum is disabled until recollected on this model. Single RTX 4060 uses inline evaluation; runtime is not the 4070 Ti SUPER baseline."
+}

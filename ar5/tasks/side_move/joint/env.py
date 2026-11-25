@@ -2,6 +2,7 @@
 import json
 import torch
 from ar5 import ROOT
+from ar5.robot_profile import LAB, lab_ready
 from ..stage1_probe.env import Stage1Env, READY
 from ..stage1_probe.scene import contact_points
 from ..stage1_probe import logic as s1
@@ -14,9 +15,9 @@ from .curriculum import restore_history
 
 
 class JointEnv:
-    observation_dim=165
+    observation_dim=193 if LAB else 165
 
-    def __init__(self,num_envs=2048,device='cuda:0',seed=20261115,banks=None,holding_ready=None):
+    def __init__(self,num_envs=2048,device='cuda:0',seed=20261115,banks=None,holding_ready=None,stage_ready=None):
         self.base=Stage1Env(num_envs,device,seed,reward_version='v7')
         self.num_envs,self.device,self.seed=num_envs,device,seed
         b=self.base
@@ -33,6 +34,7 @@ class JointEnv:
         self.banks=banks
         self.push_starts=None
         self.holding_ready=holding_ready
+        self.stage_ready=stage_ready
         self.side_hold=holding_ready is not None
         self.hold_window=holding.HoldWindow(num_envs,device) if self.side_hold else None
         self.completed=[]
@@ -46,6 +48,9 @@ class JointEnv:
         b=self.base
         readies=[torch.tensor(READY,device=self.device)]
         for stage in (2,3,4):
+            if LAB:
+                readies.append(torch.tensor(lab_ready(stage-1), device=self.device))
+                continue
             f=json.loads((ROOT/f'configs/SideMoveStage{stage}Seeds.json').read_text())['fixtures'][0]
             q=torch.tensor(f['target'],device=self.device)
             if stage==2:
@@ -54,6 +59,8 @@ class JointEnv:
                     q[sl]=kin.solve(q[None,sl],T[:,:3,3]+q.new_tensor([0.,-.020,0.]),T[:,:3,:3],iterations=16)[0][0]
             readies.append(q)
         if self.side_hold:readies[3]=torch.tensor(self.holding_ready,device=self.device)
+        if self.stage_ready is not None:
+            readies=[torch.tensor(q,device=self.device) for q in self.stage_ready]
         scales,stds,levers=[],[],[]
         original=b.ready.clone();original_noise=b.arm_noise_mm
         for k,ready in enumerate(readies):
@@ -166,6 +173,8 @@ class JointEnv:
             return [torch.cat((base[self.stage==k],*([extra2[self.stage==k]] if k==1 else [extral[self.stage==k]] if k>=2 else []),
                 onehot[self.stage==k,:3] if k<2 else onehot[self.stage==k]),-1).clamp(-10,10) for k in range(4)]
         physical = torch.cat((base,extra2,extral,s['thumb_side_load']/s['weight'][:,None]),-1)
+        if LAB:
+            physical = torch.cat((physical, b.servo.reference/torch.pi, b.servo.tau/b.servo.cap), -1)
         return torch.cat((physical,onehot),-1).clamp(-10,10)
 
     def noise_factor(self,s=None):

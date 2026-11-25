@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 def validate(args):
     import torch
+    snap = torch.load(args.checkpoint, map_location='cpu', weights_only=False)
+    os.environ['AR5_ROBOT_PROFILE'] = snap['manifest'].get('robot_profile','legacy')
     from ar5 import ROOT
     from ar5.tasks.side_move.joint.runner import atomic_json, load_banks
     from ar5.tasks.side_move.joint.env import JointEnv
@@ -16,7 +18,6 @@ def validate(args):
     from ar5.tasks.side_move.joint.ppo import IndependentBundle
     from ar5.tasks.side_move.joint.evaluation import evaluate
     torch.set_num_threads(4)
-    snap = torch.load(args.checkpoint, map_location='cpu', weights_only=False)
     manifest = snap['manifest']
     cfg = manifest['config']
     for name, expected in manifest['source_sha256'].items():
@@ -28,7 +29,7 @@ def validate(args):
     torch.manual_seed(cfg['seed'])
     torch.cuda.manual_seed_all(cfg['seed'])
     bank = ResetBank(payload['seeds'],payload['groups'],seed=cfg['seed'])
-    env = JointEnv(args.num_envs, args.device, cfg['seed'], bank, payload['holding_ready'])
+    env = JointEnv(args.num_envs, args.device, cfg['seed'], bank, payload['holding_ready'],payload.get('stage_ready'))
     env.reset(cfg['seed'])
     bundle = IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std,cfg['seed']).to(env.device)
     bundle.load_state_dict(snap['model'])

@@ -7,6 +7,7 @@ import signal
 import time
 import torch
 from ar5 import ROOT
+from ar5.robot_profile import LAB, NAME
 from ..audit import audit_values
 from .bank import ResetBank
 from .env import JointEnv
@@ -28,6 +29,22 @@ def load_banks(path):
     path=Path(path);receipt=json.loads(path.with_suffix('.json').read_text())
     if hashlib.sha256(path.read_bytes()).hexdigest()!=receipt['bank_sha256']:raise ValueError('Bank checksum mismatch')
     p=torch.load(path,map_location='cpu',weights_only=False)
+    if LAB:
+        if (p.get('recipe')!='sidemove-lab-torque-v1' or p.get('robot_profile')!=NAME
+                or not p.get('validated') or p['seeds'].shape[1]<128):
+            raise ValueError('Lab training requires independently qualified new-model reset banks')
+        from ar5.lab_model import ASSET
+        if p['source_manifest'] != json.loads((ASSET/'source_manifest.json').read_text()):
+            raise ValueError('Reset bank model provenance differs')
+        for name,digest in p['source_manifest']['files'].items():
+            if hashlib.sha256((ASSET/name).read_bytes()).hexdigest()!=digest:
+                raise ValueError(f'Pinned model input changed: {name}')
+        for name,digest in p['physics_sha256'].items():
+            if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:
+                raise ValueError(f'Reset qualification physics changed: {name}')
+        if p['holdout'].shape[0]!=4 or p['holdout'].shape[-1]!=172 or not torch.isfinite(p['holdout']).all():
+            raise ValueError('Incomplete lab holdout states')
+        return p,receipt
     if p['recipe'] not in ('sidemove-joint-lhtb-v1','sidemove-joint-sidehold-v2') or not p['validated'] or p['seeds'].shape[1]<8192:
         raise ValueError('Four qualified banks of at least 8192 states required')
     if p['recipe']=='sidemove-joint-lhtb-v1' and p['provenance']['stage4_success']!='Original strict bilateral palm gate, fixed 3 seconds':
@@ -95,6 +112,32 @@ def check(env,bundle,ppo,payload,output):
         partial_reset_isolated=True,critic_storage_max_error=error,standalone_export_exact=True,
         strict_stage4_palms=not env.side_hold,holding_contract=holding.CONTRACT if env.side_hold else None,
         actual_ppo_updates=stats,gpu_free_mb=torch.cuda.mem_get_info()[0]/2**20)
+    if LAB:
+        import xml.etree.ElementTree as ET
+        from ar5.lab_model import URDF
+        expected={link.get('name'):float(link.find('inertial/mass').get('value'))
+            for link in ET.parse(URDF).findall('link')
+            if '_arm_link' in link.get('name') or '_hand_' in link.get('name')}
+        robot=env.base.robot
+        body_ids=[robot.body_names.index(name) for name in expected]
+        actual=robot.root_physx_view.get_masses()[:,body_ids].cpu()
+        nominal=torch.tensor(list(expected.values()))
+        mass_error=float((actual-nominal).abs().max())
+        assert mass_error<1e-5 and len(expected)==50, 'Imported moving-body masses differ from URDF'
+        assert not any(name.endswith('_flange_frame') for name in robot.body_names), 'Spurious tool-frame body'
+        result['model_mass_check']=dict(moving_bodies=50,max_error_kg=mass_error,
+            moving_mass_per_arm_kg={side:sum(v for n,v in expected.items() if n.startswith(side+'_')) for side in 'LR'})
+        from .evaluation import evaluate
+        limits=env.max_steps.clone()
+        try:
+            env.max_steps.fill_(4)
+            short,_=evaluate(env,bundle,payload,env.seed+100000)
+        finally:
+            env.max_steps.copy_(limits)
+        result['evaluation_restore_smoke']=dict(controls=4,
+            object_write_attempts=short['object_write_attempts'],
+            max_state_error=short['training_state_restore_max_error'],
+            note='Four-step integration check, not a task-success evaluation')
     atomic_json(output/'check.json',result);print('JOINT CHECK',json.dumps(result),flush=True)
 
 
@@ -103,7 +146,7 @@ def run(args,cfg):
     n=args.num_envs or cfg['num_envs'];payload,receipt=load_banks(ROOT/cfg['bank_path'])
     bank=ResetBank(payload['seeds'],payload['groups'],seed=cfg['seed'])
     if cfg['recipe']!=payload['recipe']:raise ValueError('Training recipe and reset bank differ')
-    env=JointEnv(n,args.device,cfg['seed'],bank,holding_ready=payload.get('holding_ready'))
+    env=JointEnv(n,args.device,cfg['seed'],bank,holding_ready=payload.get('holding_ready'),stage_ready=payload.get('stage_ready'))
     if env.base.robot.joint_names!=payload['joint_names']:raise ValueError('Robot joint order differs from seed states')
     bundle=IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std,cfg['seed']).to(env.device)
     curriculum_hash=None
@@ -117,16 +160,34 @@ def run(args,cfg):
                                    cfg['push_start_fraction'],receipt['bank_sha256'])
     ppo=IndependentPPO(bundle,cfg)
     source=sorted((ROOT/'ar5').rglob('*.py'))+[ROOT/'scripts/side_move/joint.py',ROOT/'assets/AR5/joint_config.json',ROOT/'configs/SidePivotKinematics.json']
+    if LAB:
+        from ar5.lab_model import ASSET
+        source += [ROOT/'configs/SideMoveLabReady.json',ASSET/'source_manifest.json',ASSET/'generated/robot.urdf']
+        source += [p for p in (ASSET/'generated').rglob('*') if p.suffix in ('.usd','.usda','.usdc') and 'bare' not in p.parts]
     hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in source}
     manifest=dict(recipe=cfg['recipe'],config=cfg,source_sha256=hashes,bank_sha256=receipt['bank_sha256'],
         num_envs=n,observation_dim=env.observation_dim,actions=26,stage_names=STAGE_NAMES,
         actor_hidden=[512,256,128],critic_hidden=[512,256,128],private_policies=4,adam_optimizers=8,
-        onehot_in_actor_and_critic=True,push_starts_sha256=curriculum_hash,physics_hz=300,control_hz=50,
+        onehot_in_actor_and_critic=True,push_starts_sha256=curriculum_hash,
+        robot_profile=NAME,physics_hz=round(1/env.base.physics_dt),control_hz=50,
         action_mapping='clamp(action * per-stage scale, native joint limits), absolute from robot zero',
         ready=env.ready.tolist(),action_scale=env.scale.tolist(),initial_std_rad=(env.initial_std*env.scale).tolist(),
         strict_stage4_palms=not env.side_hold,holding_contract=holding.CONTRACT if env.side_hold else None,
         holding_seconds=[.3,.3,.5,3.],gpu=torch.cuda.get_device_name(),
         seed_states_only_from_probes=not env.side_hold,pretrained_weights_loaded=False,imitation=False)
+    if LAB:
+        from ar5.lab_model import PD_PROFILE, ARM_NAMES
+        from ar5.lab_control import LAG_LIMIT, SERVO_DT, POLICY_DT
+        manifest.update(reset_state_provenance='New-model IK proposals physically qualified; no inherited success labels',
+            gravity_compensation='bare arm links only; hand and flange uncompensated',
+            friction_model='ideal zero net joint-friction residual after firmware compensation',
+            servo='explicit fitted-model PD, limited reference, user/total torque caps, torque slew',
+            model_commit=payload['source_manifest']['commit'],
+            servo_contract=dict(pd_profile=PD_PROFILE,arm_order=ARM_NAMES,
+                kp=env.base.servo.kp.tolist(),kd=env.base.servo.kd.tolist(),
+                torque_cap_nm=env.base.servo.cap.tolist(),torque_slew_nm_s=env.base.servo.slew.tolist(),
+                reference_speed_rad_s=env.base.servo.speed.tolist(),tracking_lag_rad=LAG_LIMIT,
+                servo_dt=SERVO_DT,policy_dt=POLICY_DT,hardware_command='tau_user only'))
     fork=getattr(args,'fork_from',None);migration=None
     if fork:
         if not env.side_hold:raise ValueError('The new Stage4 fork requires the side-hold recipe')
@@ -236,7 +297,8 @@ def run(args,cfg):
                 for k,p in enumerate(bundle.policies):
                     target=args.output/'skills'/f'stage{k+1}';target.mkdir(parents=True,exist_ok=True)
                     save(target/'policy.pt',dict(model=p.state_dict(),stage=k,iteration=iteration,recipe=cfg['recipe'],
-                        observation_dim=env.observation_dim,ready=env.ready[k],scale=env.scale[k],initial_std=env.initial_std[k],noise_ceiling_factor=p.noise_ceiling_factor))
+                        observation_dim=env.observation_dim,ready=env.ready[k],scale=env.scale[k],initial_std=env.initial_std[k],noise_ceiling_factor=p.noise_ceiling_factor,
+                        robot_profile=NAME,servo_contract=manifest.get('servo_contract')))
             due=cfg['eval_every'] and iteration%cfg['eval_every']==0
             external=cfg.get('external_evaluation',False)
             if external and (due or iteration==1):
