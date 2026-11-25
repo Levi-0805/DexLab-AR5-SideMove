@@ -4,7 +4,8 @@ This branch migrates the four-stage SideMove task to the complete dual-arm,
 dual-hand upper body pinned from `Levi-0805/DexGym`, branch `lab`, commit
 `343f1f6fdda6f24b251559627e30bb99912e8289`. Source assets and per-file SHA256
 digests are in `assets/dexgym_lab/source_manifest.json`. All development and
-pushes belong to `Levi-0805/DexGym-AR5-SideMove`.
+pushes belong to `Levi-0805/DexLab-AR5-SideMove` (the repository was renamed
+from `DexGym-AR5-SideMove`; the local checkout retains its original path).
 
 ## Control and model
 
@@ -145,3 +146,42 @@ bringing the box closer to the unchanged lift goal (table top + 180 mm for
 the box center). Initial inward palm offsets are 10 mm left / 5 mm right.
 These are reset-pose proposals, accepted only after native free dynamics;
 there is no ongoing teleportation, support constraint or extra object force.
+
+## Recorded run, 2026-11-25
+
+[Native checks](../reports/lab_migration/scene_check.json),
+[32-pose gravity comparison](../reports/lab_migration/bare_gravity.json), and
+[1024-environment PPO integration](../reports/lab_migration/ppo_check_1024.json)
+passed, together with 97 pytest tests. The PPO check performs real optimizer
+updates for all four skills, checks all 50 moving-body masses, and verifies
+exact physical/servo state restoration after a short evaluation. These are
+integration checks, not a trained-policy success result.
+
+The first persistent learner uses source commit
+`a91d286c13dc11645218ba178501b18f6eb9911d`, 1024 environments, and a maximum of
+5000 updates. The first three updates took about 62 seconds each on the local
+RTX 4060 / i7-6700 machine. Running the entire maximum budget at that rate
+would take about 86 hours **before evaluation overhead**, with no convergence
+guarantee. The earlier four-hour estimate belongs to a different model,
+controller, curriculum and machine.
+
+Local output directory:
+`outputs/sidemove/lab_torque/20261125-warehouse-1024/`.
+`status.json` is replaced after every update; `metrics.jsonl` records history;
+`initial.pt` records fresh initialization; learned checkpoints and per-skill
+exports are saved every ten updates. Held-out deterministic/noisy skill tests
+and no-reset chains run every 100 updates. A crash writes `error.json`; a
+normal or requested stop writes `exit.json` and a final `latest.pt`.
+
+The local user service survives closing the chat:
+
+```bash
+systemctl --user status sidemove-lab-torque-20261125-warehouse.service
+tail -f outputs/sidemove/lab_torque/20261125-warehouse-1024/learner.log
+```
+
+To request a checkpoint-preserving stop, use `systemctl --user stop` on the
+same service. Resume with the training command above, the same output path,
+and `--checkpoint <output>/latest.pt`. The learner rejects a changed model,
+bank or training source. Runtime status is local; the checked-in validation
+reports are a dated snapshot, not a live training dashboard.

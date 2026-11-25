@@ -27,8 +27,8 @@ Each probe is an independent experiment. Stage1 uses one fixed reward recipe and
 Use a configured **Isaac Sim 5.1 / Isaac Lab 0.47.2 / Python 3.11 / PyTorch 2.7** environment. The robot USD base asset is stored with Git LFS.
 
 ```bash
-git clone git@github.com:Levi-0805/DexGym-AR5-SideMove.git
-cd DexGym-AR5-SideMove
+git clone --branch dexgym-lab-torque git@github.com:Levi-0805/DexLab-AR5-SideMove.git
+cd DexLab-AR5-SideMove
 git lfs pull
 python -m pip install -e .
 python -m pytest -q
