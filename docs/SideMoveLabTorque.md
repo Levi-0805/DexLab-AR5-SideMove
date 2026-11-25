@@ -158,8 +158,9 @@ exact physical/servo state restoration after a short evaluation. These are
 integration checks, not a trained-policy success result.
 
 The first persistent learner uses source commit
-`a91d286c13dc11645218ba178501b18f6eb9911d`, 1024 environments, and a maximum of
-5000 updates. The first three updates took about 62 seconds each on the local
+`a91d286c13dc11645218ba178501b18f6eb9911d` and 1024 environments. It was initially
+launched with a maximum of 5000 updates; the user subsequently set the first
+round's cumulative budget to **1500 updates**. The first three updates took about 62 seconds each on the local
 RTX 4060 / i7-6700 machine. Running the entire maximum budget at that rate
 would take about 86 hours **before evaluation overhead**, with no convergence
 guarantee. The earlier four-hour estimate belongs to a different model,
@@ -176,7 +177,7 @@ normal or requested stop writes `exit.json` and a final `latest.pt`.
 The local user service survives closing the chat:
 
 ```bash
-systemctl --user status sidemove-lab-torque-20261125-warehouse.service
+systemctl --user status sidemove-lab-torque-round1.service
 tail -f outputs/sidemove/lab_torque/20261125-warehouse-1024/learner.log
 ```
 
@@ -185,3 +186,47 @@ same service. Resume with the training command above, the same output path,
 and `--checkpoint <output>/latest.pt`. The learner rejects a changed model,
 bank or training source. Runtime status is local; the checked-in validation
 reports are a dated snapshot, not a live training dashboard.
+
+## First-round budget and 500-update briefs
+
+The first round stops at cumulative update **1500**, including the updates
+already completed (98,304,000 transitions at 1024 environments × 64 steps).
+To apply this limit, the learner saved update 26 and resumed from that exact
+checkpoint with all four policies, critics, optimizer states and reset-bank
+state. Environment episodes restart under the existing resume protocol; this
+is not a new random initialization. The original launch/manifest/proof/exit
+records are preserved in `resume_history/before-cap1500-update26/`.
+
+The active command includes both `--updates 1500` and `--checkpoint .../latest.pt`;
+the configuration also sets `updates: 1500`. The old transient learner service
+is inactive. The active persistent user service is `sidemove-lab-torque-round1`.
+
+An independent, CPU-only watcher, `sidemove-lab-torque-briefs`, generates briefs
+at updates **500, 1000 and 1500**, without stopping or changing the learner.
+The existing every-100-update native evaluations remain enabled. At each
+briefing boundary the watcher:
+
+1. Copies the exact `model-N.pt` before normal snapshot rotation can remove it.
+2. Waits for deterministic skill, noisy skill and no-reset full-chain evaluations.
+3. Archives those raw results and checksums, then writes `brief.md` and `report.json`.
+4. Compares held-out stage/chain results with the previous brief, identifies the
+   observed bottleneck, summarizes KL/learning-rate/reward diagnostics, and
+   distinguishes training statistics from evaluation evidence.
+5. Sends a desktop notification when available. It exits after the 1500 report.
+
+Reports are saved under the run directory in `briefs/update-500/`,
+`briefs/update-1000/`, and `briefs/update-1500/`. They are generated only after
+the actual milestone evaluations complete. There are no fabricated preview
+results; `briefs/watcher_status.json` records the current reporting progress.
+
+```bash
+systemctl --user status sidemove-lab-torque-briefs.service
+python scripts/side_move/training_briefs.py \
+  --run outputs/sidemove/lab_torque/20261125-warehouse-1024 \
+  --interval 500 --final-update 1500 --watch --notify
+```
+
+Run either the service or the manual watcher, not two concurrent watchers.
+These briefs analyze measured results and do not automatically change the PD,
+reward, curriculum or learning rate. After update 1500, further training needs
+a new decision rather than silently extending the budget.
