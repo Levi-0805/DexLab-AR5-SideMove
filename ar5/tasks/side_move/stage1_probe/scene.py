@@ -71,7 +71,8 @@ def build(num_envs, ready, device='cuda:0', *, lab=None):
             update_period=0.,max_contact_data_count_per_prim=256)
         table_contact = ContactSensorCfg(prim_path='{ENV_REGEX_NS}/Table',
             filter_prim_paths_expr=arm_paths+hand_paths,update_period=0.,max_contact_data_count_per_prim=128)
-        ground = AssetBaseCfg(prim_path='/World/Ground',spawn=sim.GroundPlaneCfg())
+        ground = AssetBaseCfg(prim_path='/World/Ground',spawn=(sim.GroundPlaneCfg() if lab is None else
+            sim.UsdFileCfg(usd_path=str(lab.root/'dexgym/resources/floor.usda'))))
         light = AssetBaseCfg(prim_path='/World/Light',spawn=sim.DomeLightCfg(intensity=2200,color=(.85,.9,1.)))
     cfg = SceneCfg(num_envs=num_envs,env_spacing=3.,replicate_physics=True)
     context = sim.SimulationContext(sim.SimulationCfg(dt=physics_dt,render_interval=decimation,device=device,

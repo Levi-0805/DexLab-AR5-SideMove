@@ -48,9 +48,10 @@ try:
    if source.exists():
     previous=torch.load(source,map_location='cpu',weights_only=False)
     for i in range(0,len(previous['states']),a.num_envs):
-     measured,valid=generator.replay(previous['states'][i:i+a.num_envs],stage,family)
+     original=previous['states'][i:i+a.num_envs]
+     measured,valid=generator.replay(original,stage,family)
      if valid.any():
-      chunks.append(measured[valid]);indices.append(previous['indices'][i:i+a.num_envs][valid]);accepted+=int(valid.sum())
+      chunks.append(original[valid]);indices.append(previous['indices'][i:i+a.num_envs][valid]);accepted+=int(valid.sum())
     print('REPLAY_QUALIFIED',label,accepted,'of',len(previous['states']),flush=True)
   order=torch.randperm(len(pool));cursor=0;cycles=0
   max_attempts=max(32*a.num_envs,64*count)
@@ -58,6 +59,8 @@ try:
    if cursor>=len(order):order=torch.randperm(len(pool));cursor=0;cycles+=1
    ix=order[cursor:cursor+a.num_envs];cursor+=len(ix)
    states,valid=generator.settle(pool[ix],stage,jitter=cycles>0,family=family)
+   _,restored_valid=generator.replay(states,stage,family)
+   valid &= restored_valid
    if valid.any():chunks.append(states[valid]);indices.append(ix[valid]);accepted+=int(valid.sum())
    attempted+=len(ix)
    s=generator.last_state

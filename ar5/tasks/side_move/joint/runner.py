@@ -51,6 +51,23 @@ def setup_environment(cfg, payload, num_envs, device):
     elif model is not None:
         raise ValueError(f'Unknown SideMove robot model: {model}')
     env = JointEnv(num_envs,device,cfg['seed'],holding_ready=payload.get('holding_ready'),lab=lab)
+    if lab is not None:
+        import xml.etree.ElementTree as ET
+        b=env.base;robot=b.robot
+        links={link.get('name'):link for link in ET.parse(lab.urdf).findall('link')}
+        names=[name for name in robot.body_names if name.startswith(('L_arm_link','R_arm_link','L_hand_','R_hand_'))]
+        assert len(names)==50,'Fitted model must retain all fifty moving bodies'
+        ids=[robot.body_names.index(name) for name in names]
+        expected=torch.tensor([float(links[name].find('inertial/mass').get('value')) for name in names])
+        error=float((robot.root_physx_view.get_masses()[:,ids].cpu()-expected).abs().max())
+        assert error<1e-5,('Imported moving body mass differs from URDF',error)
+        fk_error=[]
+        for side,kin in enumerate(b.arms):
+            T,_=kin.fk_jac(robot.data.joint_pos[:,b.arm_ids[side*7:(side+1)*7]])
+            pos=robot.data.body_pos_w[:,b.palm_ids[side]]-b.scene.env_origins
+            fk_error.append(float((T[:,:3,3]-pos).norm(dim=-1).max()))
+        assert max(fk_error)<.002,('Native palms do not match URDF kinematics',fk_error)
+        lab.native_validation=dict(moving_bodies=50,max_mass_error_kg=error,palm_fk_error_m=fk_error)
     actual_names = env.base.robot.joint_names
     original_names = tuple(payload['joint_names'])
     if lab is not None and tuple(actual_names) != original_names:
@@ -242,6 +259,7 @@ def run(args,cfg):
     if env.base.lab is not None:
         servo=env.base.servo
         manifest.update(robot_model=cfg['robot_model'],robot_urdf_sha256=payload['urdf_sha256'],
+                        native_model_validation=env.base.lab.native_validation,
                         dexgym_commit=env.base.lab.revision,lab_assets_sha256=env.base.lab.fingerprints(),
                         robot_joint_names=payload['joint_names'],reset_bank_kind='kinematically retargeted',
                         arm_control=dict(joint_names=env.base.lab.arm_names,gain_profile=env.base.lab.gain_profile,

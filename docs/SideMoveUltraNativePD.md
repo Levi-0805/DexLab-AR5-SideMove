@@ -90,6 +90,18 @@ contact evidence. The native input builder therefore:
    been filled. The learner rejects banks without native physical qualification
    or with changed physics/model fingerprints.
 
+An additional replay pass restores accepted snapshots and checks them again
+under the same free dynamics. Native implicit reset restores the stored motor
+target as the bounded drive reference; replacing it with measured position
+would temporarily remove the PD error carrying the load. Ongoing stage
+handoffs still preserve the reference without a reset. The engine uses the
+repository's local floor asset, avoiding online default-environment loading.
+
+Input records include unique historical pose-source counts. Several new domain
+draws can share one source pose; 8192 measured records do not imply 8192
+independent predecessor trajectories. Original teacher trajectory success is
+archived as historical provenance, not attributed to the new model.
+
 Offline static-reference construction is input generation, not a runtime
 payload compensation controller. Moving an initial holding proposal is a reset
 operation; there is no ongoing box assistance. Passing an entry check does not

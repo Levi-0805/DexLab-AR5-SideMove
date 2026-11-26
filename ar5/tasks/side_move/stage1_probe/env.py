@@ -151,6 +151,14 @@ class Stage1Env:
             arm_q = s['q'][:,self.arm_ids]
             self.servo.reset(ids,arm_q,kp_scale=s['dr'][:,2],kd_scale=s['dr'][:,3])
             self.robot.set_joint_effort_target(self.servo.gravity(arm_q),joint_ids=self.arm_ids,env_ids=ids)
+            if self.lab.implicit:
+                # Frozen native reset proposals store the held motor reference
+                # in target. Restoring measured q here removes the load-bearing
+                # PD error for the first few ticks and can drop a valid grasp.
+                reference=s['target'][:,self.arm_columns].clamp(arm_q-.12,arm_q+.12)
+                reference=reference.clamp(self.servo.low,self.servo.high)
+                self.servo.reference[ids]=reference
+                self.robot.set_joint_position_target(reference,joint_ids=self.arm_ids,env_ids=ids)
             self.robot.set_joint_position_target(s['target'][:,self.hand_columns],joint_ids=self.hand_ids,env_ids=ids)
         for obj,key in ((self.box,'box'),(self.table,'table')):
             pose = s[key][:,:7].clone(); pose[:,:3] += self.scene.env_origins[ids]
