@@ -188,3 +188,32 @@ relay copies completed briefs to this desktop and raises a desktop notification.
 Training and report generation continue if that relay is offline. Passing these
 startup checks establishes a valid running migration, not learned full-chain
 success or real-robot validation.
+
+## User-assigned experiment numbers: 2 and 3
+
+At the user's request on 2026-11-26, the stopped afternoon baseline was resumed
+on physical GPU 5. The active experiments are:
+
+| Code | Physical GPU | Training implementation | Resume/start | First-round limit |
+| --- | --- | --- | --- | --- |
+| 2 | 5 | Existing `sidemove-lab-torque-v1`: explicit 1 kHz PD, 193 observations, no Push curriculum, 1024 environments, minibatch 16384 | Full update-1056 checkpoint, including Adam and replay-bank state | 1500 cumulative updates |
+| 3 | 6 | This native PhysX PD Ultra migration: 200 Hz physics, 165 observations, 40% Push curriculum, 4096 environments, minibatch 8192 | Fresh random policies | 1500 updates |
+
+Experiment 2's 72 recorded source fingerprints and reset-bank checksum were
+checked before resume. Its original configuration and policies were retained;
+the GPU binding and checkpoint/target-update CLI arguments changed. The exact
+update-1056 checkpoint and preceding launch metadata were archived before
+continuation. At 18:05 CST, experiment 2 had advanced to update 1059 and
+experiment 3 to update 71; their compute PIDs were verified on GPUs 5 and 6.
+The [operational receipt](../reports/SideMoveRuns/20261126-versions-2-and-3.json)
+records their launch, restoration proof and progress. The earlier noon learner
+had already exited at update 666 and was not restarted by this action.
+
+Experiment 2's existing update-500/1000 briefs and exact checkpoints were
+recovered from the original local run. Its report watcher merges historical
+metrics through update 1032 with server continuation records, without editing
+the learner's metric file. Its next brief is at update 1500; it uses a separate
+relay and desktop notification from experiment 3. Both experiments keep their
+own held-out skill/noisy/full-chain evaluations. Their different input banks
+and curricula prevent interpreting raw training-success rates as a controlled
+comparison between the two methods.

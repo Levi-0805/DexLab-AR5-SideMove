@@ -1,0 +1,155 @@
+{
+  "checked_at": "2026-11-26 18:05:46",
+  "version2": {
+    "launch": {
+      "version_code": 2,
+      "pid": 476098,
+      "gpu_index": 5,
+      "gpu_uuid": "GPU-d4e5809d-93a2-15ac-b6a8-6afb68bf13f8",
+      "command": [
+        "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/.runtime/bin/python",
+        "-u",
+        "scripts/side_move/joint.py",
+        "train",
+        "--headless",
+        "--device",
+        "cuda:0",
+        "--config",
+        "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/configs/SideMoveJointPPO3090Minibatch16384.json",
+        "--updates",
+        "1500",
+        "--checkpoint",
+        "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/.migration/resume-v2-gpu5-20261126/checkpoint-1056.pt",
+        "--output",
+        "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/outputs/sidemove/torque-3090-m16384-attempt2",
+        "--kit_args=--/persistent/isaac/asset_root/cloud=/home/shizhanxu/DexGym-AR5-SideMove-3090-20261126/.sim-assets --/renderer/activeGpu=5 --/renderer/multiGpu/enabled=false --/renderer/multiGpu/autoEnable=false --/physics/cudaDevice=0 --/app/userConfigPath=/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/.config-gpu5/kit-user.config.json --/app/cachePath=/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/.cache-gpu5/kit --/log/file=/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/outputs/sidemove/torque-3090-m16384-attempt2/kit-resume-gpu5.log"
+      ],
+      "output": "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/outputs/sidemove/torque-3090-m16384-attempt2",
+      "source_checkpoint_sha256": "5f632e36329a023e9a0bc6c7bdbce1b9636310a2783e93e785af50324d688931",
+      "source_checkpoint_iteration": 1056,
+      "source_checkpoint_samples": 69206016,
+      "config": {
+        "recipe": "sidemove-lab-torque-v1",
+        "seed": 20261116,
+        "num_envs": 1024,
+        "horizon": 64,
+        "minibatch": 16384,
+        "epochs": 5,
+        "updates": 2000,
+        "save_every": 10,
+        "eval_every": 100,
+        "actor_lr": 5e-05,
+        "critic_lr": 0.0003,
+        "gamma": 0.995,
+        "gae_lambda": 0.95,
+        "clip": 0.2,
+        "target_kl": 0.025,
+        "bank_path": "assets/reset_banks/SideMoveLabTorque-v1.pt",
+        "lhtb_reference": {
+          "repository": "https://github.com/jiamandu/LHTB",
+          "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+          "independent_actor_critic_optimizers": true
+        },
+        "strict_stage4_palms": false,
+        "eval_stochastic": true,
+        "min_free_gpu_gb": 0.75,
+        "initialization": "Four random actor/critic pairs; freshly qualified new-model physical resets; no teacher weights",
+        "actor_lr_by_stage": [
+          5e-05,
+          5e-05,
+          5e-05,
+          1e-05
+        ],
+        "min_actor_lr_by_stage": [
+          5e-06,
+          5e-06,
+          5e-06,
+          5e-07
+        ],
+        "chain_eval_every": 100,
+        "external_evaluation": false,
+        "push_start_fraction": 0.0,
+        "push_starts_path": null,
+        "stop_chain_rate": null,
+        "robot_profile": "dexgym-lab",
+        "migration_notes": "PPO Ultra optimization and four skills retained. Start with new-model qualified resets; legacy Push intermediate-state curriculum is disabled until recollected on this model. Single RTX 4060 uses inline evaluation; runtime is not the 4070 Ti SUPER baseline."
+      },
+      "target_iteration": 1500,
+      "previous_launch": "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/.migration/resume-v2-gpu5-20261126/launch.json",
+      "started_at": "2026-11-26 18:00:54",
+      "version3_pid": 454373,
+      "version3_preserved": true
+    },
+    "resume_proof": {
+      "checkpoint": "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/.migration/resume-v2-gpu5-20261126/checkpoint-1056.pt",
+      "iteration": 1056,
+      "samples": 69206016,
+      "actor_optimizer_states": [
+        9,
+        9,
+        9,
+        9
+      ],
+      "critic_optimizer_states": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "random_actor_and_critic": false,
+      "migration": null,
+      "random_stages": [],
+      "copied_probe_weights": false,
+      "initial_private_model_sha256": [
+        "139f2e07a1d06bce28b4dc92be3866a518454b86d66dd1e49cdd857427ce32f0",
+        "a1583df3418dae4511eda040733564a84c79753fa2b47311d09fa66b76326bfd",
+        "5716f44242b558c1aec20974ecace6feed5450820c7cc3206079cde54088bf11",
+        "fc9ba464d42ae0b1d183e564efb66e64556411d0a62b7cc59fe35a70bc6553af"
+      ]
+    },
+    "progress": {
+      "iteration": 1059,
+      "samples": 69402624,
+      "seconds": 78.08092451095581,
+      "gpu_free_mb": 9265.4375
+    },
+    "alive": true,
+    "error": false
+  },
+  "version3": {
+    "version_code": 3,
+    "pid": 454373,
+    "gpu_index": 6,
+    "alive": true,
+    "progress": {
+      "iteration": 71,
+      "samples": 18612224,
+      "seconds": 40.11721682548523
+    },
+    "error": false
+  },
+  "noon_version1_alive": false,
+  "version2_briefs": {
+    "version_code": 2,
+    "watcher_pid": 479394,
+    "relay_pid": 479395,
+    "report_milestones": [
+      500,
+      1000,
+      1500
+    ],
+    "recovered_historical_milestones": [
+      500,
+      1000
+    ],
+    "historical_metrics_through": 1032,
+    "watcher_alive": true,
+    "relay_alive": true
+  },
+  "learner_gpu_bindings": [
+    "476098, GPU-d4e5809d-93a2-15ac-b6a8-6afb68bf13f8, 3328 MiB",
+    "454373, GPU-61002028-9ebf-e06f-6d6e-53737c0bb0ae, 5824 MiB"
+  ],
+  "brief-watcher-gpu5.log": "",
+  "brief-relay-gpu5.log": "BRIEF_DELIVERED 500\nBRIEF_DELIVERED 1000\n"
+}
