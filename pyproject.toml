@@ -3,11 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dexlab-ar5"
+name = "dexgym-ar5-sidemove"
 version = "0.1.0"
-description = "AR5/B06 SmallBoxHolding with absolute joint targets and asymmetric PPO"
+description = "SideMove Joint Training PPO Ultra for the DexGym lab model"
 requires-python = ">=3.11"
 dependencies = ["torch>=2.7", "numpy<2", "gymnasium", "tensorboard"]
+
+[project.optional-dependencies]
+native-collision = ["scipy", "trimesh", "shapely>=2"]
 
 [tool.setuptools.packages.find]
 include = ["ar5*"]

@@ -18,6 +18,8 @@ def evaluate(env,bundle,payload,seed,chain=False,stochastic=False):
     from .bootstrap import guards,unguard
     ids=torch.arange(env.num_envs,device=env.device)
     saved_physics=capture(env.base,ids)
+    servo=env.base.servo
+    saved_servo=servo.capture(ids) if servo is not None else None
     saved_obs=env.observation().clone()
     names=('stage','opened','initial_right_z','start_pos','goal_pos','start_yaw','chain_origin','bank_source','bank_index','bank_group')
     saved={name:getattr(env,name).clone() for name in names}
@@ -103,6 +105,10 @@ def evaluate(env,bundle,payload,seed,chain=False,stochastic=False):
     finally:
         unguard(env,original)
         env.restore(saved_physics,ids,saved['stage'])
+        if servo is not None:
+            servo.restore(ids,saved_servo)
+            if not torch.equal(servo.capture(ids),saved_servo):
+                raise AssertionError('Evaluation changed the torque servo state')
         for name,value in saved.items():getattr(env,name).copy_(value)
         for name,value in saved_base.items():getattr(env.base,name).copy_(value)
         if saved_hold is not None:

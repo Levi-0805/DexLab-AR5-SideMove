@@ -10,9 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 def validate(args):
     import torch
     from ar5 import ROOT
-    from ar5.tasks.side_move.joint.runner import atomic_json, load_banks
-    from ar5.tasks.side_move.joint.env import JointEnv
-    from ar5.tasks.side_move.joint.bank import ResetBank
+    from ar5.tasks.side_move.joint.runner import atomic_json, load_banks, setup_environment
     from ar5.tasks.side_move.joint.ppo import IndependentBundle
     from ar5.tasks.side_move.joint.evaluation import evaluate
     torch.set_num_threads(4)
@@ -27,8 +25,10 @@ def validate(args):
         raise ValueError('Evaluation bank differs from learner')
     torch.manual_seed(cfg['seed'])
     torch.cuda.manual_seed_all(cfg['seed'])
-    bank = ResetBank(payload['seeds'],payload['groups'],seed=cfg['seed'])
-    env = JointEnv(args.num_envs, args.device, cfg['seed'], bank, payload['holding_ready'])
+    env, payload, _ = setup_environment(cfg, payload, args.num_envs, args.device)
+    lab = env.base.lab
+    if lab is not None and lab.fingerprints() != manifest.get('lab_assets_sha256'):
+        raise ValueError('Evaluation lab assets differ from the learner')
     env.reset(cfg['seed'])
     bundle = IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std,cfg['seed']).to(env.device)
     bundle.load_state_dict(snap['model'])

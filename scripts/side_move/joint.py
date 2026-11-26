@@ -13,7 +13,7 @@ def main():
     p.add_argument('mode',choices=('probe-chain','probe-check','build-banks','check','train','evaluate'))
     preset = p.add_mutually_exclusive_group(required=True)
     preset.add_argument('--config', type=Path)
-    preset.add_argument('--task', choices=['ppo-ultra'], help='Use the published SideMove Joint Training PPO Ultra recipe')
+    preset.add_argument('--task', choices=['ppo-ultra'], help='Use SideMove Joint Training PPO Ultra on DexGym lab')
     p.add_argument('--push-starts', type=Path, help='Override the physical Push curriculum bank')
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--num-envs',type=int)
@@ -25,8 +25,10 @@ def main():
     a=p.parse_args()
     if a.fork_from and (a.checkpoint or a.mode!='train'):p.error('--fork-from is for a new training run, without --checkpoint')
     a.output.mkdir(parents=True,exist_ok=True)
-    config_path = a.config if a.config else ROOT/'configs/SideMoveJointPPOUltra.json'
+    config_path = a.config if a.config else ROOT/'configs/SideMoveJointPPOUltraLab.json'
     cfg = json.loads(config_path.read_text())
+    if cfg.get('robot_model') == 'dexgym-lab' and a.mode in ('probe-chain','probe-check','build-banks'):
+        p.error('Prepare lab start states with scripts/side_move/prepare_lab_banks.py')
     if a.push_starts is None and cfg.get('push_starts_path'):
         a.push_starts = ROOT/cfg['push_starts_path']
     if cfg.get('push_starts_path') and a.mode == 'train':

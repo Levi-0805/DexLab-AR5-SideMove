@@ -11,7 +11,7 @@ from ..audit import audit_values
 from .bank import ResetBank
 from .env import JointEnv
 from .ppo import IndependentBundle,IndependentPPO,gae
-from .state import capture,STAGE_NAMES
+from .state import capture, joint_permutation, reorder_joints, STAGE_NAMES
 from . import holding
 from .migration import fork_three
 
@@ -28,13 +28,40 @@ def load_banks(path):
     path=Path(path);receipt=json.loads(path.with_suffix('.json').read_text())
     if hashlib.sha256(path.read_bytes()).hexdigest()!=receipt['bank_sha256']:raise ValueError('Bank checksum mismatch')
     p=torch.load(path,map_location='cpu',weights_only=False)
-    if p['recipe'] not in ('sidemove-joint-lhtb-v1','sidemove-joint-sidehold-v2') or not p['validated'] or p['seeds'].shape[1]<8192:
+    qualified = p.get('kinematic_validated') if p.get('robot_model') == 'dexgym-lab' else p.get('validated')
+    if p['recipe'] not in ('sidemove-joint-lhtb-v1','sidemove-joint-sidehold-v2') or not qualified or p['seeds'].shape[1]<8192:
         raise ValueError('Four qualified banks of at least 8192 states required')
     if p['recipe']=='sidemove-joint-lhtb-v1' and p['provenance']['stage4_success']!='Original strict bilateral palm gate, fixed 3 seconds':
         raise ValueError('Stage4 palm requirement changed')
     if p['recipe']=='sidemove-joint-sidehold-v2' and len(p.get('holding_ready',[]))!=26:
         raise ValueError('A measured Stage3 holding motor target is required')
     return p,receipt
+
+
+def setup_environment(cfg, payload, num_envs, device):
+    model = cfg.get('robot_model')
+    if cfg['recipe'] != payload['recipe'] or model != payload.get('robot_model'):
+        raise ValueError('Training recipe, robot and reset bank must agree')
+    lab = None
+    if model == 'dexgym-lab':
+        from ..lab_model import LabSideMoveModel
+        lab = LabSideMoveModel(ROOT/cfg['lab_root'], payload['stage_ready'], cfg.get('arm_gain_profile', 'candidate'),cfg.get('sim_actuation','implicit-pd'))
+        if hashlib.sha256(lab.urdf.read_bytes()).hexdigest() != payload['urdf_sha256']:
+            raise ValueError('The lab reset bank was built for a different robot URDF')
+    elif model is not None:
+        raise ValueError(f'Unknown SideMove robot model: {model}')
+    env = JointEnv(num_envs,device,cfg['seed'],holding_ready=payload.get('holding_ready'),lab=lab)
+    actual_names = env.base.robot.joint_names
+    original_names = tuple(payload['joint_names'])
+    if lab is not None and tuple(actual_names) != original_names:
+        order = joint_permutation(original_names, actual_names)
+        payload = dict(payload, joint_names=list(actual_names),
+                       seeds=reorder_joints(payload['seeds'], order),
+                       holdout=reorder_joints(payload['holdout'], order))
+    elif tuple(actual_names) != original_names:
+        raise ValueError('Robot joint order differs from seed states')
+    env.banks = ResetBank(payload['seeds'],payload['groups'],seed=cfg['seed'])
+    return env, payload, original_names
 
 
 def collect(env,bundle,ppo,obs,horizon):
@@ -65,15 +92,61 @@ def collect(env,bundle,ppo,obs,horizon):
     return obs,{key:v.flatten(0,1) for key,v in data.items()},terms,info,error
 
 
+@torch.no_grad()
+def lab_start_check(env, payload, output):
+    """Read native support loads after 100 ms at a sample of training starts."""
+    from ..stage2_probe.logic import initial_gate as open_ready
+    from ..lift_probe.logic import initial_gate as lift_ready
+
+    b = env.base
+    count = min(env.num_envs // 4, payload['seeds'].shape[1])
+    if not count:
+        raise ValueError('Use at least four environments to check the four lab starts')
+    generator = torch.Generator().manual_seed(env.seed)
+    indices = torch.randperm(payload['seeds'].shape[1], generator=generator)[:count]
+    ids = torch.arange(4*count, device=env.device)
+    stages = torch.arange(4, device=env.device).repeat_interleave(count)
+    states = payload['seeds'][:, indices].flatten(0, 1)
+    env.restore(states, ids, stages)
+    before = b.box.data.root_pos_w[ids].clone()
+    for _ in range(5):
+        b.physics()
+    s = env.state()
+    body_clear = (s['body_force'] < 2.) & (s['arm_table_force'] < 2.)
+    hard, soft = holding.gates(s)
+    gates = (body_clear & (s['platform_load'] > .5*s['weight']), open_ready(s),
+             lift_ready(s, 3), hard & soft)
+    result = {}
+    for k, gate in enumerate(gates):
+        sample = ids[stages == k]
+        result[STAGE_NAMES[k]] = dict(
+            candidates=count, entry_gate=int(gate[sample].sum()), body_clear=int(body_clear[sample].sum()),
+            box_displacement_mm=(1000*(b.box.data.root_pos_w[sample]-before[stages == k]).norm(dim=-1)).median().item(),
+            median_table_load_n=s['platform_load'][sample].median().item(),
+            median_bottom_load_n=s['bottom_load'][sample].median(dim=0).values.tolist(),
+        )
+    atomic_json(output/'lab-starts.json', result)
+
+
 def check(env,bundle,ppo,payload,output):
+    if env.base.servo is not None:
+        lab_start_check(env,payload,output)
     obs=env.reset(env.seed)
     ids=torch.arange(env.num_envs,device=env.device)
     before=capture(env.base,ids)
+    servo=env.base.servo
+    servo_before=servo.capture(ids) if servo is not None else None
     env.enter(ids,(env.stage+1)%4)
     assert torch.equal(before,capture(env.base,ids)),'Handoff overwrote physical state'
+    if servo is not None:
+        assert torch.equal(servo_before,servo.capture(ids)),'Handoff changed the torque servo'
     env.reset(env.seed)
-    untouched=capture(env.base,ids[1:]);env.reset(ids=ids[:1])
+    untouched=capture(env.base,ids[1:])
+    servo_untouched=servo.capture(ids[1:]) if servo is not None else None
+    env.reset(ids=ids[:1])
     assert torch.equal(untouched,capture(env.base,ids[1:])),'Partial reset changed unrelated scene'
+    if servo is not None:
+        assert torch.equal(servo_untouched,servo.capture(ids[1:])),'Partial reset changed unrelated torque servo'
     obs=env.observation()
     for k,p in enumerate(bundle.policies):
         selected=obs[obs[:,-4:].argmax(-1)==k]
@@ -95,16 +168,41 @@ def check(env,bundle,ppo,payload,output):
         partial_reset_isolated=True,critic_storage_max_error=error,standalone_export_exact=True,
         strict_stage4_palms=not env.side_hold,holding_contract=holding.CONTRACT if env.side_hold else None,
         actual_ppo_updates=stats,gpu_free_mb=torch.cuda.mem_get_info()[0]/2**20)
+    if servo is not None:
+        b=env.base
+        if b.lab.implicit:
+            assert (b.robot.data.joint_stiffness[:,b.arm_ids]>0).all(), 'Native PD missing'
+            flags=b.robot.root_physx_view.get_disable_gravities()
+            assert flags.sum(1).eq(14).all(),'Compensation must disable only fourteen arm-link gravities'
+            result['simulation_actuation']='implicit_physx_pd'
+            result['gravity_disabled_bodies']=b.lab.gravity_disabled_bodies
+        else:
+            assert not b.robot.data.joint_stiffness[:,b.arm_ids].any(), 'Arm position drives are active'
+            assert not b.robot.data.joint_damping[:,b.arm_ids].any(), 'Arm damping drives are active'
+        assert torch.isfinite(servo.capture(ids)).all(), 'Nonfinite torque servo state'
+        result.update(arm_effort_only=not b.lab.implicit,servo_hz=round(1/b.physics_dt),
+                      arm_joint_names=b.lab.arm_names,servo_state_handoff_unchanged=True)
     atomic_json(output/'check.json',result);print('JOINT CHECK',json.dumps(result),flush=True)
 
 
 def run(args,cfg):
     torch.set_num_threads(4);torch.manual_seed(cfg['seed']);torch.cuda.manual_seed_all(cfg['seed'])
     n=args.num_envs or cfg['num_envs'];payload,receipt=load_banks(ROOT/cfg['bank_path'])
-    bank=ResetBank(payload['seeds'],payload['groups'],seed=cfg['seed'])
-    if cfg['recipe']!=payload['recipe']:raise ValueError('Training recipe and reset bank differ')
-    env=JointEnv(n,args.device,cfg['seed'],bank,holding_ready=payload.get('holding_ready'))
-    if env.base.robot.joint_names!=payload['joint_names']:raise ValueError('Robot joint order differs from seed states')
+    if args.mode=='train' and cfg.get('requires_physics_validated_inputs'):
+        if not payload.get('physics_validated') or not payload.get('physics_sha256'):
+            raise ValueError('Native Ultra training requires new-model physically qualified input banks')
+        for name,digest in payload['physics_sha256'].items():
+            if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:
+                raise ValueError(f'Qualification physics changed: {name}')
+    env,payload,original_names=setup_environment(cfg,payload,n,args.device)
+    if args.mode=='train' and cfg.get('requires_physics_validated_inputs'):
+        if payload['model_sha256']!=env.base.lab.fingerprints():
+            raise ValueError('Qualification model and native training model differ')
+        if payload.get('arm_gain_profile')!=env.base.lab.gain_profile:
+            raise ValueError('Qualification and training arm gain profiles differ')
+        if payload.get('sim_actuation')!=cfg.get('sim_actuation') or payload.get('physics_hz')!=round(1/env.base.physics_dt):
+            raise ValueError('Qualification and training actuation/timestep differ')
+    bank=env.banks
     bundle=IndependentBundle(env.observation_dim,env.ready,env.scale,env.initial_std,cfg['seed']).to(env.device)
     curriculum_hash=None
     if cfg.get('push_start_fraction') and args.mode!='evaluate':
@@ -113,20 +211,46 @@ def run(args,cfg):
         curriculum_hash=hashlib.sha256(args.push_starts.read_bytes()).hexdigest()
         receipt_path=args.push_starts.with_suffix('.json')
         if json.loads(receipt_path.read_text())['sha256']!=curriculum_hash: raise ValueError('Push bank checksum mismatch')
-        env.push_starts=PushStarts(torch.load(args.push_starts,map_location='cpu',weights_only=False),
-                                   cfg['push_start_fraction'],receipt['bank_sha256'])
+        starts=torch.load(args.push_starts,map_location='cpu',weights_only=False)
+        if args.mode=='train' and cfg.get('requires_physics_validated_inputs') and not starts.get('physics_validated'):
+            raise ValueError('Push curriculum has not been remeasured in native contact physics')
+        if env.base.lab is not None:
+            if starts['robot_model'] != cfg['robot_model'] or starts['urdf_sha256'] != payload['urdf_sha256']:
+                raise ValueError('Push curriculum and lab robot differ')
+            names=tuple(starts['joint_names'])
+            if names != original_names:
+                raise ValueError('Push curriculum and seed bank joint orders differ')
+            if names != tuple(payload['joint_names']):
+                order=joint_permutation(names,payload['joint_names'])
+                starts=dict(starts,states=reorder_joints(starts['states'],order))
+        env.push_starts=PushStarts(starts,cfg['push_start_fraction'],receipt['bank_sha256'])
     ppo=IndependentPPO(bundle,cfg)
     source=sorted((ROOT/'ar5').rglob('*.py'))+[ROOT/'scripts/side_move/joint.py',ROOT/'assets/AR5/joint_config.json',ROOT/'configs/SidePivotKinematics.json']
+    if env.base.lab is not None:
+        source.extend((ROOT/'scripts/prepare_lab_assets.py', ROOT/'scripts/side_move/prepare_lab_banks.py'))
     hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in source}
     manifest=dict(recipe=cfg['recipe'],config=cfg,source_sha256=hashes,bank_sha256=receipt['bank_sha256'],
         num_envs=n,observation_dim=env.observation_dim,actions=26,stage_names=STAGE_NAMES,
         actor_hidden=[512,256,128],critic_hidden=[512,256,128],private_policies=4,adam_optimizers=8,
-        onehot_in_actor_and_critic=True,push_starts_sha256=curriculum_hash,physics_hz=300,control_hz=50,
+        onehot_in_actor_and_critic=True,push_starts_sha256=curriculum_hash,
+        physics_hz=round(1/env.base.physics_dt),control_hz=round(1/env.base.step_dt),
         action_mapping='clamp(action * per-stage scale, native joint limits), absolute from robot zero',
         ready=env.ready.tolist(),action_scale=env.scale.tolist(),initial_std_rad=(env.initial_std*env.scale).tolist(),
         strict_stage4_palms=not env.side_hold,holding_contract=holding.CONTRACT if env.side_hold else None,
         holding_seconds=[.3,.3,.5,3.],gpu=torch.cuda.get_device_name(),
         seed_states_only_from_probes=not env.side_hold,pretrained_weights_loaded=False,imitation=False)
+    if env.base.lab is not None:
+        servo=env.base.servo
+        manifest.update(robot_model=cfg['robot_model'],robot_urdf_sha256=payload['urdf_sha256'],
+                        dexgym_commit=env.base.lab.revision,lab_assets_sha256=env.base.lab.fingerprints(),
+                        robot_joint_names=payload['joint_names'],reset_bank_kind='kinematically retargeted',
+                        arm_control=dict(joint_names=env.base.lab.arm_names,gain_profile=env.base.lab.gain_profile,
+                            simulation='implicit_physx_pd_200hz' if env.base.lab.implicit else 'explicit_pd_1000hz',
+                            deployment='explicit host PD at 1000 Hz; send user torque only',
+                            simulation_slew_limited=not env.base.lab.implicit,
+                            hand_and_flange_gravity_compensated=False,
+                            kp=servo.base_kp.tolist(),kd=servo.base_kd.tolist(),
+                            gravity='bare AR5 arm links only',net_joint_friction=0.))
     fork=getattr(args,'fork_from',None);migration=None
     if fork:
         if not env.side_hold:raise ValueError('The new Stage4 fork requires the side-hold recipe')
@@ -136,8 +260,10 @@ def run(args,cfg):
         manifest.update(pretrained_weights_loaded=True,transferred_stages=[1,2,3],fresh_stages=[4],migration=migration,
                         seed_states_only_from_probes=False)
         atomic_json(args.output/'migration.json',migration)
-    atomic_json(args.output/'manifest.json',manifest)
-    if args.mode=='check':check(env,bundle,ppo,payload,args.output);return
+    if args.mode=='check':
+        atomic_json(args.output/'manifest.json',manifest)
+        check(env,bundle,ppo,payload,args.output)
+        return
     iteration=samples=0
     if args.checkpoint:
         saved=torch.load(args.checkpoint,map_location=env.device,weights_only=False)
@@ -145,6 +271,9 @@ def run(args,cfg):
             raise ValueError('Checkpoint recipe/bank differs')
         if args.mode=='train' and saved['manifest']['source_sha256']!=hashes:raise ValueError('Changed source requires a fresh learner')
         old=saved['manifest']
+        if env.base.lab is not None and (old.get('lab_assets_sha256') != manifest['lab_assets_sha256'] or
+                                       old.get('arm_control') != manifest['arm_control']):
+            raise ValueError('The checkpoint uses different lab assets or arm control')
         if args.mode=='train' and (old.get('push_starts_sha256')!=curriculum_hash or
                 old['config'].get('push_start_fraction',0)!=cfg.get('push_start_fraction',0)):
             raise ValueError('Resume requires the same curriculum and actor inputs')
@@ -153,10 +282,10 @@ def run(args,cfg):
         migration=saved['manifest'].get('migration')
         if migration:
             manifest.update(migration=migration,pretrained_weights_loaded=True,transferred_stages=[1,2,3],fresh_stages=[4])
-            atomic_json(args.output/'manifest.json',manifest)
         if args.mode=='train':
             bank.load_state_dict(saved['bank']);torch.set_rng_state(saved['rng'].cpu())
             torch.cuda.set_rng_state_all([v.cpu() for v in saved['cuda_rng']])
+    atomic_json(args.output/'manifest.json',manifest)
     if args.mode=='evaluate':
         if not args.checkpoint:raise ValueError('Evaluation requires a trained joint bundle')
         from .evaluation import evaluate
@@ -230,6 +359,8 @@ def run(args,cfg):
             if iteration==1 or iteration%10==0:
                 print('JOINT',iteration,'success',[round(groups[k]['rolling_success'],3) for k in range(4)],
                     'occupancy',[round(groups[k]['rollout_fraction'],3) for k in range(4)],'sec',round(record['seconds'],2),flush=True)
+            if iteration==1 and env.base.lab is not None:
+                checkpoint('latest.pt')
             if iteration%cfg['save_every']==0:
                 checkpoint('latest.pt');checkpoint(f'model-{iteration}.pt')
                 for old in sorted(args.output.glob('model-*.pt'),key=lambda p:int(p.stem.split('-')[-1]))[:-2]:old.unlink()
@@ -258,6 +389,11 @@ def run(args,cfg):
                     chain,obs=evaluate(env,bundle,payload,cfg['seed']+200000,chain=True)
                     atomic_json(args.output/f'chain-{iteration}.json',chain)
                     writer.add_scalar('evaluation/full_chain/deterministic',chain['success_rate'],iteration)
+                    threshold=cfg.get('stop_chain_rate')
+                    if threshold is not None and chain['candidates']==256 and chain['success_rate']>=threshold:
+                        atomic_json(args.output/'first-chain-99.json', dict(chain,iteration=iteration,
+                                    bank_sha256=receipt['bank_sha256'],samples=samples,learner_elapsed=record['elapsed']))
+                        stopping=True
                 atomic_json(args.output/f'eval-{iteration}.json',report)
                 ranking=score(report)
                 if ranking>best:best=ranking;checkpoint('best.pt');atomic_json(args.output/'best.json',dict(iteration=iteration,**report))

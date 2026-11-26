@@ -18,26 +18,40 @@ ARM_BODIES = [f'{s}_{b}' for s in ('L','R') for b in
               [*[f'ar5_link{i}' for i in range(1,8)], 'ar5_flange','wrist_adapter']]
 
 
-def build(num_envs, ready, device='cuda:0'):
-    initial = dict(zip(ACTIVE, ready))
-    for m in JOINTS['mimic_joints']:
-        initial[m['name']] = initial[m['parent']]*m['mult']+m['offset']
-    motor = {k:{j['name']:j[f] for j in JOINTS['active_joints']} for k,f in
-             [('stiffness','kp'),('damping','kd'),('effort_limit_sim','effort')]}
-    motor['velocity_limit_sim'] = {j['name']:HAND_VELOCITY_LIMIT if 'B06' in j['name'] else ARM_VELOCITY_LIMIT
-                                  for j in JOINTS['active_joints']}
-    hand_paths = [f'{{ENV_REGEX_NS}}/Robot/{s}_B06_{b}' for s in ('L','R') for b in HAND_BODIES]
-    arm_paths = [f'{{ENV_REGEX_NS}}/Robot/{b}' for b in ARM_BODIES]
+def original_articulation(ready):
+    initial = dict(zip(ACTIVE, ready, strict=True))
+    for joint in JOINTS['mimic_joints']:
+        initial[joint['name']] = initial[joint['parent']] * joint['mult'] + joint['offset']
+    motor = {field: {joint['name']: joint[key] for joint in JOINTS['active_joints']}
+             for field, key in [('stiffness', 'kp'), ('damping', 'kd'), ('effort_limit_sim', 'effort')]}
+    motor['velocity_limit_sim'] = {name: HAND_VELOCITY_LIMIT if 'B06' in name else ARM_VELOCITY_LIMIT
+                                  for name in ACTIVE}
+    return ArticulationCfg(
+        prim_path='{ENV_REGEX_NS}/Robot',
+        spawn=sim.UsdFileCfg(usd_path=str(ROOT/'assets/AR5/usd/ar5_b06_full.usd'),
+            activate_contact_sensors=True,
+            articulation_props=sim.ArticulationRootPropertiesCfg(enabled_self_collisions=False,
+                solver_position_iteration_count=16, solver_velocity_iteration_count=4)),
+        init_state=ArticulationCfg.InitialStateCfg(joint_pos=initial, joint_vel={'.*': 0.}),
+        actuators={'motors': ImplicitActuatorCfg(joint_names_expr=ACTIVE, **motor)})
+
+
+def build(num_envs, ready, device='cuda:0', *, lab=None):
+    if lab is None:
+        robot_cfg = original_articulation(ready)
+        hand_bodies = [f'{s}_B06_{b}' for s in ('L', 'R') for b in HAND_BODIES]
+        arm_bodies = ARM_BODIES
+        physics_dt, decimation = 1 / 300, 6
+    else:
+        robot_cfg = lab.articulation(ready)
+        hand_bodies, arm_bodies = lab.hand_bodies, lab.arm_bodies
+        physics_dt, decimation = lab.physics_dt, lab.decimation
+    hand_paths = [f'{{ENV_REGEX_NS}}/Robot/{name}' for name in hand_bodies]
+    arm_paths = [f'{{ENV_REGEX_NS}}/Robot/{name}' for name in arm_bodies]
     material = sim.RigidBodyMaterialCfg(static_friction=.35,dynamic_friction=.30,restitution=0.)
     @configclass
     class SceneCfg(InteractiveSceneCfg):
-        robot = ArticulationCfg(prim_path='{ENV_REGEX_NS}/Robot',
-            spawn=sim.UsdFileCfg(usd_path=str(ROOT/'assets/AR5/usd/ar5_b06_full.usd'),
-                activate_contact_sensors=True,
-                articulation_props=sim.ArticulationRootPropertiesCfg(enabled_self_collisions=False,
-                    solver_position_iteration_count=16,solver_velocity_iteration_count=4)),
-            init_state=ArticulationCfg.InitialStateCfg(joint_pos=initial,joint_vel={'.*':0.}),
-            actuators={'motors':ImplicitActuatorCfg(joint_names_expr=ACTIVE,**motor)})
+        robot = robot_cfg
         box = RigidObjectCfg(prim_path='{ENV_REGEX_NS}/Box',
             spawn=sim.CuboidCfg(size=(.345,.64,.125),activate_contact_sensors=True,
                 mass_props=sim.MassPropertiesCfg(mass=1.),
@@ -60,7 +74,7 @@ def build(num_envs, ready, device='cuda:0'):
         ground = AssetBaseCfg(prim_path='/World/Ground',spawn=sim.GroundPlaneCfg())
         light = AssetBaseCfg(prim_path='/World/Light',spawn=sim.DomeLightCfg(intensity=2200,color=(.85,.9,1.)))
     cfg = SceneCfg(num_envs=num_envs,env_spacing=3.,replicate_physics=True)
-    context = sim.SimulationContext(sim.SimulationCfg(dt=1/300,render_interval=6,device=device,
+    context = sim.SimulationContext(sim.SimulationCfg(dt=physics_dt,render_interval=decimation,device=device,
         physx=sim.PhysxCfg(gpu_max_rigid_contact_count=2**21,gpu_max_rigid_patch_count=2**19)))
     scene = InteractiveScene(cfg)
     context.reset()

@@ -16,8 +16,8 @@ from .curriculum import restore_history
 class JointEnv:
     observation_dim=165
 
-    def __init__(self,num_envs=2048,device='cuda:0',seed=20261115,banks=None,holding_ready=None):
-        self.base=Stage1Env(num_envs,device,seed,reward_version='v7')
+    def __init__(self,num_envs=2048,device='cuda:0',seed=20261115,banks=None,holding_ready=None,*,lab=None):
+        self.base=Stage1Env(num_envs,device,seed,reward_version='v7',lab=lab)
         self.num_envs,self.device,self.seed=num_envs,device,seed
         b=self.base
         self.stage=torch.zeros(num_envs,dtype=torch.long,device=device)
@@ -44,16 +44,19 @@ class JointEnv:
 
     def _calibrate(self):
         b=self.base
-        readies=[torch.tensor(READY,device=self.device)]
-        for stage in (2,3,4):
-            f=json.loads((ROOT/f'configs/SideMoveStage{stage}Seeds.json').read_text())['fixtures'][0]
-            q=torch.tensor(f['target'],device=self.device)
-            if stage==2:
-                for i,kin in enumerate(b.arms):
-                    sl=slice(i*13,i*13+7);T,_=kin.fk_jac(q[None,sl])
-                    q[sl]=kin.solve(q[None,sl],T[:,:3,3]+q.new_tensor([0.,-.020,0.]),T[:,:3,:3],iterations=16)[0][0]
-            readies.append(q)
-        if self.side_hold:readies[3]=torch.tensor(self.holding_ready,device=self.device)
+        if b.lab is None:
+            readies=[torch.tensor(READY,device=self.device)]
+            for stage in (2,3,4):
+                f=json.loads((ROOT/f'configs/SideMoveStage{stage}Seeds.json').read_text())['fixtures'][0]
+                q=torch.tensor(f['target'],device=self.device)
+                if stage==2:
+                    for i,kin in enumerate(b.arms):
+                        sl=slice(i*13,i*13+7);T,_=kin.fk_jac(q[None,sl])
+                        q[sl]=kin.solve(q[None,sl],T[:,:3,3]+q.new_tensor([0.,-.020,0.]),T[:,:3,:3],iterations=16)[0][0]
+                readies.append(q)
+            if self.side_hold:readies[3]=torch.tensor(self.holding_ready,device=self.device)
+        else:
+            readies=b.lab.stage_ready.to(self.device).unbind()
         scales,stds,levers=[],[],[]
         original=b.ready.clone();original_noise=b.arm_noise_mm
         for k,ready in enumerate(readies):

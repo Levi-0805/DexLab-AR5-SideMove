@@ -3,8 +3,23 @@ import pytest
 import torch
 from ar5.tasks.side_move.joint.bank import ResetBank
 from ar5.tasks.side_move.joint.ppo import IndependentBundle,IndependentPPO,gae
-from ar5.tasks.side_move.joint.state import STATE_DIM,pack,unpack
+from ar5.tasks.side_move.joint.state import STATE_DIM, joint_permutation, pack, reorder_joints, unpack
 from ar5.tasks.side_move.joint.evaluation import score
+
+
+def test_lab_bank_permutates_measured_axes_without_changing_action_order():
+    source = [f'joint_{i}' for i in range(46)]
+    actual = source[::2] + source[1::2]
+    values = torch.arange(2 * STATE_DIM).reshape(2, STATE_DIM)
+    before = unpack(values)
+    order = joint_permutation(source, actual)
+    after = unpack(reorder_joints(values, order))
+    assert torch.equal(after['q'], before['q'][:, order])
+    assert torch.equal(after['qd'], before['qd'][:, order])
+    for field in ('target', 'box', 'table', 'dr'):
+        assert torch.equal(after[field], before[field])
+    with pytest.raises(ValueError):
+        joint_permutation(source, [*actual[:-1], 'other_joint'])
 
 
 def banks(size=32):

@@ -18,6 +18,21 @@ def unpack(states):
     return dict(zip(WIDTHS,states.split(list(WIDTHS.values()),-1)))
 
 
+def joint_permutation(source_names, sim_names):
+    if (len(source_names) != WIDTHS['q'] or len(sim_names) != WIDTHS['q']
+            or len(set(source_names)) != WIDTHS['q'] or set(source_names) != set(sim_names)):
+        raise ValueError('Reset bank and articulation must contain the same 46 named joints')
+    columns = {name: index for index, name in enumerate(source_names)}
+    return [columns[name] for name in sim_names]
+
+
+def reorder_joints(states, permutation):
+    fields = unpack(states)
+    fields['q'] = fields['q'][..., permutation]
+    fields['qd'] = fields['qd'][..., permutation]
+    return pack(fields)
+
+
 def capture(base, ids):
     """One GPU-to-CPU transfer; never edit the captured physical state."""
     box=base.box.data.root_state_w[ids].clone()

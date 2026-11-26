@@ -10,7 +10,7 @@ from isaaclab.utils.math import matrix_from_quat, quat_from_euler_xyz
 from ar5 import ROOT
 from ar5.control import absolute_targets, gravity_feedforward
 from ar5.reference.kinematics import TensorArm
-from .scene import build, contact_points, JOINTS, ACTIVE
+from .scene import build, contact_points, JOINTS, ACTIVE, ARM_BODIES, HAND_BODIES
 from . import logic
 
 READY = [2.66745090,-.70462883,-1.42793381,1.57441175,-.69786531,.09183970,-.35835242,
@@ -33,21 +33,36 @@ def arm(tag, device):
 
 class Stage1Env:
     def __init__(self, num_envs=256, device='cuda:0', seed=20261109, bank=None,
-                 episode_seconds=12., dr=True, reward_version='v7', arm_noise_mm=30.):
+                 episode_seconds=12., dr=True, reward_version='v7', arm_noise_mm=30., *, lab=None):
         self.num_envs, self.device, self.seed = num_envs, device, seed
-        self.step_dt, self.physics_dt = .02, 1/300
+        self.lab = lab
+        self.step_dt = .02
+        self.physics_dt = 1/300 if lab is None else lab.physics_dt
         self.max_steps = round(episode_seconds/self.step_dt)
         self.reward_version, self.dr_enabled = reward_version, dr
         if reward_version not in ('v3','v4','v6','v7'):
             raise ValueError('This environment uses the raised, table-free V3 fixture; use a frozen source for earlier fixtures')
         self.arm_noise_mm = arm_noise_mm
-        self.sim,self.scene = build(num_envs,READY,device)
+        self.ready = torch.as_tensor(READY if lab is None else lab.stage_ready[0], device=device)
+        self.sim,self.scene = build(num_envs,self.ready.tolist(),device,lab=lab)
         self.robot,self.box,self.table = self.scene['robot'],self.scene['box'],self.scene['table']
-        self.ids = self.robot.find_joints(ACTIVE,preserve_order=True)[0]
-        self.palm_ids = [self.robot.find_bodies(f'{t}_B06_base_link')[0][0] for t in ('L','R')]
-        self.ready = torch.tensor(READY,device=device)
+        if lab is not None:lab.configure_gravity(self.robot)
+        active = ACTIVE if lab is None else lab.active_names
+        palm_names = [f'{side}_B06_base_link' for side in ('L','R')] if lab is None else lab.palm_bodies
+        self.ids = self.robot.find_joints(list(active),preserve_order=True)[0]
+        self.palm_ids = self.robot.find_bodies(list(palm_names),preserve_order=True)[0]
         self.limits = self.robot.data.joint_pos_limits[0,self.ids]
-        self.arms = [arm(t,device) for t in ('L','R')]
+        self.arms = [arm(side,device) for side in ('L','R')] if lab is None else lab.arms(device)
+        self.mimics = JOINTS['mimic_joints'] if lab is None else lab.mimics
+        self.arm_body_count = len(ARM_BODIES if lab is None else lab.arm_bodies)
+        self.hand_body_count = len(HAND_BODIES)
+        self.servo = None
+        if lab is not None:
+            self.arm_columns = [active.index(name) for name in lab.arm_names]
+            self.hand_columns = [active.index(name) for name in lab.hand_names]
+            self.arm_ids = [self.ids[index] for index in self.arm_columns]
+            self.hand_ids = [self.ids[index] for index in self.hand_columns]
+            self.servo = lab.servo(num_envs,device)
         self.scale,self.initial_std,self.levers = self.calibrate_actions()
         self.base_kp = self.robot.data.joint_stiffness[0].clone()
         self.base_kd = self.robot.data.joint_damping[0].clone()
@@ -116,7 +131,7 @@ class Stage1Env:
             targets[:,13*i:13*i+7] = solved+(rnd(size,7)-.5)*.004
             targets[:,13*i+7:13*i+13] += (rnd(size,6)-.5)*.015
         q[:,self.ids] = targets
-        for m in JOINTS['mimic_joints']:
+        for m in self.mimics:
             q[:,self.robot.joint_names.index(m['name'])] = q[:,self.robot.joint_names.index(m['parent'])]*m['mult']+m['offset']
         dr = torch.stack((.85+.30*rnd(size),.28+.14*rnd(size),.90+.20*rnd(size),
                           .90+.20*rnd(size),.30+.10*rnd(size),.25+.10*rnd(size)),-1)
@@ -130,7 +145,13 @@ class Stage1Env:
         self.robot.write_joint_state_to_sim(s['q'],s['qd'],env_ids=ids)
         self.targets[ids] = s['target']
         self.actions[ids] = self.targets[ids]/self.scale
-        self.robot.set_joint_position_target(s['target'],joint_ids=self.ids,env_ids=ids)
+        if self.servo is None:
+            self.robot.set_joint_position_target(s['target'],joint_ids=self.ids,env_ids=ids)
+        else:
+            arm_q = s['q'][:,self.arm_ids]
+            self.servo.reset(ids,arm_q,kp_scale=s['dr'][:,2],kd_scale=s['dr'][:,3])
+            self.robot.set_joint_effort_target(self.servo.gravity(arm_q),joint_ids=self.arm_ids,env_ids=ids)
+            self.robot.set_joint_position_target(s['target'][:,self.hand_columns],joint_ids=self.hand_ids,env_ids=ids)
         for obj,key in ((self.box,'box'),(self.table,'table')):
             pose = s[key][:,:7].clone(); pose[:,:3] += self.scene.env_origins[ids]
             obj.write_root_pose_to_sim(pose,env_ids=ids)
@@ -158,8 +179,9 @@ class Stage1Env:
             material[cpu_ids,:,1] = s['dr'][:,dynamic_col].cpu()[:,None]
             material[cpu_ids,:,2] = 0.
             obj.root_physx_view.set_material_properties(material,cpu_ids)
-        self.robot.write_joint_stiffness_to_sim(self.base_kp[None]*s['dr'][:,2:3],env_ids=ids)
-        self.robot.write_joint_damping_to_sim(self.base_kd[None]*s['dr'][:,3:4],env_ids=ids)
+        drives = slice(None) if self.servo is None or self.lab.implicit else self.hand_ids
+        self.robot.write_joint_stiffness_to_sim(self.base_kp[None,drives]*s['dr'][:,2:3],joint_ids=drives,env_ids=ids)
+        self.robot.write_joint_damping_to_sim(self.base_kd[None,drives]*s['dr'][:,3:4],joint_ids=drives,env_ids=ids)
         self.age[ids] = 0; self.dwell[ids] = 0
         self.had_push[ids] = False; self.had_receive[ids] = False
         self.episode_return[ids] = 0; self.episode_max_progress[ids] = 0
@@ -177,7 +199,9 @@ class Stage1Env:
         if seed is not None: torch.manual_seed(seed)
         ids = torch.arange(self.num_envs,device=self.device) if ids is None else ids
         n = len(ids)
-        if self.bank is None:
+        if self.bank is None and self.lab is not None:
+            states = self.nominal_states(n)
+        elif self.bank is None:
             states = self.make_seeds(n, int(torch.randint(2**30,(1,)).item()))
             if not self.dr_enabled:
                 states = self.nominal_states(n)
@@ -200,11 +224,24 @@ class Stage1Env:
         dr = torch.tensor([1.,.35,1.,1.,.35,.30]).repeat(n,1)
         return dict(q=q.cpu(),qd=torch.zeros_like(q).cpu(),target=self.ready.repeat(n,1).cpu(),box=box,table=table,dr=dr)
 
-    def physics(self, steps=6):
+    def physics(self, steps=None):
+        if self.servo is not None:
+            self.robot.set_joint_position_target(self.targets[:,self.hand_columns],joint_ids=self.hand_ids)
+            self.servo.begin_tick(self.targets[:,self.arm_columns])
+            for _ in range(self.lab.decimation if steps is None else steps):
+                q = self.robot.data.joint_pos[:,self.arm_ids]
+                dq = self.robot.data.joint_vel[:,self.arm_ids]
+                command=self.servo.substep(q,dq)
+                if self.lab.implicit:
+                    self.robot.set_joint_position_target(command,joint_ids=self.arm_ids)
+                else:self.robot.set_joint_effort_target(command,joint_ids=self.arm_ids)
+                self.scene.write_data_to_sim(); self.sim.step(render=False); self.scene.update(self.physics_dt)
+            return
+        steps = 6 if steps is None else steps
         for _ in range(steps):
             self.robot.set_joint_position_target(self.targets,joint_ids=self.ids)
             gravity = self.robot.root_physx_view.get_gravity_compensation_forces()
-            self.robot.set_joint_effort_target(gravity_feedforward(gravity,self.robot.joint_names,self.ids,JOINTS['mimic_joints']))
+            self.robot.set_joint_effort_target(gravity_feedforward(gravity,self.robot.joint_names,self.ids,self.mimics))
             self.scene.write_data_to_sim(); self.sim.step(render=False); self.scene.update(self.physics_dt)
 
     def state(self, contacts=None):
@@ -260,8 +297,7 @@ class Stage1Env:
         margin = torch.minimum(q-self.limits[:,0],self.limits[:,1]-q)
         arm_margin = torch.cat((margin[:,:7],margin[:,13:20]),-1)
         table_forces = self.scene['table_contact'].data.force_matrix_w[:,0]
-        hand_table = torch.stack((table_forces[:,18:35].norm(dim=-1).sum(-1),
-                                  table_forces[:,35:52].norm(dim=-1).sum(-1)),-1)
+        hand_table = table_forces[:,self.arm_body_count:].norm(dim=-1).reshape(self.num_envs,2,self.hand_body_count).sum(-1)
         state = dict(pos=pos,R=R,palms=palms_pos,palm_R=palm_R,desired_palms=desired,
             reach=reach,reach_vector=reach_vector,hand_orientation_error=orientation,
             bottom_load=torch.stack(loads,-1),finger_count=torch.stack(counts,-1),
@@ -269,7 +305,7 @@ class Stage1Env:
             left_push=wall[0],right_block=wall[1],forces=torch.stack(totals,-1),
             platform_load=vectors[:,-1,2].clamp_min(0.),
             body_force=vectors[:,34:-1].norm(dim=-1).sum(-1),
-            arm_table_force=table_forces[:,:18].norm(dim=-1).sum(-1),hand_table_force=hand_table,
+            arm_table_force=table_forces[:,:self.arm_body_count].norm(dim=-1).sum(-1),hand_table_force=hand_table,
             clearance=pos[:,2]-(R[:,2].abs()*pos.new_tensor(logic.BOX_HALF)).sum(-1)-height,
             tilt=torch.acos(R[:,2,2].clamp(-1,1)),yaw=torch.atan2(R[:,1,0],R[:,0,0]),
             roll=torch.atan2(R[:,2,1],R[:,2,2]),left_gap=leftpt[:,2]-height,right_gap=rightpt[:,2]-height,
