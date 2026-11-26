@@ -261,7 +261,9 @@ def run(args,cfg):
         manifest.update(robot_model=cfg['robot_model'],robot_urdf_sha256=payload['urdf_sha256'],
                         native_model_validation=env.base.lab.native_validation,
                         dexgym_commit=env.base.lab.revision,lab_assets_sha256=env.base.lab.fingerprints(),
-                        robot_joint_names=payload['joint_names'],reset_bank_kind='kinematically retargeted',
+                        robot_joint_names=payload['joint_names'],
+                        reset_bank_kind=('native physically qualified and replayed proposals'
+                                         if payload.get('physics_validated') else 'kinematically retargeted'),
                         arm_control=dict(joint_names=env.base.lab.arm_names,gain_profile=env.base.lab.gain_profile,
                             simulation='implicit_physx_pd_200hz' if env.base.lab.implicit else 'explicit_pd_1000hz',
                             deployment='explicit host PD at 1000 Hz; send user torque only',
