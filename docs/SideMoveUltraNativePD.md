@@ -86,6 +86,9 @@ contact evidence. The native input builder therefore:
    These are remeasured historical phase proposals, not evidence of freshly
    completed new-model teacher trajectories. Historical group labels describe
    source provenance, not current-policy predecessor terminals.
+   The receiving-support phase also draws fresh original-range domain values
+   around already measured native contacts. It must pass two further free
+   replay checks; original source indices are retained for every new draw.
 6. Publishes checksum receipts only when all stage and curriculum quotas have
    been filled. The learner rejects banks without native physical qualification
    or with changed physics/model fingerprints.

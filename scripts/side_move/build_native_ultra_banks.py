@@ -18,6 +18,7 @@ try:
  from ar5.tasks.side_move.joint.runner import load_banks,setup_environment
  from ar5.tasks.side_move.joint.state import reorder_joints,joint_permutation,unpack
  from ar5.tasks.side_move.joint.native_inputs import NativeInputGenerator
+ from ar5.tasks.side_move.joint.native_domains import resample_domains
  torch.set_num_threads(4);torch.manual_seed(20261126)
  cfg=json.loads(a.config.read_text());cfg['arm_gain_profile']='warehouse'
  if a.proposal_bank:cfg['bank_path']=str(a.proposal_bank)
@@ -56,15 +57,23 @@ try:
   order=torch.randperm(len(pool));cursor=0;cycles=0
   max_attempts=max(32*a.num_envs,64*count)
   while accepted<count and attempted<max_attempts:
-   if cursor>=len(order):order=torch.randperm(len(pool));cursor=0;cycles+=1
-   ix=order[cursor:cursor+a.num_envs];cursor+=len(ix)
-   states,valid=generator.settle(pool[ix],stage,jitter=cycles>0,family=family)
+   measured_domain_proposal=family==2 and accepted>0 and attempted>=a.num_envs
+   if measured_domain_proposal:
+    # Retain the measured receiving contact and draw fresh original-range
+    # domains. Both free-dynamics passes remain mandatory; no pose assistance.
+    proposal,ix=resample_domains(torch.cat(chunks),torch.cat(indices),a.num_envs)
+    states,valid=generator.replay(proposal,stage,family)
+   else:
+    if cursor>=len(order):order=torch.randperm(len(pool));cursor=0;cycles+=1
+    ix=order[cursor:cursor+a.num_envs];cursor+=len(ix)
+    states,valid=generator.settle(pool[ix],stage,jitter=cycles>0,family=family)
    _,restored_valid=generator.replay(states,stage,family)
    valid &= restored_valid
    if valid.any():chunks.append(states[valid]);indices.append(ix[valid]);accepted+=int(valid.sum())
    attempted+=len(ix)
    s=generator.last_state
    row=dict(label=label,attempted=attempted,accepted=accepted,requested=count,cycles=cycles,elapsed=time.time()-began,
+    proposal_method='measured contact with fresh domain draw' if measured_domain_proposal else 'historical pose',
     median={key:float(s[key][:len(ix)].median()) for key in ('body_force','speed','spin','tilt','clearance','left_gap','platform_load')},
     bottom=s['bottom_load'][:len(ix)].median(0).values.tolist())
    log.append(row);print('NATIVE_BANK',json.dumps(row),flush=True)
@@ -101,6 +110,7 @@ try:
   source_hashes=source_hashes,source_indices=source_indices,training_holdout_sources_disjoint=True,
   native_controls=generator.controls,physics_hz=200,object_writes_after_restore=0,
   repeated_sources_use_independent_DR=True,holding_offset_m=[a.left_inward,a.right_inward,.05],
+  receiving_curriculum_domain_proposals='measured receiving contacts with fresh original-range domains, double replay required',
   initial_PD_reference='offline static preload, no runtime payload feedforward',
   group_semantics='historical source provenance; not new-policy predecessor endpoints')
  result=dict({key:payload[key] for key in ('recipe','robot_model','urdf_sha256','joint_names')},

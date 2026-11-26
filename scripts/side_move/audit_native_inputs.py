@@ -25,9 +25,11 @@ def audit(directory):
     assert provenance['object_writes_after_restore']==0 and provenance['training_holdout_sources_disjoint']
     assert provenance['physics_hz']==200
     counts={split:[len(v.unique()) for v in provenance['source_indices'][split]] for split in ('seeds','holdout')}
+    curriculum_sources=course['qualification_provenance']['source_indices']
     return dict(seeds_shape=list(bank['seeds'].shape),holdout_shape=list(bank['holdout'].shape),
                 curriculum_counts=torch.bincount(course['family'],minlength=3).tolist(),
                 unique_historical_pose_indices=counts,bank_sha256=digest(joint),push_sha256=digest(push),
+                curriculum_unique_historical_pose_indices=[len(curriculum_sources[course['family']==k].unique()) for k in range(3)],
                 note='Repeated pose sources use new domain draws; source-pose counts are not independent trajectory counts')
 
 
