@@ -101,3 +101,8 @@ def test_final_completion_and_stop_recommendation(tmp_path):
     final=(run/'briefs/update-1500/brief.md').read_text()
     assert '首轮 1500 轮预算已结束' in final
     assert json.loads((run/'briefs/watcher_status.json').read_text())['milestones']==[500,1000,1500]
+
+
+def test_watcher_waits_for_first_learner_status(tmp_path):
+    assert tick(tmp_path) is False
+    assert not (tmp_path/'briefs').exists()

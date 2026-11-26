@@ -195,6 +195,8 @@ def archive_checkpoint(run, destination, iteration):
 
 
 def tick(run, interval=500, final_update=1500, notify=False):
+    if not (run/'status.json').exists():
+        return False
     progress = read_json(run/'status.json')
     for milestone in range(interval, final_update+1, interval):
         if progress['iteration'] < milestone:

@@ -94,9 +94,9 @@ def contact_points(sensor, num_envs, physics_dt):
     filters = sensor.data.force_matrix_w.shape[2]
     count = count.reshape(num_envs, filters)
     start = start.reshape_as(count).long()
-    width = 16
-    if (count > width).any():
-        raise RuntimeError('More than 16 contact points in one body/filter pair; increase gather width')
+    # Compound wrist shapes can yield more than sixteen points against one
+    # box. Gather every reported point, retaining the legacy minimum shape.
+    width = max(16, int(count.max().item()))
     shape = (num_envs, filters, width, 3)
     if not len(points):
         return torch.zeros(shape,device=count.device),torch.zeros(shape,device=count.device)
