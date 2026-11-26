@@ -1,0 +1,108 @@
+{
+  "learner_pid": 454373,
+  "watcher_pid": 454374,
+  "relay_pid": 454375,
+  "command": [
+    "/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126/.runtime/bin/python",
+    "-u",
+    "scripts/side_move/joint.py",
+    "train",
+    "--headless",
+    "--device",
+    "cuda:0",
+    "--config",
+    "configs/SideMoveJointPPOUltraLab.json",
+    "--updates",
+    "1500",
+    "--output",
+    "/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126/outputs/sidemove/ultra-native-pd",
+    "--kit_args=--/persistent/isaac/asset_root/cloud=/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126/.sim-assets --/renderer/activeGpu=6 --/renderer/multiGpu/enabled=false --/renderer/multiGpu/autoEnable=false --/physics/cudaDevice=0 --/app/userConfigPath=/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126/.config/kit-user.config.json --/app/cachePath=/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126/.cache/kit"
+  ],
+  "output": "/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126/outputs/sidemove/ultra-native-pd",
+  "gpu_uuid": "GPU-61002028-9ebf-e06f-6d6e-53737c0bb0ae",
+  "stopped_v2_pid_alive": false,
+  "preserved_v1_pid_alive": true,
+  "config": {
+    "recipe": "sidemove-joint-sidehold-v2",
+    "robot_model": "dexgym-lab",
+    "lab_root": ".migration-cache/dexgym-lab",
+    "arm_gain_profile": "warehouse",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 8192,
+    "epochs": 5,
+    "updates": 1500,
+    "save_every": 50,
+    "eval_every": 100,
+    "actor_lr": 5e-05,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.025,
+    "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+    "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 2.0,
+    "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+    "actor_lr_by_stage": [
+      5e-05,
+      5e-05,
+      5e-05,
+      1e-05
+    ],
+    "min_actor_lr_by_stage": [
+      5e-06,
+      5e-06,
+      5e-06,
+      5e-07
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.4,
+    "stop_chain_rate": null,
+    "sim_actuation": "implicit-pd",
+    "requires_physics_validated_inputs": true
+  },
+  "input_audit": {
+    "seeds_shape": [
+      4,
+      8192,
+      144
+    ],
+    "holdout_shape": [
+      4,
+      512,
+      144
+    ],
+    "curriculum_counts": [
+      2041,
+      2041,
+      2041
+    ],
+    "unique_historical_pose_indices": {
+      "seeds": [
+        8192,
+        5904,
+        6692,
+        3500
+      ],
+      "holdout": [
+        512,
+        444,
+        395,
+        266
+      ]
+    },
+    "bank_sha256": "d41d5a37847abb94cba327758896cc9f9f05ccecd7815e9f29aee758b1a95e9d",
+    "push_sha256": "100816bf32f53ec1121ed753d875477aebb4ef65a05279cb92a169f87dddf188",
+    "curriculum_unique_historical_pose_indices": [
+      1823,
+      1830,
+      128
+    ],
+    "note": "Repeated pose sources use new domain draws; source-pose counts are not independent trajectory counts"
+  }
+}

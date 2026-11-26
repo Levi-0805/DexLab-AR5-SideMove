@@ -153,3 +153,38 @@ The first round is capped at 1500 updates. Held-out skill, noisy-skill and full
 chain evaluations run every 100 updates. Reports at 500/1000/1500 must use
 those completed evaluations. A four-hour runtime is not assumed for a new
 model, physics configuration or shared server GPU.
+
+## Verified server run, 2026-11-26
+
+The fresh learner started at 17:11 CST in
+`/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126`, with PID 454373,
+4096 environments, horizon 64 and minibatch 8192, on RTX 3090 GPU 6.
+Two full updates and 524288 samples were verified at 17:13:51; their durations
+were 50.91 and 56.10 seconds. This is substantially slower than the historical
+four-hour run. No old policy or Adam state was loaded. The noon learner was
+still alive; the afternoon baseline remained stopped with its update-1056
+checkpoint preserved.
+
+The committed `assets/reset_banks/*-LabNative.pt` files are the actual qualified
+inputs for this run, with matching receipts. Their fingerprints describe the
+recorded server assets. Rebuild/replay the data when physical assets or the
+controller change. The receiving curriculum's 2041 records use 128 distinct
+historical pose sources with fresh native domain draws. This narrower pose
+coverage remains a limitation; it is not 2041 independent teacher trajectories.
+
+The [recorded checks and launch evidence](../reports/UltraNativePD/migration-plan.json)
+include mass/FK validation, physical entry tests, four actual PPO smoke updates,
+random-initialization proof and training manifests. All 67 remaining source
+fingerprints match this branch. The one preparation-only difference is recorded
+in [source verification](../reports/UltraNativePD/source-verification.json): the
+running directory retains an older, unused asset-preparation script, archived
+as text for its exact checksum. It was not executed for the current launch.
+The cached base USD uses unchanged model inputs from 1322cd1; current control,
+floor and wrist collision decomposition use d543ab1. Live runtime files were
+kept unchanged after launch.
+
+The server generates and archives briefs at 500/1000/1500 updates. A separate
+relay copies completed briefs to this desktop and raises a desktop notification.
+Training and report generation continue if that relay is offline. Passing these
+startup checks establishes a valid running migration, not learned full-chain
+success or real-robot validation.
