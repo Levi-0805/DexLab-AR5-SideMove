@@ -41,3 +41,30 @@ def test_no_contacts_returns_zero_force():
     _, forces = gather()(sensor, 1, .005)
     assert forces.shape == (1, 2, 16, 3)
     assert not forces.any()
+
+
+def test_bottom_support_aggregation_accepts_compound_contact_width():
+    # Exercise the environment's actual contact reduction up to its support
+    # outputs; later kinematics are irrelevant to contact-width handling.
+    source = Path(__file__).resolve().parents[1]/'ar5/tasks/side_move/stage1_probe/env.py'
+    cls = next(n for n in ast.parse(source.read_text()).body
+               if isinstance(n, ast.ClassDef) and n.name == 'Stage1Env')
+    function = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == 'state')
+    end = next(i for i, n in enumerate(function.body)
+               if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+               and n.targets[0].id == 'table_pos')
+    function.body = function.body[:end] + [ast.Return(value=ast.Name(id='loads', ctx=ast.Load()))]
+    namespace = {'torch': torch, 'matrix_from_quat': lambda q: torch.eye(3)[None]}
+    module = ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[]))
+    exec(compile(module, str(source), 'exec'), namespace)
+    env = SimpleNamespace(num_envs=1, scene=SimpleNamespace(env_origins=torch.zeros(1, 3)),
+                          box=SimpleNamespace(data=SimpleNamespace(
+                              root_pos_w=torch.zeros(1, 3), root_quat_w=torch.tensor([[1., 0., 0., 0.]]))))
+    points = torch.zeros(1, 35, 21, 3)
+    points[..., 2] = -.0625
+    force = torch.zeros_like(points)
+    force[:, 5, :, 2] = .5
+    force[:, 22, :3, 2] = 1.
+    loads = namespace['state'](env, (points, force))
+    torch.testing.assert_close(loads[0], torch.tensor([10.5]))
+    torch.testing.assert_close(loads[1], torch.tensor([3.]))

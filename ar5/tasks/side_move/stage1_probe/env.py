@@ -264,7 +264,7 @@ class Stage1Env:
         loads,counts,centers,palms,wall,totals = [],[],[],[],[],[]
         for i,sign in enumerate((1,-1)):
             base = i*17
-            per_finger = upward[:,base+5:base+17].reshape(self.num_envs,4,3,16).sum((-1,-2))
+            per_finger = upward[:,base+5:base+17].reshape(self.num_envs,4,3,-1).sum((-1,-2))
             load = per_finger.sum(-1)
             loads.append(load); counts.append((per_finger>.05).sum(-1))
             centers.append((upward[:,base+5:base+17]*local[:,base+5:base+17,:,0]).sum((1,2))/load.clamp_min(.001))
