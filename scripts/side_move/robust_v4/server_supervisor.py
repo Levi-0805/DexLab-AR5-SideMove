@@ -13,7 +13,8 @@ p.add_argument('--root',type=Path,required=True)
 p.add_argument('--environment',type=Path,required=True)
 p.add_argument('--output',type=Path,required=True)
 p.add_argument('--gpu',type=int,default=6)
-p.add_argument('--target',type=int,default=1500)
+p.add_argument('--target',type=int,default=6000)
+p.add_argument('--domains',type=Path,default=Path('artifacts/robust_v4'))
 p.add_argument('--num-envs',type=int,default=512)
 p.add_argument('--minibatch',type=int,default=4096)
 a=p.parse_args()
@@ -71,8 +72,8 @@ while not stop[0] and not (a.output/'STOP').exists():
         time.sleep(15);continue
     target=a.target if smoke_complete else 2
     every=100 if smoke_complete else 2
-    args=['--parent','artifacts/robust_v4/parent-5073.pt','--train-domains','artifacts/robust_v4/train-v2',
-          '--development-domains','artifacts/robust_v4/development','--output',str(a.output),
+    args=['--parent','artifacts/robust_v4/parent-5073.pt','--train-domains',str(a.domains/'train-v2'),
+          '--development-domains',str(a.domains/'development'),'--output',str(a.output),
           '--num-envs',str(a.num_envs),'--minibatch',str(a.minibatch),'--updates',str(target),'--eval-every',str(every)]
     latest=a.output/'latest.pt'
     if latest.exists():args+=['--resume',str(latest)]
@@ -95,11 +96,12 @@ while not stop[0] and not (a.output/'STOP').exists():
 
 if not stop[0] and not (a.output/'STOP').exists():
     # Frozen final tests are read only after the training target is reached.
-    test=a.root/'artifacts/robust_v4/test/starts.pt'
+    test=a.root/a.domains/'test/starts.pt'
     if test.exists():
+        levels=[k for k in read(test.parent/'coverage.json')['counts'] if k!='0']
         for label,extra in [('final-test',[]),('final-test-stochastic',['--stochastic'])]:
-            code=launch('evaluate.py',['--checkpoint',str(a.output/'latest.pt'),'--domains','artifacts/robust_v4/test',
-                        '--output',str(a.output/label),'--num-envs','256','--final-test',*extra],label)
+            code=launch('evaluate.py',['--checkpoint',str(a.output/'latest.pt'),'--domains',str(a.domains/'test'),
+                        '--output',str(a.output/label),'--num-envs','256','--levels',*levels,'--final-test',*extra],label)
             if code:raise SystemExit(f'{label} failed: {code}')
         write('completed.json',dict(iteration=read(a.output/'status.json').get('iteration'),final_test=True,
                                     checkpoint_sha256=hashlib.sha256((a.output/'latest.pt').read_bytes()).hexdigest()))

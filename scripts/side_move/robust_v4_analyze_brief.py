@@ -17,19 +17,24 @@ def analyze(brief,previous=None):
         cell,row=min(cells,key=lambda item:item[1]['rate'])
         signs=['正'if cell&(1<<i)else'负'for i in range(3)]
         lines.append(f"最弱分区为 X{signs[0]}向、Y{signs[1]}向、Yaw{signs[2]}向：{row['successes']}/{row['candidates']}＝{row['rate']:.1%}。")
+    if promotion.get('stagnation_review'):
+        review=promotion['stagnation_review']
+        lines.append(f"连续 {review['no_best_improvement_for']} 轮无新最佳成绩，瓶颈为 {review['bottleneck']}，已记录参数复核：{review['action']}。")
     if promotion.get('rolled_back'):
         lines.append('原范围回归触发保护，后续训练已恢复安全权重；本次评估结果对应回退前的检查点。')
     elif promotion.get('next_level',promotion['level'])>promotion['level']:
         lines.append('当前范围通过升档门槛，下一段开始扩大初始范围。')
     else:
         reasons=[]
+        modern='rule' in promotion
         for failed,reason in [(promotion['coverage']<.95,'起点覆盖率不足 95%'),
-                              (promotion['chain_rate']<.80,'完整流程不足 80%'),
-                              (promotion['worst_bin']<.70,'最差分区不足 70%'),
+                              (promotion['chain_rate']<=.90 if modern else promotion['chain_rate']<.80,'完整流程未超过 90%' if modern else '完整流程不足 80%'),
+                              (not modern and promotion['worst_bin']<.70,'最差分区不足 70%'),
                               (promotion['old_drop']>.05,'原范围下降超过 5 个百分点'),
-                              (promotion['streak']<3,'连续达标次数不足三次')]:
+                              (not modern and promotion['streak']<3,'连续达标次数不足三次')]:
             if failed:reasons.append(reason)
-        ready='最大范围开发门槛已达到，仍需保留测试'if promotion['level']>=3 else '当前档已达标，下一档起点覆盖仍需验收'
+        ready='最大范围开发门槛已达到，仍需保留测试'if promotion['level']>=(9 if modern else 3) else '当前档已达标，下一档起点覆盖仍需验收'
+        if promotion.get('blocked_next_level'):reasons.append(f"下一档起点覆盖仅 {promotion['blocked_next_level']['coverage']:.1%}，需要改进接近路径")
         lines.append('保持当前范围：'+('；'.join(reasons)if reasons else ready)+'。')
     if previous:
         if previous['level']==brief['level']:

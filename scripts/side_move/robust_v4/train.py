@@ -34,7 +34,8 @@ try:
     from ar5.tasks.side_move.joint.curriculum import PushStarts
     from ar5.tasks.side_move.joint.state import joint_permutation, reorder_joints
     from ar5.tasks.side_move.robust.curriculum import DomainCurriculum
-    from ar5.tasks.side_move.robust.domain import can_promote
+    from ar5.tasks.side_move.robust.progress import qualifies, observe
+    from ar5.tasks.side_move.robust.workspace import next_level
     from ar5.tasks.side_move.robust.evaluation import evaluate_domain
     from ar5.tasks.side_move.robust.parent_protocol import install_parent_protocol
     from motor_identity_init import protect
@@ -95,7 +96,7 @@ try:
         return {k: dict(states=data['states'][torch.tensor([m['level'] == k for m in data['metadata']], dtype=torch.bool)],
                         proposals=data['proposals'][torch.tensor([m['level'] == k for m in data['metadata']], dtype=torch.bool)],canonical=data['canonical'],
                         metadata=[m for m in data['metadata'] if m['level'] == k], report=report)
-                for k in range(4)}
+                for k in map(int,report['counts'])}
 
     domains = load_domains(a.train_domains, 'train')
     development = load_domains(a.development_domains, 'development')
@@ -130,6 +131,7 @@ try:
                     source_sha256=source_hashes,runtime_seed=a.seed,
                     fresh_optimizers=True, resume_physics_episodes_reset=True)
     start, streak, saved, samples = 0, 0, None, 0
+    progress_history = {}
     if a.resume:
         saved = resume_input
         for key in ('parent_sha256', 'domain_sha256', 'source_sha256', 'push_sha256','parent_replay_sha256','runtime_seed'):
@@ -140,8 +142,20 @@ try:
         env.banks.load_state_dict(saved['bank'])
         start, streak = saved['iteration'], saved.get('promotion_streak', 0)
         samples = saved['samples']
+        progress_history = saved.get('progress_history', {})
     runner.atomic_json(a.output/'manifest.json', manifest)
     obs = env.reset(None if saved else a.seed)
+    # Apply the user's new rule to the most recent completed development check.
+    # This only changes future resets; model/Adam/replay remain the resumed values.
+    if saved and (a.output/'promotion.json').exists():
+        prior=json.loads((a.output/'promotion.json').read_text())
+        target=next_level(curriculum.level,domains)
+        if prior['level']==curriculum.level and not prior.get('rolled_back') and target is not None:
+            coverage=domains[target]['report']['counts'][str(target)]
+            if qualifies(prior['chain_rate'],prior['old_drop'],prior['coverage']) and coverage['accepted']/coverage['proposed']>=.95:
+                curriculum.level=target;streak=0;obs=env.reset()
+                runner.atomic_json(a.output/'resume-promotion.json',dict(iteration=start,from_level=prior['level'],next_level=target,rule='single full-chain development rate >90%',evidence_iteration=prior['iteration']))
+    progress_history.setdefault(str(curriculum.level),dict(entered_at=start,best_rate=-1.,best_at=start,reviewed_at=start,reviews=0))
     if saved:
         torch.set_rng_state(saved['rng'].cpu())
         torch.cuda.set_rng_state_all([v.cpu() for v in saved['cuda_rng']])
@@ -152,7 +166,7 @@ try:
     def checkpoint(iteration):
         return dict(iteration=iteration, samples=samples, model=model.state_dict(), ppo=ppo.state_dict(),
                     curriculum=curriculum.state_dict(), bank=env.banks.state_dict(),
-                    promotion_streak=streak, manifest=manifest,
+                    promotion_streak=streak, progress_history=progress_history, manifest=manifest,
                     rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state_all())
 
     runner.save(a.output/'resumed.pt' if saved else a.output/'initial.pt', checkpoint(start))
@@ -202,11 +216,18 @@ try:
             coverage = count['accepted']/count['proposed']
             worst = min(row['rate'] for row in report['bins'].values() if row['candidates'])
             old_drop = parent_old['success_rate']-old['success_rate']
-            ok = can_promote(coverage, report['success_rate'], worst, old_drop, 3)
+            ok = qualifies(report['success_rate'], old_drop, coverage)
             streak = streak+1 if ok else 0
             promotion = dict(iteration=iteration, level=level, coverage=coverage,
                              chain_rate=report['success_rate'], worst_bin=worst,
-                             old_drop=old_drop, streak=streak, rolled_back=False)
+                             old_drop=old_drop, streak=streak, rolled_back=False,
+                             rule='single >90%; stagnation review after 500 updates without a new best')
+            review=observe(progress_history,level,iteration,report)
+            if review:
+                if review['reset_stage_weights'] is not None:
+                    curriculum.stage_weights[str(level)]=review['reset_stage_weights']
+                runner.atomic_json(a.output/f'stagnation-review-{iteration}.json',review)
+                promotion['stagnation_review']=review
             if old_drop > .05:
                 safe = torch.load(safety, map_location='cpu', weights_only=False)
                 model.load_state_dict(safe['model'])
@@ -219,14 +240,19 @@ try:
                 obs = env.reset()
             else:
                 runner.save(safety, dict(model=model.state_dict(), ppo=ppo.state_dict(), iteration=iteration))
-            if can_promote(coverage, report['success_rate'], worst, old_drop, streak) and level < 3:
-                next_count = domains[level+1]['report']['counts'][str(level+1)]
+            target=next_level(level,domains)
+            if ok and not promotion['rolled_back'] and target is not None:
+                next_count = domains[target]['report']['counts'][str(target)]
                 if next_count['accepted']/next_count['proposed'] >= .95:
-                    curriculum.level += 1
+                    curriculum.level = target
                     streak = 0
+                    progress_history.setdefault(str(target),dict(entered_at=iteration,best_rate=-1.,best_at=iteration,reviewed_at=iteration,reviews=0))
                     obs = env.reset()
+                else:
+                    promotion['blocked_next_level']=dict(level=target,reason='initialization coverage below 95%',coverage=next_count['accepted']/next_count['proposed'])
             promotion['next_level'] = curriculum.level
             runner.atomic_json(a.output/'promotion.json', promotion)
+            runner.atomic_json(a.output/'progress-history.json',progress_history)
             if iteration % 500 == 0:
                 runner.save(a.output/f'model-{iteration}.pt', checkpoint(iteration))
                 runner.atomic_json(a.output/f'brief-{iteration}.json',

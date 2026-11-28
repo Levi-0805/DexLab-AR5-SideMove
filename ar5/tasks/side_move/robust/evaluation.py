@@ -53,7 +53,7 @@ def evaluate_domain(env,bundle,payload,domain,seed,stochastic=False,final_test=F
         report['conditional_success_rate']=report['success_rate']
         level=metadata[0]['level'];ledger=[m for m in domain['report']['ledger']if m['level']==level]
         full_qualified_scored=scored==len(domain['metadata'])
-        for cell in range(8):
+        for cell in range(domain['report'].get('bins_by_level',{}).get(str(level),8)):
             mask=torch.tensor([metadata[int(i)]['bin']==cell for i in selected],device=env.device)
             wins=int((winners[:scored]&mask).sum());tested=int(mask.sum())
             proposed=sum(m['bin']==cell for m in ledger)

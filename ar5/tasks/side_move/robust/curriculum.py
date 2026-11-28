@@ -6,9 +6,9 @@ from ..joint.state import capture
 from ..joint.curriculum import history,restore_history
 
 
-def allocate_cells(count,cursor,device='cpu'):
+def allocate_cells(count,cursor,device='cpu',num_cells=8):
     """Cycle across partial resets so small batches cannot starve later bins."""
-    return (torch.arange(count,device=device)+cursor)%8,(cursor+count)%8
+    return (torch.arange(count,device=device)+cursor)%num_cells,(cursor+count)%num_cells
 
 
 class DomainCurriculum:
@@ -19,7 +19,8 @@ class DomainCurriculum:
         self.bins=torch.full_like(self.tags,-1)
         self.buffers=defaultdict(list);self.original_reset=env.reset;self.original_advance=env.advance
         self.push_buffers=defaultdict(list);self.pending_push={};self.push_mixed=0;self.push_eligible=0
-        self.bin_cursor=0;self.reset_bin_counts=torch.zeros(4,8,dtype=torch.long)
+        self.bin_cursor=0;self.reset_bin_counts=torch.zeros(max([3,*domains])+1,16,dtype=torch.long)
+        self.stage_weights={}
         self.events=[];self.evaluating=False;env.robust_curriculum=self
         env.reset=types.MethodType(lambda _,*a,**kw:self.reset(*a,**kw),env)
         env.advance=types.MethodType(lambda _,actions:self.advance(actions),env)
@@ -38,14 +39,15 @@ class DomainCurriculum:
         new_ids=ids[torch.rand(len(ids),generator=self.generator).to(e.device)>=.4]
         if not len(new_ids):return e.observation()
         data=self.domains[self.level];metadata=data['metadata']
-        cells,self.bin_cursor=allocate_cells(len(new_ids),self.bin_cursor,e.device)
-        for cell in range(8):
+        num_cells=data.get('report',{}).get('bins_by_level',{}).get(str(self.level),8)
+        cells,self.bin_cursor=allocate_cells(len(new_ids),self.bin_cursor,e.device,num_cells)
+        for cell in range(num_cells):
             chosen=new_ids[cells==cell]
             if not len(chosen):continue
             self.reset_bin_counts[self.level,cell]+=len(chosen)
             pool=[i for i,m in enumerate(metadata) if m['bin']==cell]
             if not pool:raise RuntimeError(f'Level {self.level}, bin {cell}: no qualified starts; coverage cannot be hidden')
-            destinations=torch.multinomial(torch.tensor([.5,.25,.15,.10]),len(chosen),True,generator=self.generator)
+            destinations=torch.multinomial(torch.tensor(self.stage_weights.get(str(self.level),[.5,.25,.15,.10])),len(chosen),True,generator=self.generator)
             for stage in range(4):
                 target=chosen[(destinations==stage).to(e.device)]
                 if not len(target):continue
@@ -115,9 +117,12 @@ class DomainCurriculum:
     def state_dict(self):
         return dict(level=self.level,generator=self.generator.get_state(),buffers=dict(self.buffers),
                     push_buffers=dict(self.push_buffers),push_mixed=self.push_mixed,push_eligible=self.push_eligible,
-                    bin_cursor=self.bin_cursor,reset_bin_counts=self.reset_bin_counts)
+                    bin_cursor=self.bin_cursor,reset_bin_counts=self.reset_bin_counts,stage_weights=self.stage_weights)
 
     def load_state_dict(self,state):
         self.level=state['level'];self.generator.set_state(state['generator'].cpu());self.buffers.update(state['buffers'])
         self.push_buffers.update(state.get('push_buffers',{}));self.push_mixed=state.get('push_mixed',0);self.push_eligible=state.get('push_eligible',0)
-        self.bin_cursor=state.get('bin_cursor',0);self.reset_bin_counts=state.get('reset_bin_counts',self.reset_bin_counts).cpu()
+        self.bin_cursor=state.get('bin_cursor',0)
+        counts=state.get('reset_bin_counts',self.reset_bin_counts).cpu()
+        self.reset_bin_counts[:counts.shape[0],:counts.shape[1]]=counts
+        self.stage_weights=state.get('stage_weights',{})
