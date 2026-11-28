@@ -5,7 +5,14 @@ STALL_UPDATES = 500
 
 
 def qualifies(rate, old_drop, coverage):
-    return rate > THRESHOLD and old_drop <= .05 and coverage >= .95
+    return rate > THRESHOLD and old_drop <= .05 and coverage > .90
+
+
+def domain_ready(domain, level):
+    report=domain['report'];count=report['counts'][str(level)]
+    cells=report.get('bins_by_level',{}).get(str(level),8)
+    return (count['accepted']/max(1,count['proposed']) > THRESHOLD and
+            {row['bin'] for row in domain['metadata']} == set(range(cells)))
 
 
 def observe(history, level, iteration, report):
@@ -29,12 +36,20 @@ def observe(history, level, iteration, report):
     weights = None
     if bottleneck:
         stage = bottleneck-1
-        weights = [.35, .15, .15, .10]
-        weights[stage] += .25
+        focus=min(.55,.4+.1*(row['reviews']-1))
+        weights=[.35]+[(.65-focus)/2]*3
+        weights[stage]=focus
+        if stage==0:
+            focus=min(.75,.65+.05*(row['reviews']-1))
+            weights=[focus]+[(1-focus)/3]*3
+    changed=weights is not None and weights!=row.get('last_weights')
+    row['last_weights']=weights
     return dict(iteration=iteration, level=level, no_best_improvement_for=iteration-row['best_at'],
                 best_rate=row['best_rate'], current_rate=rate, losses=losses,
                 bottleneck=['initialization','push','insert','lift','hold'][bottleneck],
-                reset_stage_weights=weights, review_number=row['reviews'],
+                reset_stage_weights=weights, review_number=row['reviews'],parameter_changed=changed,
+                requires_structural_review=weights is None or not changed,
                 action='review approach planner; PPO reset weights unchanged' if weights is None
-                else 'increase resets at the measured bottleneck; preserve full-chain starts',
+                else ('increase resets at the measured bottleneck; preserve full-chain starts' if changed
+                      else 'sampling adjustment exhausted; trajectory/controller review required'),
                 scope='development-only adjustment; validate at the next evaluation')

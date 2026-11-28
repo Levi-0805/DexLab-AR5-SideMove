@@ -27,7 +27,7 @@ def analyze(brief,previous=None):
     else:
         reasons=[]
         modern='rule' in promotion
-        for failed,reason in [(promotion['coverage']<.95,'起点覆盖率不足 95%'),
+        for failed,reason in [(promotion['coverage']<=.90 if modern else promotion['coverage']<.95,'起点覆盖率未超过 90%' if modern else '起点覆盖率不足 95%'),
                               (promotion['chain_rate']<=.90 if modern else promotion['chain_rate']<.80,'完整流程未超过 90%' if modern else '完整流程不足 80%'),
                               (not modern and promotion['worst_bin']<.70,'最差分区不足 70%'),
                               (promotion['old_drop']>.05,'原范围下降超过 5 个百分点'),

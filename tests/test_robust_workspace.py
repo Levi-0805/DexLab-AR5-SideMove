@@ -1,6 +1,6 @@
 import torch
 from ar5.tasks.side_move.robust.workspace import sample_offsets, spatial_bins, set_workspace_domain, next_level
-from ar5.tasks.side_move.robust.progress import qualifies, observe
+from ar5.tasks.side_move.robust.progress import qualifies, observe, domain_ready
 
 
 def test_xyz_changes_support_height_without_translating_the_table_xy():
@@ -17,7 +17,8 @@ def test_xyz_changes_support_height_without_translating_the_table_xy():
 def test_promotion_is_strictly_over_ninety_without_three_check_delay():
     assert not qualifies(.90,0.,1.)
     assert qualifies(.9001,.02,1.)
-    assert not qualifies(1.,0.,.94)
+    assert qualifies(.91,0.,.945)
+    assert not qualifies(1.,0.,.90)
     assert not qualifies(1.,.06,1.)
     assert next_level(2,range(10))==4
     assert next_level(2,range(4)) is None
@@ -54,3 +55,11 @@ def test_sixteen_bin_partial_resets_are_balanced():
         bins,cursor=allocate_cells(n,cursor,num_cells=16)
         counts+=torch.bincount(bins,minlength=16)
         assert int(counts.max()-counts.min())<=1
+
+
+def test_a_missing_height_bin_cannot_be_hidden_by_high_average_coverage():
+    data=dict(report=dict(counts={'4':dict(accepted=99,proposed=100)},bins_by_level={'4':16}),
+              metadata=[dict(bin=i)for i in range(15)])
+    assert not domain_ready(data,4)
+    data['metadata'].append(dict(bin=15))
+    assert domain_ready(data,4)

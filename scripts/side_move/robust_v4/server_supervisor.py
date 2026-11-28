@@ -71,7 +71,7 @@ while not stop[0] and not (a.output/'STOP').exists():
         write('supervisor.json',dict(phase='waiting_for_gpu_memory',free_mb=free,required_mb=4500,iteration=iteration,target=a.target,supervisor_pid=os.getpid()))
         time.sleep(15);continue
     target=a.target if smoke_complete else 2
-    every=100 if smoke_complete else 2
+    every=50 if smoke_complete else 2
     args=['--parent','artifacts/robust_v4/parent-5073.pt','--train-domains',str(a.domains/'train-v2'),
           '--development-domains',str(a.domains/'development'),'--output',str(a.output),
           '--num-envs',str(a.num_envs),'--minibatch',str(a.minibatch),'--updates',str(target),'--eval-every',str(every)]

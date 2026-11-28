@@ -10,6 +10,7 @@ import torch
 def merge(old_path, new_path, output):
     old=torch.load(old_path/'starts.pt',map_location='cpu',weights_only=False)
     new=torch.load(new_path/'starts.pt',map_location='cpu',weights_only=False)
+    assert not new['report'].get('diagnostic_only_unqualified_controller')
     for key in ['parent_sha256','source_bank_sha256','joint_names','model_sha256','split']:
         assert old['report'][key]==new['report'][key],key
     assert not set(old['report']['counts'])&set(new['report']['counts'])

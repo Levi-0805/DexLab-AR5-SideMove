@@ -34,7 +34,7 @@ try:
     from ar5.tasks.side_move.joint.curriculum import PushStarts
     from ar5.tasks.side_move.joint.state import joint_permutation, reorder_joints
     from ar5.tasks.side_move.robust.curriculum import DomainCurriculum
-    from ar5.tasks.side_move.robust.progress import qualifies, observe
+    from ar5.tasks.side_move.robust.progress import qualifies, observe, domain_ready
     from ar5.tasks.side_move.robust.workspace import next_level
     from ar5.tasks.side_move.robust.evaluation import evaluate_domain
     from ar5.tasks.side_move.robust.parent_protocol import install_parent_protocol
@@ -152,7 +152,7 @@ try:
         target=next_level(curriculum.level,domains)
         if prior['level']==curriculum.level and not prior.get('rolled_back') and target is not None:
             coverage=domains[target]['report']['counts'][str(target)]
-            if qualifies(prior['chain_rate'],prior['old_drop'],prior['coverage']) and coverage['accepted']/coverage['proposed']>=.95:
+            if qualifies(prior['chain_rate'],prior['old_drop'],prior['coverage']) and domain_ready(domains[target],target):
                 curriculum.level=target;streak=0;obs=env.reset()
                 runner.atomic_json(a.output/'resume-promotion.json',dict(iteration=start,from_level=prior['level'],next_level=target,rule='single full-chain development rate >90%',evidence_iteration=prior['iteration']))
     progress_history.setdefault(str(curriculum.level),dict(entered_at=start,best_rate=-1.,best_at=start,reviewed_at=start,reviews=0))
@@ -243,13 +243,13 @@ try:
             target=next_level(level,domains)
             if ok and not promotion['rolled_back'] and target is not None:
                 next_count = domains[target]['report']['counts'][str(target)]
-                if next_count['accepted']/next_count['proposed'] >= .95:
+                if domain_ready(domains[target],target):
                     curriculum.level = target
                     streak = 0
                     progress_history.setdefault(str(target),dict(entered_at=iteration,best_rate=-1.,best_at=iteration,reviewed_at=iteration,reviews=0))
                     obs = env.reset()
                 else:
-                    promotion['blocked_next_level']=dict(level=target,reason='initialization coverage below 95%',coverage=next_count['accepted']/next_count['proposed'])
+                    promotion['blocked_next_level']=dict(level=target,reason='initialization coverage cannot exceed the 90% full-domain goal',coverage=next_count['accepted']/next_count['proposed'])
             promotion['next_level'] = curriculum.level
             runner.atomic_json(a.output/'promotion.json', promotion)
             runner.atomic_json(a.output/'progress-history.json',progress_history)
