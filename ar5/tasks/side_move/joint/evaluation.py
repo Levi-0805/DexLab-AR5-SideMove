@@ -14,7 +14,7 @@ def score(report):
 
 
 @torch.no_grad()
-def evaluate(env,bundle,payload,seed,chain=False,stochastic=False):
+def evaluate(env,bundle,payload,seed,chain=False,stochastic=False,initialization=None):
     from .bootstrap import guards,unguard
     ids=torch.arange(env.num_envs,device=env.device)
     saved_physics=capture(env.base,ids)
@@ -48,12 +48,20 @@ def evaluate(env,bundle,payload,seed,chain=False,stochastic=False):
             states.append(pools[k,ix]);stages.append(torch.full((len(ix),),k));families.append(pool_groups[k,ix])
         states=torch.cat(states);stages=torch.cat(stages);families=torch.cat(families);scored=len(states)
     repeat=torch.arange(env.num_envs)%scored
-    env.restore(states[repeat],ids,stages[repeat].to(env.device))
+    initialization_valid=None
+    if initialization is None:
+        env.restore(states[repeat],ids,stages[repeat].to(env.device))
+    else:
+        initialization_valid=initialization(states[repeat],ids,stages[repeat].to(env.device))
     original,attempted=guards(env)
     alive=torch.arange(env.num_envs,device=env.device)<scored
     wins=torch.zeros_like(alive);failed_ever=torch.zeros_like(alive)
+    if initialization_valid is not None:
+        failed_ever|=alive&~initialization_valid
+        alive &= initialization_valid
     start_stage=env.stage.clone()
-    entered=[int((start_stage[:scored]==k).sum()) for k in range(4)];completions=[0]*4
+    reached=torch.ones(scored,dtype=torch.bool,device=env.device)if initialization_valid is None else initialization_valid[:scored]
+    entered=[int(((start_stage[:scored]==k)&reached).sum()) for k in range(4)];completions=[0]*4
     max_progress=torch.zeros(env.num_envs,device=env.device)
     palm_seen=torch.zeros(env.num_envs,2,dtype=torch.bool,device=env.device)
     last_clearance=torch.zeros(env.num_envs,device=env.device)

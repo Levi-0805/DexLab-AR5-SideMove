@@ -42,3 +42,7 @@ The simulation retains the supplied asset's collision configuration and uses gra
 ## License
 
 Training code is MIT. SmallBoxHolding derives from [DexLab-OpenArm](https://github.com/jiamandu/DexLab-OpenArm). B06 asset licensing is included in `assets/AR5/B06-LICENSE`; robot asset provenance is recorded alongside the assets.
+
+### SideMove Native 第四版
+
+固定桌面上的箱子 XY/Yaw 课程、实际接近、四阶段 PPO 及独立评估见 [SideMoveRobustV4](docs/SideMoveRobustV4.md)。当前起点验收通过不等于策略已完成广范围搬运。
