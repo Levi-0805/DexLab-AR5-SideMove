@@ -6,6 +6,11 @@ from ..joint.state import capture
 from ..joint.curriculum import history,restore_history
 
 
+def allocate_cells(count,cursor,device='cpu'):
+    """Cycle across partial resets so small batches cannot starve later bins."""
+    return (torch.arange(count,device=device)+cursor)%8,(cursor+count)%8
+
+
 class DomainCurriculum:
     def __init__(self,env,domains,level=1,seed=20261128):
         self.env,self.domains,self.level=env,domains,level
@@ -14,6 +19,7 @@ class DomainCurriculum:
         self.bins=torch.full_like(self.tags,-1)
         self.buffers=defaultdict(list);self.original_reset=env.reset;self.original_advance=env.advance
         self.push_buffers=defaultdict(list);self.pending_push={};self.push_mixed=0;self.push_eligible=0
+        self.bin_cursor=0;self.reset_bin_counts=torch.zeros(4,8,dtype=torch.long)
         self.events=[];self.evaluating=False;env.robust_curriculum=self
         env.reset=types.MethodType(lambda _,*a,**kw:self.reset(*a,**kw),env)
         env.advance=types.MethodType(lambda _,actions:self.advance(actions),env)
@@ -32,9 +38,11 @@ class DomainCurriculum:
         new_ids=ids[torch.rand(len(ids),generator=self.generator).to(e.device)>=.4]
         if not len(new_ids):return e.observation()
         data=self.domains[self.level];metadata=data['metadata']
+        cells,self.bin_cursor=allocate_cells(len(new_ids),self.bin_cursor,e.device)
         for cell in range(8):
-            chosen=new_ids[torch.arange(len(new_ids),device=e.device)%8==cell]
+            chosen=new_ids[cells==cell]
             if not len(chosen):continue
+            self.reset_bin_counts[self.level,cell]+=len(chosen)
             pool=[i for i,m in enumerate(metadata) if m['bin']==cell]
             if not pool:raise RuntimeError(f'Level {self.level}, bin {cell}: no qualified starts; coverage cannot be hidden')
             destinations=torch.multinomial(torch.tensor([.5,.25,.15,.10]),len(chosen),True,generator=self.generator)
@@ -106,8 +114,10 @@ class DomainCurriculum:
 
     def state_dict(self):
         return dict(level=self.level,generator=self.generator.get_state(),buffers=dict(self.buffers),
-                    push_buffers=dict(self.push_buffers),push_mixed=self.push_mixed,push_eligible=self.push_eligible)
+                    push_buffers=dict(self.push_buffers),push_mixed=self.push_mixed,push_eligible=self.push_eligible,
+                    bin_cursor=self.bin_cursor,reset_bin_counts=self.reset_bin_counts)
 
     def load_state_dict(self,state):
         self.level=state['level'];self.generator.set_state(state['generator'].cpu());self.buffers.update(state['buffers'])
         self.push_buffers.update(state.get('push_buffers',{}));self.push_mixed=state.get('push_mixed',0);self.push_eligible=state.get('push_eligible',0)
+        self.bin_cursor=state.get('bin_cursor',0);self.reset_bin_counts=state.get('reset_bin_counts',self.reset_bin_counts).cpu()

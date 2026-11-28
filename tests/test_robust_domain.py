@@ -133,3 +133,13 @@ def test_parent_protocol_retains_recovery_resets_and_contact_noise():
     torch.testing.assert_close(e.noise_factor(state),torch.tensor([.7,.7,.3,.7]))
     state['side_support_load'][2,1]=0
     assert contact_noise(e.stage,state,torch.full((4,),.7))[2]==1
+
+
+def test_small_partial_resets_cover_all_spatial_bins_without_prefix_bias():
+    from ar5.tasks.side_move.robust.curriculum import allocate_cells
+    cursor=0;counts=torch.zeros(8,dtype=torch.long)
+    for n in [1]*24+[2,1,3,1,7,1,2,1]:
+        cells,cursor=allocate_cells(n,cursor)
+        counts+=torch.bincount(cells,minlength=8)
+        assert int(counts.max()-counts.min())<=1
+    assert counts.min()>0
