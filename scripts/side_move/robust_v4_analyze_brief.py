@@ -16,7 +16,8 @@ def analyze(brief,previous=None):
     if cells:
         cell,row=min(cells,key=lambda item:item[1]['rate'])
         signs=['正'if cell&(1<<i)else'负'for i in range(3)]
-        lines.append(f"最弱分区为 X{signs[0]}向、Y{signs[1]}向、Yaw{signs[2]}向：{row['successes']}/{row['candidates']}＝{row['rate']:.1%}。")
+        height=('、Z'+('正'if cell&8 else'负')+'向')if len(report.get('bins',{}))>8 else ''
+        lines.append(f"最弱分区为 X{signs[0]}向、Y{signs[1]}向、Yaw{signs[2]}向{height}：{row['successes']}/{row['candidates']}＝{row['rate']:.1%}。")
     if promotion.get('stagnation_review'):
         review=promotion['stagnation_review']
         lines.append(f"连续 {review['no_best_improvement_for']} 轮无新最佳成绩，瓶颈为 {review['bottleneck']}，已记录参数复核：{review['action']}。")
