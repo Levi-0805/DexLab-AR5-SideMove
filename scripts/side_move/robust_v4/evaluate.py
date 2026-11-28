@@ -21,6 +21,7 @@ try:
  from ar5.tasks.side_move.joint import runner
  from ar5.tasks.side_move.joint.ppo import IndependentBundle
  from ar5.tasks.side_move.robust.evaluation import evaluate_domain
+ from ar5.tasks.side_move.robust.parent_protocol import install_parent_protocol
  from align_lift_side_reward import install
  torch.set_num_threads(4);install()
  saved=torch.load(a.checkpoint,map_location='cpu',weights_only=False)
@@ -29,6 +30,16 @@ try:
  env,payload,_=runner.setup_environment(cfg,payload,a.num_envs,a.device)
  model=IndependentBundle(165,env.ready,env.scale,env.initial_std,a.seed).to(a.device)
  model.load_state_dict(saved['model'])
+ replay_path=ROOT/'artifacts/robust_v4/parent-replay.pt'
+ replay=torch.load(replay_path,map_location='cpu',weights_only=False)
+ assert replay['joint_names']==payload['joint_names']
+ if saved['manifest'].get('version')==4:
+  assert hashlib.sha256(replay_path.read_bytes()).hexdigest()==saved['manifest']['parent_replay_sha256']
+ install_parent_protocol(env,replay)
+ if 'ppo'in saved:
+  for policy,ceiling in zip(model.policies,saved['ppo']['noise_ceiling']):policy.noise_ceiling_factor=ceiling
+ elif a.stochastic:
+  raise ValueError('Training-noise evaluation requires the saved PPO noise ceilings')
  data=torch.load(a.domains/'starts.pt',map_location='cpu',weights_only=False)
  assert data['report']['split']==('test'if a.final_test else 'development')
  assert data['report']['model_sha256']==env.base.lab.fingerprints()
