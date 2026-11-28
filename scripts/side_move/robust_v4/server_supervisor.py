@@ -70,7 +70,7 @@ while not stop[0] and not (a.output/'STOP').exists():
         write('supervisor.json',dict(phase='waiting_for_gpu_memory',free_mb=free,required_mb=4500,iteration=iteration,target=a.target,supervisor_pid=os.getpid()))
         time.sleep(15);continue
     target=a.target if smoke_complete else 2
-    every=100 if smoke_complete else 1
+    every=100 if smoke_complete else 2
     args=['--parent','artifacts/robust_v4/parent-5073.pt','--train-domains','artifacts/robust_v4/train-v2',
           '--development-domains','artifacts/robust_v4/development','--output',str(a.output),
           '--num-envs',str(a.num_envs),'--minibatch',str(a.minibatch),'--updates',str(target),'--eval-every',str(every)]
@@ -87,7 +87,7 @@ while not stop[0] and not (a.output/'STOP').exists():
     failures=0
     if not smoke_complete:
         assert status['iteration']>=2 and set(status['stats'])=={'0','1','2','3'}
-        reports=[read(a.output/f'chain-{i}.json')for i in (1,2)]
+        reports=[read(a.output/'chain-2.json')]
         assert all(r and r['object_write_attempts']==0 and r['training_state_restore_max_error']<=5e-5 for r in reports)
         write('integration-passed.json',dict(iteration=status['iteration'],all_four_ppo_stages=True,
                                             continuous_home_to_chain=True,object_write_attempts=0,

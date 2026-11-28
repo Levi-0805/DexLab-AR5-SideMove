@@ -36,6 +36,7 @@ try:
     from ar5.tasks.side_move.robust.curriculum import DomainCurriculum
     from ar5.tasks.side_move.robust.domain import can_promote
     from ar5.tasks.side_move.robust.evaluation import evaluate_domain
+    from ar5.tasks.side_move.robust.parent_protocol import install_parent_protocol
     from motor_identity_init import protect
     from align_lift_side_reward import install
     from brief import write_brief
@@ -68,6 +69,13 @@ try:
         order = joint_permutation(starts['joint_names'], payload['joint_names'])
         starts = dict(starts, states=reorder_joints(starts['states'], order))
     env.push_starts = PushStarts(starts, .4, receipt['bank_sha256'])
+    replay_path=ROOT/'artifacts/robust_v4/parent-replay.pt'
+    replay=torch.load(replay_path,map_location='cpu',weights_only=False)
+    assert replay['joint_names']==payload['joint_names']
+    assert replay['parent_policy_sha256']==sha(a.parent)
+    assert replay['holding_bank_sha256']==parent['manifest']['holding_bank_input_sha256']
+    assert len(replay['actual_insert'])==parent['manifest']['actual_Insert_endpoints']
+    install_parent_protocol(env,replay)
     model = IndependentBundle(165, env.ready, env.scale, env.initial_std, a.seed).to(a.device)
     model.load_state_dict(parent['model'])
     handles = [h for k in (2, 3) for h in protect(model.policies[k])]
@@ -92,10 +100,20 @@ try:
     domains = load_domains(a.train_domains, 'train')
     development = load_domains(a.development_domains, 'development')
     curriculum = DomainCurriculum(env, domains, seed=a.seed)
-    parent_old = evaluate_domain(env, model, payload, None, a.seed+30000)
-    runner.atomic_json(a.output/'parent-old-domain.json', parent_old)
     source = [*(ROOT/'ar5').rglob('*.py'),
               *Path(__file__).parent.glob('*.py')]
+    source_hashes={str(path.relative_to(ROOT)):sha(path)for path in source}
+    resume_input=torch.load(a.resume,map_location='cpu',weights_only=False)if a.resume else None
+    baseline=a.output/'parent-old-domain.json'
+    if resume_input is not None and baseline.exists():
+        assert resume_input['manifest']['parent_sha256']==sha(a.parent)
+        assert resume_input['manifest']['source_sha256']==source_hashes
+        parent_old=json.loads(baseline.read_text())
+        assert parent_old['seed']==a.seed+30000 and parent_old['candidates']==min(256,a.num_envs)
+        assert parent_old['success_rate']==resume_input['manifest']['old_domain_parent_rate']
+    else:
+        parent_old=evaluate_domain(env,model,payload,None,a.seed+30000)
+        runner.atomic_json(baseline,parent_old)
     manifest = dict(version=4, name='Native fixed-table robust-pose curriculum',
                     parent_iteration=parent.get('iteration'), parent_sha256=sha(a.parent),
                     config=cfg, trained_stages=[0, 1, 2, 3], observations=165, actions=26,
@@ -105,14 +123,16 @@ try:
                     train_domain_report=domains[1]['report'],
                     development_domain_report=development[1]['report'],
                     old_domain_parent_rate=parent_old['success_rate'], push_sha256=sha(push_path),
+                    parent_replay_sha256=sha(replay_path),parent_actual_insert_count=len(replay['actual_insert']),
+                    parent_holding_count=len(replay['holding']),contact_noise_minimum=.3,
                     domain_sha256={key: sha(path/'starts.pt') for key, path in
                                    [('train', a.train_domains), ('development', a.development_domains)]},
-                    source_sha256={str(path.relative_to(ROOT)): sha(path) for path in source},
+                    source_sha256=source_hashes,runtime_seed=a.seed,
                     fresh_optimizers=True, resume_physics_episodes_reset=True)
     start, streak, saved, samples = 0, 0, None, 0
     if a.resume:
-        saved = torch.load(a.resume, map_location='cpu', weights_only=False)
-        for key in ('parent_sha256', 'domain_sha256', 'source_sha256', 'push_sha256'):
+        saved = resume_input
+        for key in ('parent_sha256', 'domain_sha256', 'source_sha256', 'push_sha256','parent_replay_sha256','runtime_seed'):
             assert saved['manifest'][key] == manifest[key], ('Resume identity changed', key)
         model.load_state_dict(saved['model'])
         ppo.load_state_dict(saved['ppo'])

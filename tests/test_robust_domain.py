@@ -111,3 +111,25 @@ def test_push_mixing_preserves_later_stage_sampling_during_reset(monkeypatch):
     result=e.reset()
     assert c.push_mixed>0 and result.shape==(n,165)
     assert e.banks.mix_fraction.eq(1).all()
+
+
+def test_parent_protocol_retains_recovery_resets_and_contact_noise():
+    from types import SimpleNamespace
+    from ar5.tasks.side_move.robust.parent_protocol import install_parent_protocol,contact_noise
+    restored={}
+    e=SimpleNamespace(num_envs=4,device='cpu',stage=torch.arange(4),reset=lambda **kw:None,
+                      banks=SimpleNamespace(generator=torch.Generator().manual_seed(5)),
+                      noise_factor=lambda state:torch.full((4,),.7),observation=lambda:torch.zeros(4,165))
+    def restore(states,ids,stages,*metadata):
+        for j,i in enumerate(ids.tolist()):restored[i]=float(states[j,0])
+    e.restore=restore
+    data=dict(actual_insert=torch.full((8192,144),2.),holding=torch.full((32,144),3.),
+              stage_probabilities=[.1,.1,.5,.3],object_write_attempts=0)
+    install_parent_protocol(e,data);e.reset()
+    assert restored=={2:2.,3:3.}
+    torch.testing.assert_close(e.banks.stage_probs(),torch.tensor([.1,.1,.5,.3]))
+    state=dict(bottom_load=torch.full((4,2),.25),side_support_load=torch.full((4,2),.02),
+               weight=torch.ones(4),clearance=torch.full((4,),.035),platform_load=torch.zeros(4))
+    torch.testing.assert_close(e.noise_factor(state),torch.tensor([.7,.7,.3,.7]))
+    state['side_support_load'][2,1]=0
+    assert contact_noise(e.stage,state,torch.full((4,),.7))[2]==1

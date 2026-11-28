@@ -82,3 +82,5 @@ python scripts/side_move/robust_v4/evaluate.py \
 | ±10 cm / ±20° | 155/256 | 86/128 |
 
 以上是接近、静置及 reset 回放的通过数，尚未代表搬运策略成功率。最大范围的失败包括碰撞、箱子位移、规划不可达及部分数值发散，尚不具备开放该档课程的条件。完整候选账本见 `artifacts/robust_v4/*/coverage.json`，简要指纹见 `reports/SideMoveRobustV4/qualification-summary.json`。
+
+第四版的原范围保留部分同时继承修复后第三版的训练协议：8192 个真实 Insert 终点作为 Lift 起点、1177 个额外通过原始 150 控制步保持验收的 Hold 起点，原范围阶段比例为 0.1/0.1/0.5/0.3。Lift 在双侧支撑和离桌已经成立时使用原来的接触噪声规则，最低因子 0.3；其余阶段不受该规则影响。输入及源文件指纹见 `reports/SideMoveRobustV4/parent-protocol.json`。新范围的后续起点仍由第四版实际前驱执行产生。
