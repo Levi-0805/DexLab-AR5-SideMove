@@ -2,6 +2,8 @@
 
 For the current Levi migration, read [SideMove PPO Ultra with native PhysX PD](docs/SideMoveUltraNativePD.md).
 
+四组训练的逐轮科研积累、第三组参数突破、代码、失败与视频：[2026-11-29 存档索引](research_archive/SideMove/2026-11-29/README.md)。后续按[存档规则](docs/research_archiving/README.md)追加独立快照，不覆盖历史。
+
 Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous hands. Policies command 26 **absolute joint positions relative to model zero**: left arm 7, left hand 6, right arm 7, right hand 6. Twenty additional joints retain the asset's PhysX mimic constraints.
 
 ## Tasks

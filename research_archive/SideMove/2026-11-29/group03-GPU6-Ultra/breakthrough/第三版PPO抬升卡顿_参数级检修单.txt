@@ -1,0 +1,121 @@
+第三版 PPO 抬升卡顿｜参数级检修单
+
+适用现象：孤立 Lift 有进步，但 Push→Insert→Lift→Hold 全链路卡住；或箱体短暂离桌、接触随后丢失。按 ①→⑦ 执行，逐项留存检查记录。
+
+① 先定位卡点，不先降低成功门槛
+
+□ 每步记录：stage、阶段停留步数、连续达标步数、箱体最低点离桌高度、左右底托/侧撑、桌面承力、线速度/角速度、非手部碰撞力、target-上一 target。每次失败保存触发条件和持续失败时长。
+
+□ 检查左/右碰撞体、刚体名索引、接触力符号与传感器绑定。区分长指底托与掌/拇指侧撑；不能用总接触力冒充底托。阶段切换由物理条件触发，保留超时作为失败上限。
+
+□ 对比“真实 Insert 结束状态”和“独立 Lift 初态”。本例左 J5 约 -2.98 rad 对上 +2.91 rad，限位 ±3.1067 rad；原目标跳变约 5.66 rad。有限位关节不能直接绕 2π 修复。
+
+② 修复衔接与训练起点（关键代码修改）
+
+□ 先在真实前序状态上搜索只控制机器人的连续动作参考，确认能抬升并保持 3 s；禁止中途重置或写箱体位姿帮助成功。原例 CEM 参考完整开发测试 167/256。
+
+□ 用成功完整轨迹做行为克隆（BC），再训练 PPO；不能只把孤立成功的 Lift 网络接上去。Lift 重放实际 Insert 终点；Hold 起点额外通过原 150 步保持验证，至少 32 个有效状态。
+
+□ PPO reset 阶段概率固定为 [Push,Insert,Lift,Hold]=[0.10,0.10,0.50,0.30]；Lift/Hold 的阶段重置起点 100% 用合格前序库。保留 Push/Insert 参数，只更新 Lift/Hold。Push 内部 40% 初态课程仍保留，它不是上面的阶段概率。
+
+③ PPO 参数：以实际生效值为准
+
+项目 | 修改前 | 修改后 / 说明
+
+Lift actor 初始 LR | 5e-5 | 3e-6（约降 16.7 倍）
+
+Hold actor 初始 LR | 1e-5 | 3e-6（约降 3.3 倍）
+
+最低 actor LR：Lift / Hold | 5e-6 / 5e-7 | 均 1e-8
+
+epochs / target_kl | 5 / 0.025 | 3 / 0.02
+
+critic_lr | 3e-4 | 3e-4，保持
+
+γ / GAE λ / PPO clip | 0.995 / 0.95 / 0.2 | 保持
+
+服务器 num_envs / minibatch | 4096 / 8192 | 保持；批次按阶段拆分
+
+rollout horizon | 64 步 | 保持；4096×64=262144 个环境步/轮，非 262144 个完整回合
+
+定期完整评估 | 每 100 轮 | 每 50 次恢复更新；每次 256 初态
+
+恢复脚本保存频率 | 不作本次原因归因 | latest 每 5 次恢复更新；评估时另存 model
+
+注意：新 cfg 中四个 actor LR 均写成 3e-6，但 batch 只选择 stage≥2 更新；不能据此说 Push/Insert 也被训练。继承 cfg 的 eval_every=100 不代表生效频率，恢复 runner 使用命令行 --eval-every 50。
+
+④ 保留已有 KL 保护，不把它误算成新增机制
+
+PPO actor/critic 梯度范数均裁到 1.0；更新前 KL>0.02 停止该阶段 actor 更新；更新后 KL>0.04 回滚并减半尝试 LR，最多 6 次。阶段最大 KL>0.04 时 LR÷1.5；<0.01 时 LR×1.05，上限初始 LR、下限 1e-8。critic 可继续更新。
+
+熵系数没有手工统一设零：ent=0.001×max(0,1-E/500)，E=该阶段累计样本数/131072。Gaussian std 下限 0.25×initial_std；上限 [2-0.8×min(1,E/1500)]×initial_std。这些为继承机制。
+
+物理参数保持：隐式 PD 200 Hz / 策略 50 Hz；本次没有调大摩擦、改质量、加力矩上限或修改碰撞几何来取得成功。
+
+排查结论填写
+
+主卡点：________  目标跳变：________ rad
+左/右支撑不足：________  新方案完整成功：____/____
+代码提交/模型哈希：________________  日期：________
+
+⑤ 动作初始化、BC 与价值网络校准
+
+连续目标：原 165 维观测、26 维绝对关节目标不变。在原 ELU MLP 内保留 26 个正值通道，将 obs[52:78]（上一电机目标/π）精确传递到输出；正偏置 11；输出换算 π/action_scale。训练时保护该通路的梯度，其余通路学习修正。
+
+移植前必须核对你自己的观测索引、归一化、激活函数和动作单位。不能把 52:78、11 或“绝对关节目标”直接套到增量动作模型。该初始化只作用于本例 Lift/Hold。
+
+BC：167 条成功轨迹、52888 帧；每阶段 4000 步，Adam LR=3e-4、eps=1e-8，batch=min(2048,训练帧数)，梯度裁剪 10。按完整环境划出约 10% 验证，每 200 步验一次，取最低验证 RMSE；仍必须另做闭环任务评估。
+
+BC 标签使用下一帧真实电机目标恢复实际受限动作，丢掉每轨迹末帧。损失按关节物理误差归一：手臂容差 0.002 rad、手指 0.005 rad。归一化只拟合训练轨迹；PPO 不更新观测统计。
+
+重新设置 initial_std/log_std：Lift 手臂 0.001 rad、手指 0.003 rad；Hold 手臂 0.0003 rad、手指 0.001 rad。网络动作 std=上述物理 std/action_scale；这属于 BC 初始化，不能只改 std 配置而保留不一致的旧 log_std。
+
+MC critic 校准：512 环境×800 控制步；阶段比例 [0,0,0.65,0.35]；使用带噪声 BC 策略和新奖励采完整阶段回报，γ=0.995，排除未观察到终点的尾段。冻结 actor、std 和归一化，校准前后逐位核对不变。
+
+critic：每阶段 2500 步；Adam LR=3e-4、eps=1e-8；batch≤4096；梯度裁剪 1；环境 ID%10==0 留作验证。value_mean=训练回报均值，value_scale=max(训练回报 std,0.5)；每 250 步验证取最好权重。再做本地 10 次 PPO 更新，验证后部署。
+
+⑥ Lift 奖励与探索：精确修改式
+
+记 W=物体重量（N），B_i=第 i 手长指底托力，S_i=有效掌+拇指侧撑力；clip=裁到[0,1]，i∈{左,右}。注意奖励、噪声、成功判定的归一化阈值不同。
+
+奖励：u_i=clip(B_i/(0.35W))；s_i=clip(S_i/(0.06W))。
+Robject′=Robject×[0.25+0.75×min(u)×min(s)]。
+Rgrasp′=[0.025×mean(u)+0.025×mean(s)+0.010×mean(A)]×safe。
+Rstable′=0.035×h×unload×min(u)×min(s)×pose×exp(-v/0.12-ω/0.7)×safe。
+
+A_i=1/[1+(reach_i/0.045)²]；h=clip(1-|clearance-0.09|/0.18)；unload=clip(1-table_load/W)；pose=exp[-(max(xy_drift-0.14,0)/0.12)²-(yaw_error/0.7)²]/[1+(tilt/0.5)²]；safe=(body_force<2 N 且 arm_table_force<2 N)。单位：m、rad、m/s、rad/s。
+
+原 Robject=(0.050h+0.020×unload×h)×pose×safe。总奖励中替换 object/grasp/stable，并去掉原 thumb_clearance 项（旧负项权重 0.008）；只因本例成功条件允许掌+拇指侧撑，不能对任意模型盲删。保持碰撞、速度、动作限位、时间罚 -0.006、终端 +40/-3 等其余项；Hold 奖励不改。
+
+Lift 探索 std 因子：u_n=min_i clip(B_i/(0.25W))，s_n=min_i clip(S_i/(0.02W))，a=clip(clearance/0.035)×clip(1-table_load/W)；factor=1-0.7u_ns_na ∈[0.3,1]。只在 Lift 生效；乘 std，不乘方差。Hold 仍用原因子，最低 0.5（侧撑归一化 0.04W）。
+
+⑦ 验收：原门槛不变，保留失败记录
+
+□ Lift：每侧 S_i>0.015W、B_i>0.07W，总底托>0.60W，每手≥1根长指有效；箱体最低点离桌>35 mm，桌面承力<0.05W；v<0.12 m/s、ω<0.7 rad/s，连续 25 步（50 Hz 下 0.5 s）。同时 xy_drift<0.22 m、|height_error|<0.15 m、tilt<0.35 rad、|yaw_error|<0.60 rad；body_force/arm_table_force 各<2 N、双手触桌力之和<3 N。
+
+□ Hold：150 步=3 s，至少143步有效，最长软接触间断≤5步；硬性离台/碰撞/姿态超限清空窗口。Hold 软 v<0.12、ω<0.8，硬 v<0.35、ω<2；硬 xy_drift<0.18 m、|height_error|<0.12 m、tilt<0.40 rad、|yaw_error|<0.70 rad；离台、桌面承力、碰撞阈值同上。不要误用旧 generic Hold 阈值。
+
+□ 固定开发集验证完整任务，无中途重置/物体辅助；本例独立256初态验收：确定性与重排完整成功均≥70%，条件 Lift≥80%，带噪声完整成功≥50%。重排仍是同一批初态，不是新增独立样本。保存可回退模型。
+
+本例结果：原同组开发0/256→修复218/256；独立初态200/256；后续窄范围开发251/256。只能证明组合方案有效，未逐项消融；原第三版 XY 总跨度约17/25.5 mm、Yaw约2.23°，不能直接承诺同学的模型或更大初态范围同样有效。
+
+复核源码：train_identity_bc_ppo_deploy.py；motor_identity_init.py；train_trajectory_bc.py（Ultra）；warmstart_identity_critic.py；align_lift_side_reward.py；Ultra/.../joint/ppo.py 与 holding.py。配套 TXT 和参数 JSON 包含路径/哈希。
+
+
+源码完整路径和 SHA-256：
+/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/train_identity_bc_ppo_deploy.py
+6f115a68d2c3d66a0ca79fd3ed7b7cfb9992a8bc955516e5a63c04fa4490e97c
+/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/motor_identity_init.py
+4e3e23f1c9ff127dc5359e4827494ce5fa38b86d4b1d8ea91eb995c001de7210
+/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/train_trajectory_bc.py
+a69e454592f50342b9ae8a20362cd1d6d998312537de40842f958d29de5e3dcf
+/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/warmstart_identity_critic.py
+a28009251863753fff787f925fb9736a364b3a4331e1ca48d9a86c5019fd1c2f
+/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/align_lift_side_reward.py
+c4199ccf256d221542bfcf561fe2ccea0d2359a8b8b44faecfcdc8299919d46c
+/home/aaa/workspace/sidemove-lift-recovery-20261127/Ultra/ar5/tasks/side_move/joint/ppo.py
+f85d355128c00078bb5040d247baa3d1c2338fdcd81d1b39d14d517b20662f9e
+/home/aaa/workspace/sidemove-lift-recovery-20261127/Ultra/ar5/tasks/side_move/joint/holding.py
+192cb95231a263f22f3e1e6608d2f53f6efb425dd9d0dff1b5e574af3a6b55be
+/home/aaa/workspace/sidemove-lift-recovery-20261127/Ultra/ar5/tasks/side_move/lift_probe/logic.py
+978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5

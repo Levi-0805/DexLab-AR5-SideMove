@@ -1,0 +1,660 @@
+{
+  "CHAINREPORT5": {
+    "card": 5,
+    "file": "chain-2200.json",
+    "mtime": 1795862363.1852722,
+    "result": {
+      "kind": "full chain without reset",
+      "seed": 20461116,
+      "candidates": 64,
+      "successes": 0,
+      "failures": 0,
+      "success_rate": 0.0,
+      "object_write_attempts": 0,
+      "strict_stage4_palms": false,
+      "action_mode": "deterministic mean",
+      "holding_valid_samples": 143,
+      "holding_max_gap_samples": 5,
+      "entered": [
+        64,
+        64,
+        0,
+        0
+      ],
+      "stage_completions": [
+        64,
+        0,
+        0,
+        0
+      ],
+      "training_state_restore_max_error": 0.0
+    }
+  },
+  "CARDREPORT6": {
+    "card": 6,
+    "time": 1795865980.772245,
+    "status": {
+      "update": 1718,
+      "global_iteration": 5041,
+      "global_samples": 1320157184,
+      "gpu_free_gb": 6.460205078125,
+      "seconds": 72951.43130087852,
+      "update_seconds": 39.44887065887451,
+      "ended": {
+        "0": {
+          "episodes": 111,
+          "successes": 111
+        },
+        "1": {
+          "episodes": 246,
+          "successes": 241
+        },
+        "2": {
+          "episodes": 842,
+          "successes": 838
+        },
+        "3": {
+          "episodes": 1144,
+          "successes": 1103
+        }
+      },
+      "stats": {
+        "2": {
+          "samples": 49087,
+          "total_samples": 97496416,
+          "probe_equivalent_updates": 743.838623046875,
+          "actor_steps": 7,
+          "critic_steps": 18,
+          "actor_lr": 3e-06,
+          "entropy_coef": 0.0,
+          "actor_early_stopped": true,
+          "kl_max": 0.020412858575582504,
+          "kl_mean": 0.017581207018035155,
+          "actor_rollbacks": 0,
+          "accepted_post_kl_max": 0.02002369984984398,
+          "policy_loss": 0.0007693986667113171,
+          "value_loss": 0.036649216380384236,
+          "value_mean": 7.269223213195801,
+          "value_scale": 0.7017021179199219,
+          "reward_rms": 5.171966075897217,
+          "noise_ceiling_factor": 1.6032860677083334
+        },
+        "3": {
+          "samples": 190591,
+          "total_samples": 312514849,
+          "probe_equivalent_updates": 2384.2990798950195,
+          "actor_steps": 0,
+          "critic_steps": 72,
+          "actor_lr": 1.5e-06,
+          "entropy_coef": 0.0,
+          "actor_early_stopped": true,
+          "kl_max": 0.021318530663847923,
+          "kl_mean": 0.020090988282754314,
+          "actor_rollbacks": 0,
+          "accepted_post_kl_max": 0.0,
+          "policy_loss": 0.0,
+          "value_loss": 0.011965095350104902,
+          "value_mean": 10.817811965942383,
+          "value_scale": 2.289893865585327,
+          "reward_rms": 3.134033679962158,
+          "noise_ceiling_factor": 1.2
+        }
+      },
+      "full_chain_training_attempts": 195885,
+      "full_chain_training_successes": 183403,
+      "phase": "training",
+      "pid": 897854,
+      "gpu_uuid": "GPU-61002028-9ebf-e06f-6d6e-53737c0bb0ae",
+      "output": "/home/shizhanxu/sidemove-lift-recovery-20261127/native-v1/outputs/ultra-native-pd-lift-recovery-v1",
+      "global_target": 6000,
+      "validated_initial_policy_sha256": "e0122c4c93fa56821332c94e6a33ee31f1c9e9e7be182f3375912a0033b4bc59"
+    },
+    "mtime": 1795865978.0634468
+  },
+  "CHAINREPORT6": {
+    "card": 6,
+    "file": "chain-1700.json",
+    "mtime": 1795865267.854538,
+    "result": {
+      "kind": "full chain without reset",
+      "seed": 20461116,
+      "candidates": 256,
+      "successes": 251,
+      "failures": 3,
+      "success_rate": 0.98046875,
+      "object_write_attempts": 0,
+      "strict_stage4_palms": false,
+      "action_mode": "deterministic mean",
+      "holding_valid_samples": 143,
+      "holding_max_gap_samples": 5,
+      "entered": [
+        256,
+        256,
+        253,
+        253
+      ],
+      "stage_completions": [
+        256,
+        253,
+        253,
+        251
+      ],
+      "training_state_restore_max_error": 0.0,
+      "diagnostics": {
+        "0": {
+          "alive_env_steps": 11780,
+          "max_dwell": 15,
+          "mean_stay_steps": 46.015625,
+          "conditions": {}
+        },
+        "1": {
+          "alive_env_steps": 13138,
+          "max_dwell": 15,
+          "mean_stay_steps": 51.3203125,
+          "conditions": {
+            "left_under": 0.29905617237091064,
+            "right_under": 0.6909727454185486,
+            "long_fingers": 0.30278581380844116,
+            "body_safe": 0.9705435037612915,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 1.0,
+            "opened": 0.8642107248306274,
+            "support_x": 1.0,
+            "left_gap": 0.8655046820640564,
+            "right_lowering": 0.921297013759613,
+            "roll": 0.9040188789367676,
+            "tilt": 1.0,
+            "edge": 1.0,
+            "table": 0.9957375526428223,
+            "speed": 0.6969858407974243,
+            "spin": 0.8253920078277588,
+            "x": 1.0,
+            "yaw": 1.0
+          }
+        },
+        "2": {
+          "alive_env_steps": 14288,
+          "max_dwell": 25,
+          "mean_stay_steps": 56.47431182861328,
+          "conditions": {
+            "left_under": 0.7812150120735168,
+            "right_under": 0.9957306981086731,
+            "long_fingers": 0.7983623147010803,
+            "body_safe": 0.9984602928161621,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 0.998670220375061,
+            "under_sum": 0.8366461396217346,
+            "left_side": 0.9250420331954956,
+            "right_side": 1.0,
+            "clearance": 0.5662094354629517,
+            "table": 0.7964025735855103,
+            "xy": 1.0,
+            "height": 1.0,
+            "tilt": 1.0,
+            "yaw": 1.0,
+            "speed": 0.6588045954704285,
+            "spin": 0.9524776339530945
+          }
+        },
+        "3": {
+          "alive_env_steps": 38910,
+          "max_dwell": 150,
+          "mean_stay_steps": 153.7944793701172,
+          "conditions": {
+            "left_under": 0.9817270636558533,
+            "right_under": 1.0,
+            "long_fingers": 0.981855571269989,
+            "body_safe": 0.9961963295936584,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 1.0,
+            "under_sum": 0.9914931654930115,
+            "left_side": 0.9998971819877625,
+            "right_side": 0.9999743103981018,
+            "clearance": 1.0,
+            "table": 1.0,
+            "xy": 1.0,
+            "height": 1.0,
+            "tilt": 1.0,
+            "yaw": 1.0,
+            "speed": 0.9988691806793213,
+            "spin": 0.9987149834632874
+          }
+        }
+      }
+    }
+  },
+  "curve": [
+    [
+      "chain-50.json",
+      256,
+      245,
+      [
+        255,
+        249,
+        247,
+        245
+      ],
+      1795794267.508285
+    ],
+    [
+      "chain-100.json",
+      256,
+      243,
+      [
+        255,
+        247,
+        244,
+        243
+      ],
+      1795796498.8116505
+    ],
+    [
+      "chain-150.json",
+      256,
+      249,
+      [
+        256,
+        252,
+        251,
+        249
+      ],
+      1795798706.449794
+    ],
+    [
+      "chain-200.json",
+      256,
+      248,
+      [
+        256,
+        250,
+        250,
+        248
+      ],
+      1795800876.8762453
+    ],
+    [
+      "chain-250.json",
+      256,
+      247,
+      [
+        255,
+        248,
+        248,
+        247
+      ],
+      1795803050.113322
+    ],
+    [
+      "chain-300.json",
+      256,
+      248,
+      [
+        256,
+        251,
+        250,
+        248
+      ],
+      1795805218.3905547
+    ],
+    [
+      "chain-350.json",
+      256,
+      243,
+      [
+        256,
+        245,
+        245,
+        243
+      ],
+      1795807389.4388201
+    ],
+    [
+      "chain-400.json",
+      256,
+      251,
+      [
+        256,
+        253,
+        253,
+        251
+      ],
+      1795809572.4042199
+    ],
+    [
+      "chain-450.json",
+      256,
+      246,
+      [
+        255,
+        254,
+        254,
+        246
+      ],
+      1795811758.1722255
+    ],
+    [
+      "chain-500.json",
+      256,
+      247,
+      [
+        256,
+        253,
+        252,
+        247
+      ],
+      1795813925.7181792
+    ],
+    [
+      "chain-550.json",
+      256,
+      247,
+      [
+        256,
+        251,
+        251,
+        247
+      ],
+      1795816077.3977625
+    ],
+    [
+      "chain-600.json",
+      256,
+      248,
+      [
+        256,
+        252,
+        252,
+        248
+      ],
+      1795818229.9878669
+    ],
+    [
+      "chain-650.json",
+      256,
+      246,
+      [
+        256,
+        251,
+        251,
+        246
+      ],
+      1795820404.9778037
+    ],
+    [
+      "chain-700.json",
+      256,
+      246,
+      [
+        256,
+        251,
+        251,
+        246
+      ],
+      1795822562.2704992
+    ],
+    [
+      "chain-750.json",
+      256,
+      244,
+      [
+        256,
+        250,
+        250,
+        244
+      ],
+      1795824727.4092894
+    ],
+    [
+      "chain-800.json",
+      256,
+      241,
+      [
+        256,
+        246,
+        246,
+        241
+      ],
+      1795826893.828014
+    ],
+    [
+      "chain-850.json",
+      256,
+      243,
+      [
+        256,
+        249,
+        249,
+        243
+      ],
+      1795829068.7489574
+    ],
+    [
+      "chain-900.json",
+      256,
+      246,
+      [
+        256,
+        251,
+        250,
+        246
+      ],
+      1795831233.1831264
+    ],
+    [
+      "chain-950.json",
+      256,
+      245,
+      [
+        256,
+        246,
+        246,
+        245
+      ],
+      1795833161.6882448
+    ],
+    [
+      "chain-1000.json",
+      256,
+      249,
+      [
+        256,
+        249,
+        249,
+        249
+      ],
+      1795835312.4516237
+    ],
+    [
+      "chain-1050.json",
+      256,
+      249,
+      [
+        256,
+        251,
+        250,
+        249
+      ],
+      1795837447.9886813
+    ],
+    [
+      "chain-1100.json",
+      256,
+      248,
+      [
+        256,
+        248,
+        248,
+        248
+      ],
+      1795839610.3370192
+    ],
+    [
+      "chain-1150.json",
+      256,
+      244,
+      [
+        255,
+        245,
+        245,
+        244
+      ],
+      1795841758.1788187
+    ],
+    [
+      "chain-1200.json",
+      256,
+      251,
+      [
+        256,
+        251,
+        251,
+        251
+      ],
+      1795843910.5731015
+    ],
+    [
+      "chain-1250.json",
+      256,
+      248,
+      [
+        256,
+        251,
+        251,
+        248
+      ],
+      1795846076.2574275
+    ],
+    [
+      "chain-1300.json",
+      256,
+      246,
+      [
+        255,
+        246,
+        246,
+        246
+      ],
+      1795848229.5656655
+    ],
+    [
+      "chain-1350.json",
+      256,
+      250,
+      [
+        255,
+        250,
+        250,
+        250
+      ],
+      1795850348.9100387
+    ],
+    [
+      "chain-1400.json",
+      256,
+      249,
+      [
+        256,
+        250,
+        250,
+        249
+      ],
+      1795852476.7152548
+    ],
+    [
+      "chain-1450.json",
+      256,
+      248,
+      [
+        255,
+        248,
+        248,
+        248
+      ],
+      1795854609.3033066
+    ],
+    [
+      "chain-1500.json",
+      256,
+      249,
+      [
+        256,
+        251,
+        250,
+        249
+      ],
+      1795856768.4641309
+    ],
+    [
+      "chain-1550.json",
+      256,
+      252,
+      [
+        256,
+        252,
+        252,
+        252
+      ],
+      1795858880.8937335
+    ],
+    [
+      "chain-1600.json",
+      256,
+      243,
+      [
+        256,
+        243,
+        243,
+        243
+      ],
+      1795860999.3610153
+    ],
+    [
+      "chain-1650.json",
+      256,
+      251,
+      [
+        256,
+        251,
+        251,
+        251
+      ],
+      1795863110.9311564
+    ],
+    [
+      "chain-1700.json",
+      256,
+      251,
+      [
+        256,
+        253,
+        253,
+        251
+      ],
+      1795865267.854538
+    ]
+  ],
+  "CARDREPORT5": {
+    "time": 1795866028.585536,
+    "mtime": 1795865907.6673129,
+    "iteration": 2225,
+    "seconds": 142.48742151260376,
+    "stages": {
+      "0": {
+        "rolling_success": 0.997488138431482,
+        "rolling_episodes": 3583
+      },
+      "1": {
+        "rolling_success": 0.40082294566138205,
+        "rolling_episodes": 8263
+      },
+      "2": {
+        "rolling_success": 0.0,
+        "rolling_episodes": 16520
+      },
+      "3": {
+        "rolling_success": 0.4904588823262154,
+        "rolling_episodes": 4402
+      }
+    }
+  }
+}

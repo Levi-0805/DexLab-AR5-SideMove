@@ -1,0 +1,625 @@
+{
+  "run_context": "group02-GPU6-first-round/runs/server-sidemove--torque-3090-m16384-attempt2--history/context.json",
+  "source_line": 941,
+  "update": 941,
+  "global_iteration": null,
+  "record": {
+    "iteration": 941,
+    "samples": 61669376,
+    "seconds": 50.299628496170044,
+    "elapsed": 59083.14668107033,
+    "stages": {
+      "0": {
+        "name": "push_receive",
+        "samples": 2920,
+        "total_samples": 23349464,
+        "probe_equivalent_updates": 178.14227294921875,
+        "actor_steps": 5,
+        "critic_steps": 5,
+        "actor_lr": 6.25e-06,
+        "entropy_coef": 0.0006437154541015626,
+        "actor_early_stopped": false,
+        "kl_max": 0.02030695602297783,
+        "kl_mean": 0.010961882770061493,
+        "actor_rollbacks": 0,
+        "accepted_post_kl_max": 0.02030695602297783,
+        "policy_loss": -0.006783022575632458,
+        "value_loss": 0.00822323802858591,
+        "value_mean": 16.66008949279785,
+        "value_scale": 8.310733795166016,
+        "reward_rms": 1.932960867881775,
+        "noise_ceiling_factor": 1.9049907877604166,
+        "reward_mean": 0.30674421787261963,
+        "reward_std": 2.956637144088745,
+        "rolling_episodes": 5732,
+        "rolling_success": 0.3506629448709002,
+        "rollout_fraction": 0.0445556640625,
+        "cohorts": {
+          "seed_generated": {
+            "episodes": 5732,
+            "successes": 2010,
+            "success_rate": 0.3506629448709002
+          },
+          "seed_predecessor": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "online_predecessor_bank": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "physical_handoff": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "left_contact": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "approach_edge": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "receiver_support": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          }
+        }
+      },
+      "1": {
+        "name": "open_insert",
+        "samples": 11105,
+        "total_samples": 8005236,
+        "probe_equivalent_updates": 61.075103759765625,
+        "actor_steps": 15,
+        "critic_steps": 15,
+        "actor_lr": 2.5e-05,
+        "entropy_coef": 0.0008778497924804688,
+        "actor_early_stopped": false,
+        "kl_max": 0.01926843449473381,
+        "kl_mean": 0.013516734167933465,
+        "actor_rollbacks": 0,
+        "accepted_post_kl_max": 0.01946965977549553,
+        "policy_loss": -0.017838215705705807,
+        "value_loss": 0.0015365174738690257,
+        "value_mean": 0.7892839312553406,
+        "value_scale": 2.676830291748047,
+        "reward_rms": 3.3072001934051514,
+        "noise_ceiling_factor": 1.967426611328125,
+        "reward_mean": 0.08346715569496155,
+        "reward_std": 1.78873610496521,
+        "rolling_episodes": 6082,
+        "rolling_success": 0.5494902992436699,
+        "rollout_fraction": 0.1694488525390625,
+        "cohorts": {
+          "seed_generated": {
+            "episodes": 3354,
+            "successes": 3340,
+            "success_rate": 0.9958258795468098
+          },
+          "seed_predecessor": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "online_predecessor_bank": {
+            "episodes": 845,
+            "successes": 0,
+            "success_rate": 0.0
+          },
+          "physical_handoff": {
+            "episodes": 1883,
+            "successes": 2,
+            "success_rate": 0.0010621348911311736
+          },
+          "left_contact": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "approach_edge": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "receiver_support": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          }
+        }
+      },
+      "2": {
+        "name": "lift",
+        "samples": 40181,
+        "total_samples": 23199330,
+        "probe_equivalent_updates": 176.99684143066406,
+        "actor_steps": 10,
+        "critic_steps": 50,
+        "actor_lr": 5e-05,
+        "entropy_coef": 0.0006460063171386718,
+        "actor_early_stopped": true,
+        "kl_max": 0.027754217386245728,
+        "kl_mean": 0.024781561214476822,
+        "actor_rollbacks": 0,
+        "accepted_post_kl_max": 0.02723698504269123,
+        "policy_loss": 0.0015631604567170143,
+        "value_loss": 0.0001763984721037559,
+        "value_mean": 19.491077423095703,
+        "value_scale": 10.783636093139648,
+        "reward_rms": 0.5000585317611694,
+        "noise_ceiling_factor": 1.9056016845703125,
+        "reward_mean": 0.08555582910776138,
+        "reward_std": 0.15531408786773682,
+        "rolling_episodes": 15592,
+        "rolling_success": 0.0,
+        "rollout_fraction": 0.6131134033203125,
+        "cohorts": {
+          "seed_generated": {
+            "episodes": 12276,
+            "successes": 0,
+            "success_rate": 0.0
+          },
+          "seed_predecessor": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "online_predecessor_bank": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "physical_handoff": {
+            "episodes": 3316,
+            "successes": 0,
+            "success_rate": 0.0
+          },
+          "left_contact": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "approach_edge": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "receiver_support": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          }
+        }
+      },
+      "3": {
+        "name": "hold",
+        "samples": 11330,
+        "total_samples": 7115346,
+        "probe_equivalent_updates": 54.28578186035156,
+        "actor_steps": 15,
+        "critic_steps": 15,
+        "actor_lr": 1e-05,
+        "entropy_coef": 0.000891428436279297,
+        "actor_early_stopped": false,
+        "kl_max": 0.018382031470537186,
+        "kl_mean": 0.012264427014937003,
+        "actor_rollbacks": 0,
+        "accepted_post_kl_max": 0.019707120954990387,
+        "policy_loss": -0.004255609462658564,
+        "value_loss": 0.0015667345530043046,
+        "value_mean": 5.185018539428711,
+        "value_scale": 10.471345901489258,
+        "reward_rms": 1.1463078260421753,
+        "noise_ceiling_factor": 1.9710475830078125,
+        "reward_mean": 0.08203127235174179,
+        "reward_std": 1.4143203496932983,
+        "rolling_episodes": 5362,
+        "rolling_success": 0.26091010816859384,
+        "rollout_fraction": 0.172882080078125,
+        "cohorts": {
+          "seed_generated": {
+            "episodes": 5362,
+            "successes": 1399,
+            "success_rate": 0.26091010816859384
+          },
+          "seed_predecessor": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "online_predecessor_bank": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "physical_handoff": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "left_contact": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "approach_edge": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          },
+          "receiver_support": {
+            "episodes": 0,
+            "successes": 0,
+            "success_rate": null
+          }
+        }
+      }
+    },
+    "bank": {
+      "reset_probability": [
+        0.139317587018013,
+        0.17425760626792908,
+        0.49568238854408264,
+        0.19074243307113647
+      ],
+      "success_ema": [
+        0.9063753485679626,
+        0.43285098671913147,
+        2.802596928649634e-45,
+        0.33605000376701355
+      ],
+      "episodes": [
+        40646,
+        28347,
+        57633,
+        23035
+      ],
+      "wins": [
+        2010,
+        9621,
+        0,
+        6796
+      ],
+      "group_success_ema": [
+        [
+          0.9063753485679626,
+          0.5
+        ],
+        [
+          0.9998520612716675,
+          1.2107643776460009e-08
+        ],
+        [
+          2.802596928649634e-45,
+          1.8371022867298352e-42
+        ],
+        [
+          0.33605000376701355,
+          0.5
+        ]
+      ],
+      "group_episodes": [
+        [
+          40646,
+          0
+        ],
+        [
+          25619,
+          2728
+        ],
+        [
+          48140,
+          9493
+        ],
+        [
+          23035,
+          0
+        ]
+      ],
+      "policy_count": [
+        0,
+        256,
+        256,
+        0
+      ],
+      "policy_total": [
+        0,
+        2010,
+        9621,
+        0
+      ],
+      "policy_mix": [
+        0.0,
+        0.304828405380249,
+        0.0,
+        0.0
+      ]
+    },
+    "reward_terms": {
+      "0": {
+        "progress": {
+          "mean": 0.809434711933136,
+          "std": 0.23120568692684174
+        },
+        "potential": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "movement": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "pose": {
+          "mean": 0.9663648009300232,
+          "std": 0.052959948778152466
+        },
+        "goal_progress": {
+          "mean": 0.809434711933136,
+          "std": 0.23120568692684174
+        },
+        "push": {
+          "mean": 0.9823155999183655,
+          "std": 0.12978893518447876
+        },
+        "receive": {
+          "mean": 0.9518314003944397,
+          "std": 0.1984325647354126
+        },
+        "pose_reward": {
+          "mean": 0.06265074014663696,
+          "std": 0.018577374517917633
+        },
+        "left_contact_reward": {
+          "mean": 0.008063841611146927,
+          "std": 0.005027622450143099
+        },
+        "right_contact_reward": {
+          "mean": 0.019036628305912018,
+          "std": 0.003968649543821812
+        },
+        "hold_reward": {
+          "mean": 0.008279494941234589,
+          "std": 0.008334305137395859
+        },
+        "dense": {
+          "mean": 0.0980306938290596,
+          "std": 0.021899037063121796
+        },
+        "penalty": {
+          "mean": 0.0003550008113961667,
+          "std": 0.00051530433120206
+        },
+        "collision_cost": {
+          "mean": 1.3698630027647596e-05,
+          "std": 0.00036986300256103277
+        },
+        "velocity_cost": {
+          "mean": 5.691132537322119e-05,
+          "std": 0.00013703019067179412
+        },
+        "limit_cost": {
+          "mean": 0.00028439087327569723,
+          "std": 0.00034124593366868794
+        },
+        "right_load_fraction": {
+          "mean": 0.42430269718170166,
+          "std": 0.35715243220329285
+        },
+        "left_push_N": {
+          "mean": 18.881179809570312,
+          "std": 10.604325294494629
+        },
+        "right_opposing_N": {
+          "mean": 17.72846794128418,
+          "std": 11.420245170593262
+        },
+        "command_clip_fraction": {
+          "mean": 0.053253430873155594,
+          "std": 0.0301564522087574
+        },
+        "right_wrist_clip_fraction": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "right_wrist_excess_rad": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "left_arm_margin_rad": {
+          "mean": 0.08255627751350403,
+          "std": 0.10110372304916382
+        },
+        "right_arm_margin_rad": {
+          "mean": 0.0202240701764822,
+          "std": 0.028473934158682823
+        }
+      },
+      "1": {
+        "object": {
+          "mean": 0.01224500685930252,
+          "std": 0.007147800177335739
+        },
+        "lowering": {
+          "mean": 0.011631645262241364,
+          "std": 0.005926560144871473
+        },
+        "opening": {
+          "mean": 0.0006133622955530882,
+          "std": 0.0024418721441179514
+        },
+        "insertion": {
+          "mean": 0.0032627275213599205,
+          "std": 0.007534724660217762
+        },
+        "contact": {
+          "mean": 0.0016411631368100643,
+          "std": 0.007014086004346609
+        },
+        "stable": {
+          "mean": 0.0005324032972566783,
+          "std": 0.0026332365814596415
+        },
+        "collision": {
+          "mean": -0.0007034370210021734,
+          "std": 0.004084493033587933
+        },
+        "velocity": {
+          "mean": -4.1585106373531744e-05,
+          "std": 8.235275163315237e-05
+        },
+        "command": {
+          "mean": -0.0002291458222316578,
+          "std": 0.0004644870641641319
+        },
+        "time": {
+          "mean": -0.0060000005178153515,
+          "std": 0.0
+        },
+        "terminal": {
+          "mean": 0.07276001572608948,
+          "std": 1.7843486070632935
+        },
+        "progress": {
+          "mean": 0.05531446635723114,
+          "std": 0.2099815458059311
+        },
+        "gap_score": {
+          "mean": 0.060571905225515366,
+          "std": 0.21696732938289642
+        },
+        "left_support": {
+          "mean": 0.048136308789253235,
+          "std": 0.21302472054958344
+        },
+        "right_support": {
+          "mean": 0.0656912699341774,
+          "std": 0.24720947444438934
+        }
+      },
+      "2": {
+        "object": {
+          "mean": 0.06507251411676407,
+          "std": 0.012029442936182022
+        },
+        "grasp": {
+          "mean": 0.03254235163331032,
+          "std": 0.004879676271229982
+        },
+        "stable": {
+          "mean": 0.0026234914548695087,
+          "std": 0.0014165668981149793
+        },
+        "collision": {
+          "mean": -3.0978389986557886e-05,
+          "std": 0.0007946101250126958
+        },
+        "velocity": {
+          "mean": -1.4943966561986599e-05,
+          "std": 5.836797572555952e-05
+        },
+        "command": {
+          "mean": -8.804454409983009e-05,
+          "std": 0.00041280596633441746
+        },
+        "thumb_clearance": {
+          "mean": -0.0005597059498541057,
+          "std": 0.001359783229418099
+        },
+        "time": {
+          "mean": -0.006000000052154064,
+          "std": 0.0
+        },
+        "terminal": {
+          "mean": -0.007988850586116314,
+          "std": 0.15460507571697235
+        },
+        "progress": {
+          "mean": 0.7001363039016724,
+          "std": 0.12617146968841553
+        },
+        "airborne": {
+          "mean": 0.9285731911659241,
+          "std": 0.2575364112854004
+        },
+        "underside": {
+          "mean": 0.8886124491691589,
+          "std": 0.2773190438747406
+        },
+        "palm": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "3": {
+        "object": {
+          "mean": 0.010117029771208763,
+          "std": 0.01688431017100811
+        },
+        "grasp": {
+          "mean": 0.027181940153241158,
+          "std": 0.011603220365941525
+        },
+        "stable": {
+          "mean": 0.006848020479083061,
+          "std": 0.01571875438094139
+        },
+        "collision": {
+          "mean": -0.0010330370860174298,
+          "std": 0.004704552236944437
+        },
+        "velocity": {
+          "mean": -3.798203920268861e-07,
+          "std": 6.2347889979719184e-06
+        },
+        "command": {
+          "mean": -7.279431429196848e-06,
+          "std": 2.2093314328230917e-05
+        },
+        "thumb_clearance": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "time": {
+          "mean": -0.0060000005178153515,
+          "std": 0.0
+        },
+        "terminal": {
+          "mean": 0.04492497816681862,
+          "std": 1.410155177116394
+        },
+        "progress": {
+          "mean": 0.501859188079834,
+          "std": 0.23611269891262054
+        },
+        "airborne": {
+          "mean": 0.238834947347641,
+          "std": 0.426371693611145
+        },
+        "underside": {
+          "mean": 0.18764299154281616,
+          "std": 0.38243547081947327
+        },
+        "palm": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "side": {
+          "mean": 0.9459555149078369,
+          "std": 0.22470754384994507
+        }
+      }
+    },
+    "critic_storage_max_error": 9.5367431640625e-06,
+    "full_chain_training_attempts": 39669,
+    "full_chain_training_successes": 0,
+    "gpu_allocated_mb": 225.9990234375,
+    "gpu_free_mb": 4474.9375
+  }
+}

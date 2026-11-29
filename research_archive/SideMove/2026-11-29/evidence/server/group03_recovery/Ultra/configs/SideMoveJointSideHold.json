@@ -1,0 +1,58 @@
+{
+  "recipe": "sidemove-joint-sidehold-v2",
+  "seed": 20261116,
+  "num_envs": 4096,
+  "horizon": 64,
+  "minibatch": 8192,
+  "epochs": 5,
+  "updates": 5000,
+  "save_every": 50,
+  "eval_every": 100,
+  "actor_lr": 5e-05,
+  "critic_lr": 0.0003,
+  "gamma": 0.995,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "target_kl": 0.025,
+  "bank_path": "assets/reset_banks/SideMoveJointSideHold-v2.pt",
+  "seed_banks": [
+    "outputs/sidemove/joint/inputs/stage1/global-bank.pt",
+    "outputs/sidemove/joint/inputs/stage2/stage2-bank.pt",
+    "outputs/sidemove/joint/inputs/stage3/stage3-bank.pt",
+    "outputs/sidemove/joint/inputs/stage4/stage4-bank.pt"
+  ],
+  "holdout_banks": [
+    "outputs/sidemove/joint/inputs/stage1/global-bank.pt",
+    "outputs/sidemove/joint/inputs/stage2/stage2-bank.pt",
+    "outputs/sidemove/joint/inputs/stage3-holdout/stage3-bank.pt",
+    "outputs/sidemove/joint/inputs/stage4/stage4-bank.pt"
+  ],
+  "probe_checkpoints": [
+    "artifacts/SideMove/Stage1Probe/policy.pt",
+    "artifacts/SideMove/Stage2Probe/policy.pt",
+    "artifacts/SideMove/Stage3Probe/policy.pt",
+    "artifacts/SideMove/Stage4Probe/policy.pt"
+  ],
+  "lhtb_reference": {
+    "repository": "https://github.com/jiamandu/LHTB",
+    "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+    "independent_actor_critic_optimizers": true
+  },
+  "strict_stage4_palms": false,
+  "eval_stochastic": true,
+  "min_free_gpu_gb": 6.0,
+  "initialization": "Retain parent Stage1-3; fresh Stage4 actor/critic with measured Stage3 terminal motor-target bias",
+  "actor_lr_by_stage": [
+    5e-05,
+    5e-05,
+    5e-05,
+    1e-05
+  ],
+  "min_actor_lr_by_stage": [
+    5e-06,
+    5e-06,
+    5e-06,
+    5e-07
+  ],
+  "chain_eval_every": 100
+}

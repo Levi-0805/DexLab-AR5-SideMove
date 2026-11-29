@@ -1,0 +1,115 @@
+{
+  "kind": "full chain without reset",
+  "seed": 20461116,
+  "candidates": 64,
+  "successes": 3,
+  "failures": 1,
+  "success_rate": 0.046875,
+  "object_write_attempts": 0,
+  "strict_stage4_palms": false,
+  "action_mode": "deterministic mean",
+  "holding_valid_samples": 143,
+  "holding_max_gap_samples": 5,
+  "entered": [
+    64,
+    64,
+    48,
+    3
+  ],
+  "stage_completions": [
+    64,
+    48,
+    3,
+    3
+  ],
+  "training_state_restore_max_error": 0.0,
+  "diagnostics": {
+    "0": {
+      "alive_env_steps": 2666,
+      "max_dwell": 15,
+      "mean_stay_steps": 41.65625,
+      "conditions": {}
+    },
+    "1": {
+      "alive_env_steps": 17584,
+      "max_dwell": 15,
+      "mean_stay_steps": 274.75,
+      "conditions": {
+        "left_under": 0.3147747814655304,
+        "right_under": 0.8943357467651367,
+        "long_fingers": 0.3173339366912842,
+        "body_safe": 0.6325637102127075,
+        "arm_table_safe": 1.0,
+        "hand_table_safe": 0.9967584013938904,
+        "opened": 0.8701660633087158,
+        "support_x": 1.0,
+        "left_gap": 0.8576546907424927,
+        "right_lowering": 0.9036624431610107,
+        "roll": 0.8910372853279114,
+        "tilt": 1.0,
+        "edge": 0.977707028388977,
+        "table": 0.9937443137168884,
+        "speed": 0.9981801509857178,
+        "spin": 0.9984645247459412,
+        "x": 1.0,
+        "yaw": 1.0
+      }
+    },
+    "2": {
+      "alive_env_steps": 18475,
+      "max_dwell": 25,
+      "mean_stay_steps": 384.8958435058594,
+      "conditions": {
+        "left_under": 0.999945878982544,
+        "right_under": 0.06922868639230728,
+        "long_fingers": 0.13418132066726685,
+        "body_safe": 0.9924221634864807,
+        "arm_table_safe": 1.0,
+        "hand_table_safe": 1.0,
+        "under_sum": 0.8081190586090088,
+        "left_side": 0.9972395300865173,
+        "right_side": 1.0,
+        "clearance": 0.6193234324455261,
+        "table": 0.8725845813751221,
+        "xy": 1.0,
+        "height": 1.0,
+        "tilt": 1.0,
+        "yaw": 1.0,
+        "speed": 0.999783456325531,
+        "spin": 1.0
+      }
+    },
+    "3": {
+      "alive_env_steps": 450,
+      "max_dwell": 150,
+      "mean_stay_steps": 150.0,
+      "conditions": {
+        "left_under": 1.0,
+        "right_under": 1.0,
+        "long_fingers": 1.0,
+        "body_safe": 1.0,
+        "arm_table_safe": 1.0,
+        "hand_table_safe": 1.0,
+        "under_sum": 1.0,
+        "left_side": 1.0,
+        "right_side": 1.0,
+        "clearance": 1.0,
+        "table": 1.0,
+        "xy": 1.0,
+        "height": 1.0,
+        "tilt": 1.0,
+        "yaw": 1.0,
+        "speed": 1.0,
+        "spin": 1.0
+      }
+    }
+  },
+  "solution_type": "Searched robot-only motion reference; not a trained PPO policy",
+  "parameters": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-qualified-lift-search-v1/best.pt",
+  "opener": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-insert-cem-v1/best.pt",
+  "insertion": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-clearance-reorient-insert-cem-v5/best.pt",
+  "profile": "torque",
+  "carrier": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-joint-carrier-insert-cem-v7/best.pt",
+  "development_only": true,
+  "development_pool": "original64holdout now exploratory"
+}

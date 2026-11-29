@@ -1,0 +1,10 @@
+{
+  "purpose": "Development trajectory search to find physically viable branch-compatible grasp, before any PPO deployment",
+  "training_inputs": "8 real Insert endpoints from frozen native checkpoint2800 policy bank; these are development states",
+  "original_physical_success_criteria": "unchanged Lift25 continuous ticks followed by original3s Hold, no object writes after reset",
+  "reference_development_full_chain_seed": 20461116,
+  "reserve_confirmation": "complement of original holdout Push states used by seed20461116, to be frozen before confirmed-policy testing",
+  "deployment_gate": "Both native and torque need individually validated original full-chain improvement; aim >=80% deterministic full chain and repeat evidence, no unrelated server jobs touched",
+  "source_changes_are_not_pure_PPO_parameters": true,
+  "server_training_modified_by_research": false
+}

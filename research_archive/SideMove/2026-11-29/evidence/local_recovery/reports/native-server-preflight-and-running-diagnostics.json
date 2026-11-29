@@ -1,0 +1,2024 @@
+{
+  "kind": "Native diagnostic export; read-only to training",
+  "time": "2026-11-27 23:32:05",
+  "native_current": {
+    "update": 30,
+    "global_iteration": 3353,
+    "global_samples": 877658112,
+    "gpu_free_gb": 17.7039794921875,
+    "seconds": 482.10744762420654,
+    "update_seconds": 24.365950345993042,
+    "ended": {
+      "0": {
+        "episodes": 92,
+        "successes": 92
+      },
+      "1": {
+        "episodes": 183,
+        "successes": 175
+      },
+      "2": {
+        "episodes": 660,
+        "successes": 568
+      },
+      "3": {
+        "episodes": 802,
+        "successes": 737
+      }
+    },
+    "stats": {
+      "2": {
+        "samples": 98967,
+        "total_samples": 2873546,
+        "probe_equivalent_updates": 21.923416137695312,
+        "actor_steps": 39,
+        "critic_steps": 39,
+        "actor_lr": 3e-06,
+        "entropy_coef": 0.0009561531677246093,
+        "actor_early_stopped": false,
+        "kl_max": 0.013267053291201591,
+        "kl_mean": 0.009390136298651878,
+        "actor_rollbacks": 0,
+        "accepted_post_kl_max": 0.013209240511059761,
+        "policy_loss": -0.003633851269021248,
+        "value_loss": 0.01621808543896828,
+        "value_mean": 17.974613189697266,
+        "value_scale": 11.917623519897461,
+        "reward_rms": 1.5620079040527344,
+        "noise_ceiling_factor": 1.9883075113932291
+      },
+      "3": {
+        "samples": 143426,
+        "total_samples": 3098019,
+        "probe_equivalent_updates": 23.636009216308594,
+        "actor_steps": 1,
+        "critic_steps": 54,
+        "actor_lr": 1.5e-06,
+        "entropy_coef": 0.0009527279815673828,
+        "actor_early_stopped": true,
+        "kl_max": 0.020955650135874748,
+        "kl_mean": 0.019641070454208938,
+        "actor_rollbacks": 0,
+        "accepted_post_kl_max": 0.02069757506251335,
+        "policy_loss": -0.00012427016540809914,
+        "value_loss": 0.010958405590995594,
+        "value_mean": 24.871559143066406,
+        "value_scale": 10.261956214904785,
+        "reward_rms": 1.6742125749588013,
+        "noise_ceiling_factor": 1.9873941284179688
+      }
+    },
+    "full_chain_training_attempts": 1577,
+    "full_chain_training_successes": 1062,
+    "phase": "training",
+    "pid": 897854,
+    "gpu_uuid": "GPU-61002028-9ebf-e06f-6d6e-53737c0bb0ae",
+    "output": "/home/shizhanxu/sidemove-lift-recovery-20261127/native-v1/outputs/ultra-native-pd-lift-recovery-v1",
+    "global_target": 6000,
+    "validated_initial_policy_sha256": "e0122c4c93fa56821332c94e6a33ee31f1c9e9e7be182f3375912a0033b4bc59"
+  },
+  "torque_original_status": {
+    "iteration": 1799,
+    "samples": 173735936,
+    "seconds": 139.4366316795349,
+    "elapsed": 45841.23193907738,
+    "critic_storage_max_error": 7.62939453125e-06,
+    "full_chain_training_attempts": 24811,
+    "full_chain_training_successes": 0,
+    "gpu_allocated_mb": 705.275390625,
+    "gpu_free_mb": 6655.375
+  },
+  "persistent_failures": {
+    "1": {
+      "entered": 256,
+      "completed": 247,
+      "sole_condition_failed_env_steps": {
+        "left_under": 105,
+        "right_under": 11,
+        "long_fingers": 0,
+        "body_safe": 7,
+        "arm_table_safe": 0,
+        "hand_table_safe": 0,
+        "opened": 0,
+        "support_x": 0,
+        "left_gap": 0,
+        "right_lowering": 0,
+        "roll": 0,
+        "tilt": 0,
+        "edge": 0,
+        "table": 0,
+        "speed": 21,
+        "spin": 0,
+        "x": 0,
+        "yaw": 0
+      },
+      "unfinished_episodes": [
+        {
+          "case": 2,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 53,
+              "failure_fraction": 0.1325,
+              "longest_failure_streak": 14
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 22,
+              "failure_fraction": 0.055,
+              "longest_failure_streak": 12
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 12,
+              "failure_fraction": 0.03,
+              "longest_failure_streak": 9
+            }
+          ]
+        },
+        {
+          "case": 34,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 19,
+              "failure_fraction": 0.0475,
+              "longest_failure_streak": 9
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 18,
+              "failure_fraction": 0.045,
+              "longest_failure_streak": 15
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 11,
+              "failure_fraction": 0.0275,
+              "longest_failure_streak": 10
+            }
+          ]
+        },
+        {
+          "case": 40,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 20,
+              "failure_fraction": 0.05,
+              "longest_failure_streak": 12
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 20,
+              "failure_fraction": 0.05,
+              "longest_failure_streak": 8
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 11,
+              "failure_fraction": 0.0275,
+              "longest_failure_streak": 9
+            }
+          ]
+        },
+        {
+          "case": 48,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 19,
+              "failure_fraction": 0.0475,
+              "longest_failure_streak": 11
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 12,
+              "failure_fraction": 0.03,
+              "longest_failure_streak": 11
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 9,
+              "failure_fraction": 0.0225,
+              "longest_failure_streak": 5
+            }
+          ]
+        },
+        {
+          "case": 54,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 18,
+              "failure_fraction": 0.045,
+              "longest_failure_streak": 9
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 15,
+              "failure_fraction": 0.0375,
+              "longest_failure_streak": 9
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 11,
+              "failure_fraction": 0.0275,
+              "longest_failure_streak": 11
+            }
+          ]
+        },
+        {
+          "case": 55,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 17,
+              "failure_fraction": 0.0425,
+              "longest_failure_streak": 10
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 14,
+              "failure_fraction": 0.035,
+              "longest_failure_streak": 9
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 11,
+              "failure_fraction": 0.0275,
+              "longest_failure_streak": 6
+            }
+          ]
+        },
+        {
+          "case": 56,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 22,
+              "failure_fraction": 0.055,
+              "longest_failure_streak": 22
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 10,
+              "failure_fraction": 0.025,
+              "longest_failure_streak": 10
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 8,
+              "failure_fraction": 0.02,
+              "longest_failure_streak": 3
+            }
+          ]
+        },
+        {
+          "case": 120,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 109,
+              "failure_fraction": 0.2725,
+              "longest_failure_streak": 19
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 17,
+              "failure_fraction": 0.0425,
+              "longest_failure_streak": 10
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 11,
+              "failure_fraction": 0.0275,
+              "longest_failure_streak": 7
+            }
+          ]
+        },
+        {
+          "case": 221,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 400,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 400
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 55,
+              "failure_fraction": 0.1375,
+              "longest_failure_streak": 6
+            },
+            {
+              "predicate": "speed",
+              "failed_steps": 26,
+              "failure_fraction": 0.065,
+              "longest_failure_streak": 11
+            },
+            {
+              "predicate": "spin",
+              "failed_steps": 11,
+              "failure_fraction": 0.0275,
+              "longest_failure_streak": 5
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "entered": 247,
+      "completed": 226,
+      "sole_condition_failed_env_steps": {
+        "left_under": 15,
+        "right_under": 0,
+        "long_fingers": 0,
+        "body_safe": 1806,
+        "arm_table_safe": 0,
+        "hand_table_safe": 0,
+        "under_sum": 54,
+        "left_side": 54,
+        "right_side": 3,
+        "clearance": 13574,
+        "table": 0,
+        "xy": 0,
+        "height": 0,
+        "tilt": 0,
+        "yaw": 0,
+        "speed": 21,
+        "spin": 1
+      },
+      "unfinished_episodes": [
+        {
+          "case": 12,
+          "duration_steps": 90,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "clearance",
+              "failed_steps": 90,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 90
+            },
+            {
+              "predicate": "left_side",
+              "failed_steps": 88,
+              "failure_fraction": 0.9777777777777777,
+              "longest_failure_streak": 88
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 87,
+              "failure_fraction": 0.9666666666666667,
+              "longest_failure_streak": 87
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 87,
+              "failure_fraction": 0.9666666666666667,
+              "longest_failure_streak": 87
+            },
+            {
+              "predicate": "table",
+              "failed_steps": 73,
+              "failure_fraction": 0.8111111111111111,
+              "longest_failure_streak": 61
+            }
+          ]
+        },
+        {
+          "case": 15,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 396,
+              "failure_fraction": 0.99,
+              "longest_failure_streak": 396
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 396,
+              "failure_fraction": 0.99,
+              "longest_failure_streak": 396
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 269,
+              "failure_fraction": 0.6725,
+              "longest_failure_streak": 231
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 154,
+              "failure_fraction": 0.385,
+              "longest_failure_streak": 154
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 152,
+              "failure_fraction": 0.38,
+              "longest_failure_streak": 138
+            }
+          ]
+        },
+        {
+          "case": 28,
+          "duration_steps": 184,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "clearance",
+              "failed_steps": 184,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 184
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 183,
+              "failure_fraction": 0.9945652173913043,
+              "longest_failure_streak": 178
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 181,
+              "failure_fraction": 0.9836956521739131,
+              "longest_failure_streak": 181
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 181,
+              "failure_fraction": 0.9836956521739131,
+              "longest_failure_streak": 181
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 125,
+              "failure_fraction": 0.6793478260869565,
+              "longest_failure_streak": 97
+            }
+          ]
+        },
+        {
+          "case": 29,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 394,
+              "failure_fraction": 0.985,
+              "longest_failure_streak": 394
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 394,
+              "failure_fraction": 0.985,
+              "longest_failure_streak": 394
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 326,
+              "failure_fraction": 0.815,
+              "longest_failure_streak": 324
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 131,
+              "failure_fraction": 0.3275,
+              "longest_failure_streak": 131
+            },
+            {
+              "predicate": "left_side",
+              "failed_steps": 53,
+              "failure_fraction": 0.1325,
+              "longest_failure_streak": 53
+            }
+          ]
+        },
+        {
+          "case": 37,
+          "duration_steps": 48,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "clearance",
+              "failed_steps": 48,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 48
+            },
+            {
+              "predicate": "table",
+              "failed_steps": 47,
+              "failure_fraction": 0.9791666666666666,
+              "longest_failure_streak": 25
+            },
+            {
+              "predicate": "left_side",
+              "failed_steps": 15,
+              "failure_fraction": 0.3125,
+              "longest_failure_streak": 15
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 4,
+              "failure_fraction": 0.08333333333333333,
+              "longest_failure_streak": 4
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 3,
+              "failure_fraction": 0.0625,
+              "longest_failure_streak": 3
+            }
+          ]
+        },
+        {
+          "case": 44,
+          "duration_steps": 153,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "under_sum",
+              "failed_steps": 153,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 153
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 153,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 153
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 149,
+              "failure_fraction": 0.9738562091503268,
+              "longest_failure_streak": 149
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 149,
+              "failure_fraction": 0.9738562091503268,
+              "longest_failure_streak": 149
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 101,
+              "failure_fraction": 0.6601307189542484,
+              "longest_failure_streak": 98
+            }
+          ]
+        },
+        {
+          "case": 61,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 396,
+              "failure_fraction": 0.99,
+              "longest_failure_streak": 396
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 378,
+              "failure_fraction": 0.945,
+              "longest_failure_streak": 256
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 170,
+              "failure_fraction": 0.425,
+              "longest_failure_streak": 159
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 125,
+              "failure_fraction": 0.3125,
+              "longest_failure_streak": 125
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 53,
+              "failure_fraction": 0.1325,
+              "longest_failure_streak": 53
+            }
+          ]
+        },
+        {
+          "case": 78,
+          "duration_steps": 191,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "under_sum",
+              "failed_steps": 191,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 191
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 191,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 191
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 188,
+              "failure_fraction": 0.9842931937172775,
+              "longest_failure_streak": 188
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 188,
+              "failure_fraction": 0.9842931937172775,
+              "longest_failure_streak": 188
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 177,
+              "failure_fraction": 0.9267015706806283,
+              "longest_failure_streak": 177
+            }
+          ]
+        },
+        {
+          "case": 91,
+          "duration_steps": 186,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 183,
+              "failure_fraction": 0.9838709677419355,
+              "longest_failure_streak": 183
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 183,
+              "failure_fraction": 0.9838709677419355,
+              "longest_failure_streak": 183
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 179,
+              "failure_fraction": 0.9623655913978495,
+              "longest_failure_streak": 152
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 178,
+              "failure_fraction": 0.956989247311828,
+              "longest_failure_streak": 172
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 110,
+              "failure_fraction": 0.5913978494623656,
+              "longest_failure_streak": 110
+            }
+          ]
+        },
+        {
+          "case": 115,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 248,
+              "failure_fraction": 0.62,
+              "longest_failure_streak": 193
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 131,
+              "failure_fraction": 0.3275,
+              "longest_failure_streak": 131
+            },
+            {
+              "predicate": "right_side",
+              "failed_steps": 72,
+              "failure_fraction": 0.18,
+              "longest_failure_streak": 46
+            }
+          ]
+        },
+        {
+          "case": 116,
+          "duration_steps": 248,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "clearance",
+              "failed_steps": 248,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 248
+            },
+            {
+              "predicate": "table",
+              "failed_steps": 248,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 248
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 246,
+              "failure_fraction": 0.9919354838709677,
+              "longest_failure_streak": 202
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 245,
+              "failure_fraction": 0.9879032258064516,
+              "longest_failure_streak": 245
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 245,
+              "failure_fraction": 0.9879032258064516,
+              "longest_failure_streak": 245
+            }
+          ]
+        },
+        {
+          "case": 127,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 168,
+              "failure_fraction": 0.42,
+              "longest_failure_streak": 127
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 146,
+              "failure_fraction": 0.365,
+              "longest_failure_streak": 146
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 82,
+              "failure_fraction": 0.205,
+              "longest_failure_streak": 82
+            }
+          ]
+        },
+        {
+          "case": 134,
+          "duration_steps": 32,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "clearance",
+              "failed_steps": 32,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 32
+            },
+            {
+              "predicate": "table",
+              "failed_steps": 32,
+              "failure_fraction": 1.0,
+              "longest_failure_streak": 32
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 12,
+              "failure_fraction": 0.375,
+              "longest_failure_streak": 6
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 10,
+              "failure_fraction": 0.3125,
+              "longest_failure_streak": 10
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 5,
+              "failure_fraction": 0.15625,
+              "longest_failure_streak": 5
+            }
+          ]
+        },
+        {
+          "case": 172,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 376,
+              "failure_fraction": 0.94,
+              "longest_failure_streak": 239
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 304,
+              "failure_fraction": 0.76,
+              "longest_failure_streak": 240
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 130,
+              "failure_fraction": 0.325,
+              "longest_failure_streak": 130
+            },
+            {
+              "predicate": "left_side",
+              "failed_steps": 49,
+              "failure_fraction": 0.1225,
+              "longest_failure_streak": 49
+            }
+          ]
+        },
+        {
+          "case": 187,
+          "duration_steps": 400,
+          "max_dwell": 15,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 296,
+              "failure_fraction": 0.74,
+              "longest_failure_streak": 232
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 127,
+              "failure_fraction": 0.3175,
+              "longest_failure_streak": 127
+            },
+            {
+              "predicate": "left_side",
+              "failed_steps": 58,
+              "failure_fraction": 0.145,
+              "longest_failure_streak": 58
+            },
+            {
+              "predicate": "table",
+              "failed_steps": 55,
+              "failure_fraction": 0.1375,
+              "longest_failure_streak": 55
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 11,
+              "failure_fraction": 0.0275,
+              "longest_failure_streak": 11
+            }
+          ]
+        },
+        {
+          "case": 190,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 397,
+              "failure_fraction": 0.9925,
+              "longest_failure_streak": 397
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 397,
+              "failure_fraction": 0.9925,
+              "longest_failure_streak": 397
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 232,
+              "failure_fraction": 0.58,
+              "longest_failure_streak": 175
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 189,
+              "failure_fraction": 0.4725,
+              "longest_failure_streak": 140
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 69,
+              "failure_fraction": 0.1725,
+              "longest_failure_streak": 41
+            }
+          ]
+        },
+        {
+          "case": 192,
+          "duration_steps": 400,
+          "max_dwell": 1,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 325,
+              "failure_fraction": 0.8125,
+              "longest_failure_streak": 325
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 125,
+              "failure_fraction": 0.3125,
+              "longest_failure_streak": 125
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 46,
+              "failure_fraction": 0.115,
+              "longest_failure_streak": 46
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 46,
+              "failure_fraction": 0.115,
+              "longest_failure_streak": 46
+            },
+            {
+              "predicate": "table",
+              "failed_steps": 23,
+              "failure_fraction": 0.0575,
+              "longest_failure_streak": 23
+            }
+          ]
+        },
+        {
+          "case": 200,
+          "duration_steps": 400,
+          "max_dwell": 23,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 243,
+              "failure_fraction": 0.6075,
+              "longest_failure_streak": 83
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 130,
+              "failure_fraction": 0.325,
+              "longest_failure_streak": 130
+            },
+            {
+              "predicate": "table",
+              "failed_steps": 25,
+              "failure_fraction": 0.0625,
+              "longest_failure_streak": 17
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 16,
+              "failure_fraction": 0.04,
+              "longest_failure_streak": 16
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 15,
+              "failure_fraction": 0.0375,
+              "longest_failure_streak": 15
+            }
+          ]
+        },
+        {
+          "case": 216,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 373,
+              "failure_fraction": 0.9325,
+              "longest_failure_streak": 371
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 138,
+              "failure_fraction": 0.345,
+              "longest_failure_streak": 138
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 88,
+              "failure_fraction": 0.22,
+              "longest_failure_streak": 88
+            }
+          ]
+        },
+        {
+          "case": 237,
+          "duration_steps": 400,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "right_under",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 395,
+              "failure_fraction": 0.9875,
+              "longest_failure_streak": 395
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 384,
+              "failure_fraction": 0.96,
+              "longest_failure_streak": 327
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 127,
+              "failure_fraction": 0.3175,
+              "longest_failure_streak": 127
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 88,
+              "failure_fraction": 0.22,
+              "longest_failure_streak": 88
+            }
+          ]
+        },
+        {
+          "case": 255,
+          "duration_steps": 222,
+          "max_dwell": 0,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 217,
+              "failure_fraction": 0.9774774774774775,
+              "longest_failure_streak": 217
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 217,
+              "failure_fraction": 0.9774774774774775,
+              "longest_failure_streak": 217
+            },
+            {
+              "predicate": "left_side",
+              "failed_steps": 209,
+              "failure_fraction": 0.9414414414414415,
+              "longest_failure_streak": 209
+            },
+            {
+              "predicate": "clearance",
+              "failed_steps": 135,
+              "failure_fraction": 0.6081081081081081,
+              "longest_failure_streak": 135
+            },
+            {
+              "predicate": "table",
+              "failed_steps": 57,
+              "failure_fraction": 0.25675675675675674,
+              "longest_failure_streak": 57
+            }
+          ]
+        }
+      ]
+    },
+    "3": {
+      "entered": 226,
+      "completed": 209,
+      "sole_condition_failed_env_steps": {
+        "left_under": 51,
+        "right_under": 0,
+        "long_fingers": 0,
+        "body_safe": 4073,
+        "arm_table_safe": 0,
+        "hand_table_safe": 0,
+        "under_sum": 1,
+        "left_side": 1,
+        "right_side": 26,
+        "clearance": 0,
+        "table": 0,
+        "xy": 0,
+        "height": 0,
+        "tilt": 0,
+        "yaw": 0,
+        "speed": 0,
+        "spin": 2
+      },
+      "unfinished_episodes": [
+        {
+          "case": 10,
+          "duration_steps": 400,
+          "max_dwell": 116,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 181,
+              "failure_fraction": 0.4525,
+              "longest_failure_streak": 18
+            },
+            {
+              "predicate": "right_side",
+              "failed_steps": 2,
+              "failure_fraction": 0.005,
+              "longest_failure_streak": 1
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 13,
+          "duration_steps": 400,
+          "max_dwell": 102,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 245,
+              "failure_fraction": 0.6125,
+              "longest_failure_streak": 244
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 244,
+              "failure_fraction": 0.61,
+              "longest_failure_streak": 244
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 19,
+              "failure_fraction": 0.0475,
+              "longest_failure_streak": 2
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "body_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 17,
+          "duration_steps": 400,
+          "max_dwell": 29,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 375,
+              "failure_fraction": 0.9375,
+              "longest_failure_streak": 356
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 354,
+              "failure_fraction": 0.885,
+              "longest_failure_streak": 354
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 26,
+              "failure_fraction": 0.065,
+              "longest_failure_streak": 2
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "body_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 26,
+          "duration_steps": 400,
+          "max_dwell": 76,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 322,
+              "failure_fraction": 0.805,
+              "longest_failure_streak": 321
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 39,
+          "duration_steps": 400,
+          "max_dwell": 112,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 266,
+              "failure_fraction": 0.665,
+              "longest_failure_streak": 199
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 52,
+          "duration_steps": 400,
+          "max_dwell": 26,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 380,
+              "failure_fraction": 0.95,
+              "longest_failure_streak": 379
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 377,
+              "failure_fraction": 0.9425,
+              "longest_failure_streak": 375
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 151,
+              "failure_fraction": 0.3775,
+              "longest_failure_streak": 13
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "body_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 57,
+          "duration_steps": 400,
+          "max_dwell": 62,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 300,
+              "failure_fraction": 0.75,
+              "longest_failure_streak": 171
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 69,
+          "duration_steps": 400,
+          "max_dwell": 92,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 246,
+              "failure_fraction": 0.615,
+              "longest_failure_streak": 71
+            },
+            {
+              "predicate": "right_side",
+              "failed_steps": 3,
+              "failure_fraction": 0.0075,
+              "longest_failure_streak": 1
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 95,
+          "duration_steps": 400,
+          "max_dwell": 93,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 91,
+              "failure_fraction": 0.2275,
+              "longest_failure_streak": 9
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 109,
+          "duration_steps": 400,
+          "max_dwell": 25,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 353,
+              "failure_fraction": 0.8825,
+              "longest_failure_streak": 149
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 110,
+          "duration_steps": 400,
+          "max_dwell": 3,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 378,
+              "failure_fraction": 0.945,
+              "longest_failure_streak": 66
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 122,
+          "duration_steps": 400,
+          "max_dwell": 114,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 280,
+              "failure_fraction": 0.7,
+              "longest_failure_streak": 111
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 141,
+          "duration_steps": 400,
+          "max_dwell": 100,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 295,
+              "failure_fraction": 0.7375,
+              "longest_failure_streak": 188
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 161,
+          "duration_steps": 400,
+          "max_dwell": 45,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 284,
+              "failure_fraction": 0.71,
+              "longest_failure_streak": 26
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 1,
+              "failure_fraction": 0.0025,
+              "longest_failure_streak": 1
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 164,
+          "duration_steps": 400,
+          "max_dwell": 85,
+          "worst_conditions": [
+            {
+              "predicate": "body_safe",
+              "failed_steps": 211,
+              "failure_fraction": 0.5275,
+              "longest_failure_streak": 187
+            },
+            {
+              "predicate": "left_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 178,
+          "duration_steps": 400,
+          "max_dwell": 97,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 248,
+              "failure_fraction": 0.62,
+              "longest_failure_streak": 232
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 239,
+              "failure_fraction": 0.5975,
+              "longest_failure_streak": 231
+            },
+            {
+              "predicate": "under_sum",
+              "failed_steps": 19,
+              "failure_fraction": 0.0475,
+              "longest_failure_streak": 2
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "body_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        },
+        {
+          "case": 203,
+          "duration_steps": 400,
+          "max_dwell": 78,
+          "worst_conditions": [
+            {
+              "predicate": "left_under",
+              "failed_steps": 329,
+              "failure_fraction": 0.8225,
+              "longest_failure_streak": 327
+            },
+            {
+              "predicate": "long_fingers",
+              "failed_steps": 328,
+              "failure_fraction": 0.82,
+              "longest_failure_streak": 327
+            },
+            {
+              "predicate": "right_under",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "body_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            },
+            {
+              "predicate": "arm_table_safe",
+              "failed_steps": 0,
+              "failure_fraction": 0.0,
+              "longest_failure_streak": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "server_preflight": {
+    "server_passed": true,
+    "conditional_Lift_rate": 0.9149797570850202,
+    "report": {
+      "kind": "full chain without reset",
+      "seed": 20461116,
+      "candidates": 256,
+      "successes": 209,
+      "failures": 9,
+      "success_rate": 0.81640625,
+      "object_write_attempts": 0,
+      "strict_stage4_palms": false,
+      "action_mode": "deterministic mean",
+      "holding_valid_samples": 143,
+      "holding_max_gap_samples": 5,
+      "entered": [
+        256,
+        256,
+        247,
+        226
+      ],
+      "stage_completions": [
+        256,
+        247,
+        226,
+        209
+      ],
+      "training_state_restore_max_error": 0.0,
+      "diagnostics": {
+        "0": {
+          "alive_env_steps": 13393,
+          "max_dwell": 15,
+          "mean_stay_steps": 52.31640625,
+          "conditions": {}
+        },
+        "1": {
+          "alive_env_steps": 17337,
+          "max_dwell": 15,
+          "mean_stay_steps": 67.72265625,
+          "conditions": {
+            "left_under": 0.2178000807762146,
+            "right_under": 0.704735517501831,
+            "long_fingers": 0.22460633516311646,
+            "body_safe": 0.9597392678260803,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 1.0,
+            "opened": 0.8935225605964661,
+            "support_x": 1.0,
+            "left_gap": 0.8874661326408386,
+            "right_lowering": 0.9447424411773682,
+            "roll": 0.9247274994850159,
+            "tilt": 1.0,
+            "edge": 1.0,
+            "table": 0.9976928234100342,
+            "speed": 0.7534175515174866,
+            "spin": 0.8428794145584106,
+            "x": 1.0,
+            "yaw": 1.0
+          }
+        },
+        "2": {
+          "alive_env_steps": 41960,
+          "max_dwell": 25,
+          "mean_stay_steps": 169.8785400390625,
+          "conditions": {
+            "left_under": 0.8304814100265503,
+            "right_under": 0.87993323802948,
+            "long_fingers": 0.7587464451789856,
+            "body_safe": 0.8878217339515686,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 0.9973546266555786,
+            "under_sum": 0.8177549839019775,
+            "left_side": 0.8755242824554443,
+            "right_side": 0.987869381904602,
+            "clearance": 0.26418018341064453,
+            "table": 0.7980695962905884,
+            "xy": 1.0,
+            "height": 1.0,
+            "tilt": 0.9919208884239197,
+            "yaw": 1.0,
+            "speed": 0.9834365844726562,
+            "spin": 0.9984270334243774
+          }
+        },
+        "3": {
+          "alive_env_steps": 39522,
+          "max_dwell": 150,
+          "mean_stay_steps": 174.8760986328125,
+          "conditions": {
+            "left_under": 0.9595668315887451,
+            "right_under": 0.9990385174751282,
+            "long_fingers": 0.9599969387054443,
+            "body_safe": 0.896867573261261,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 1.0,
+            "under_sum": 0.993598461151123,
+            "left_side": 0.9999746680259705,
+            "right_side": 0.9991143941879272,
+            "clearance": 1.0,
+            "table": 1.0,
+            "xy": 1.0,
+            "height": 1.0,
+            "tilt": 1.0,
+            "yaw": 1.0,
+            "speed": 0.9998481869697571,
+            "spin": 0.9999493956565857
+          }
+        }
+      }
+    },
+    "root": "/home/shizhanxu/sidemove-lift-recovery-20261127/native-v1",
+    "pid": 894659,
+    "ended": "2026-11-27 23:19:35",
+    "old_training_modified": false,
+    "policy_sha256": "e0122c4c93fa56821332c94e6a33ee31f1c9e9e7be182f3375912a0033b4bc59"
+  }
+}

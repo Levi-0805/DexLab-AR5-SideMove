@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/shizhanxu/sidemove-robust-v4-20261128/Ultra/scripts/side_move/robust_v4/train.py", line 148, in <module>
+    obs, batch, terms, info, error = runner.collect(env, model, ppo, obs, 64)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shizhanxu/sidemove-robust-v4-20261128/Ultra/ar5/tasks/side_move/joint/runner.py", line 91, in collect
+    next_obs,reward,boundary,info=env.step(action,with_noise_factor=True)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shizhanxu/sidemove-robust-v4-20261128/Ultra/ar5/tasks/side_move/joint/env.py", line 247, in step
+    self.reset(ids=resets)
+  File "/home/shizhanxu/sidemove-robust-v4-20261128/Ultra/ar5/tasks/side_move/robust/curriculum.py", line 18, in <lambda>
+    env.reset=types.MethodType(lambda _,*a,**kw:self.reset(*a,**kw),env)
+                                                ^^^^^^^^^^^^^^^^^^^
+  File "/home/shizhanxu/sidemove-robust-v4-20261128/Ultra/ar5/tasks/side_move/robust/curriculum.py", line 42, in reset
+    target=chosen[(destination==stage).to(e.device)]
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'bool' object has no attribute 'to'

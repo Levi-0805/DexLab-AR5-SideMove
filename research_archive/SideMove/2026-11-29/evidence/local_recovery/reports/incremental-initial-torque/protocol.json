@@ -1,0 +1,127 @@
+{
+  "parent_iteration": 1700,
+  "parent_checkpoint_sha256": "37c8addc934a0fb9017c86f60d5f301fcaf1294180d18119a722df46c58be456",
+  "profile": "torque",
+  "config": {
+    "recipe": "sidemove-lab-torque-v1",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 2048,
+    "epochs": 3,
+    "updates": 3000,
+    "save_every": 10,
+    "eval_every": 100,
+    "actor_lr": 1e-05,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.025,
+    "bank_path": "assets/reset_banks/SideMoveLabTorque-v1.pt",
+    "lhtb_reference": {
+      "repository": "https://github.com/jiamandu/LHTB",
+      "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+      "independent_actor_critic_optimizers": true
+    },
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 0.75,
+    "initialization": "Four random actor/critic pairs; freshly qualified new-model physical resets; no teacher weights",
+    "actor_lr_by_stage": [
+      1e-05,
+      1e-05,
+      1e-05,
+      1e-05
+    ],
+    "min_actor_lr_by_stage": [
+      2e-06,
+      2e-06,
+      2e-06,
+      2e-06
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.0,
+    "push_starts_path": null,
+    "stop_chain_rate": null,
+    "robot_profile": "dexgym-lab",
+    "migration_notes": "PPO Ultra optimization and four skills retained. Start with new-model qualified resets; legacy Push intermediate-state curriculum is disabled until recollected on this model. Single RTX 4060 uses inline evaluation; runtime is not the 4070 Ti SUPER baseline."
+  },
+  "seed": 20261127,
+  "bank_sha256": "22d674782ee26e7f4a6315669e0a0599d55f52e85675ff9acf810d663d8d1a53",
+  "fresh_stages": [
+    1,
+    2,
+    3
+  ],
+  "retained_stages": [
+    0
+  ],
+  "stage_indices_zero_based": true,
+  "priors": [
+    {
+      "stage": 1,
+      "features": [
+        111,
+        112,
+        113,
+        114,
+        115,
+        142,
+        153
+      ],
+      "initial_std": 0.1,
+      "learnable_prior": true
+    },
+    {
+      "stage": 2,
+      "features": [
+        111,
+        112,
+        114,
+        115,
+        150,
+        152,
+        153,
+        154,
+        155,
+        159,
+        160
+      ],
+      "initial_std": 0.1,
+      "learnable_prior": true
+    },
+    {
+      "stage": 3,
+      "features": [
+        111,
+        112,
+        114,
+        115,
+        120,
+        121,
+        122,
+        152,
+        153,
+        154,
+        155,
+        159,
+        160
+      ],
+      "initial_std": 0.01,
+      "learnable_prior": true
+    }
+  ],
+  "action_mapping": "New stages: bounded Cartesian velocity and hand joint rates, integrated from measured motor target; old stages retain absolute joint actions",
+  "physical_gates_unchanged": true,
+  "physics_unchanged": true,
+  "original_initial_states_unchanged": true,
+  "actual_predecessor_replay_fraction": 0.5,
+  "actual_predecessor_states": 256,
+  "research_source_sha256": {
+    "train_incremental_recovery.py": "b996a9cb51fe3dc4b9fb6a247328708080802f7b11e803afa4e16aa5d74a0156",
+    "recovery_interventions.py": "6d73d9938d54d0686368d04814e0e3ce93430034af2c1879076e2f0c1942441d",
+    "cartesian_increment.py": "87ca49166873223b9223ef27fe3a5bc3e7981f5d23f751088a001052166f9cbd"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "iteration": 500,
+  "samples": 32768000,
+  "window_updates": 500,
+  "rollout_optimizer_seconds": 26342.643234968185,
+  "mean_update_seconds": 52.68528646993637,
+  "gpu_free_mb_min": 3555.25,
+  "valid": true,
+  "validity_issues": [],
+  "stages": [
+    {
+      "name": "推箱与承接",
+      "deterministic": {
+        "successes": 0,
+        "candidates": 64,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.05662405979280534
+        ]
+      },
+      "noisy": {
+        "successes": 0,
+        "candidates": 64,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.05662405979280534
+        ]
+      },
+      "training_rolling_success": 0.0,
+      "training_rolling_episodes": 10068,
+      "reward_mean_window_mean": 0.04951919472403824,
+      "actor_lr_window_mean": 4.99500000000004e-05,
+      "kl_mean_window_mean": 0.017011795242359486,
+      "rollout_fraction_window_mean": 0.39952117919921876,
+      "actor_rollbacks_window": 1,
+      "actor_early_stop_updates_window": 135
+    },
+    {
+      "name": "开手与插入",
+      "deterministic": {
+        "successes": 64,
+        "candidates": 64,
+        "rate": 1.0,
+        "wilson95": [
+          0.9433759402071946,
+          1.0
+        ]
+      },
+      "noisy": {
+        "successes": 57,
+        "candidates": 64,
+        "rate": 0.890625,
+        "wilson95": [
+          0.7910135867310387,
+          0.945998866555832
+        ]
+      },
+      "training_rolling_success": 0.29008403361344537,
+      "training_rolling_episodes": 5950,
+      "reward_mean_window_mean": 0.10341941596136894,
+      "actor_lr_window_mean": 5.00000000000004e-05,
+      "kl_mean_window_mean": 0.018309446568449878,
+      "rollout_fraction_window_mean": 0.20442117309570312,
+      "actor_rollbacks_window": 0,
+      "actor_early_stop_updates_window": 320
+    },
+    {
+      "name": "抬升",
+      "deterministic": {
+        "successes": 0,
+        "candidates": 64,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.05662405979280534
+        ]
+      },
+      "noisy": {
+        "successes": 0,
+        "candidates": 64,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.05662405979280534
+        ]
+      },
+      "training_rolling_success": 0.0,
+      "training_rolling_episodes": 11914,
+      "reward_mean_window_mean": 0.05666157074132934,
+      "actor_lr_window_mean": 5.00000000000004e-05,
+      "kl_mean_window_mean": 0.01728036281021609,
+      "rollout_fraction_window_mean": 0.296434814453125,
+      "actor_rollbacks_window": 0,
+      "actor_early_stop_updates_window": 221
+    },
+    {
+      "name": "保持",
+      "deterministic": {
+        "successes": 58,
+        "candidates": 64,
+        "rate": 0.90625,
+        "wilson95": [
+          0.810171204003544,
+          0.9563217474148016
+        ]
+      },
+      "noisy": {
+        "successes": 56,
+        "candidates": 64,
+        "rate": 0.875,
+        "wilson95": [
+          0.7722543817887005,
+          0.9352775733666955
+        ]
+      },
+      "training_rolling_success": 0.3130686517783292,
+      "training_rolling_episodes": 4836,
+      "reward_mean_window_mean": 0.08405069532850758,
+      "actor_lr_window_mean": 9.774046050817856e-06,
+      "kl_mean_window_mean": 0.013247549562885739,
+      "rollout_fraction_window_mean": 0.09962283325195312,
+      "actor_rollbacks_window": 1,
+      "actor_early_stop_updates_window": 97
+    }
+  ],
+  "chain": {
+    "successes": 0,
+    "candidates": 64,
+    "rate": 0.0,
+    "wilson95": [
+      0.0,
+      0.05662405979280534
+    ],
+    "failures": 0,
+    "timeouts_or_unfinished": 64
+  },
+  "chain_entered": [
+    64,
+    0,
+    0,
+    0
+  ],
+  "chain_completions": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "chain_conditional_success": [
+    0.0,
+    null,
+    null,
+    null
+  ],
+  "weakest_heldout_stage": 0,
+  "weakest_heldout_stages": [
+    0,
+    2
+  ],
+  "chain_bottleneck_stage": 0,
+  "interpretation": "Held-out start distribution only; no real-robot validation",
+  "generated_at": "2026-11-25T21:24:15.338701+00:00",
+  "checkpoint_archived": true
+}

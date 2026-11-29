@@ -1,0 +1,174 @@
+{
+  "iteration": 1500,
+  "samples": 98304000,
+  "window_updates": 500,
+  "rollout_optimizer_seconds": 41547.22165489197,
+  "mean_update_seconds": 83.09444330978394,
+  "gpu_free_mb_min": 4276.6875,
+  "valid": true,
+  "validity_issues": [],
+  "stages": [
+    {
+      "name": "推箱与承接",
+      "deterministic": {
+        "successes": 64,
+        "candidates": 64,
+        "rate": 1.0,
+        "wilson95": [
+          0.9433759402071946,
+          1.0
+        ]
+      },
+      "noisy": {
+        "successes": 64,
+        "candidates": 64,
+        "rate": 1.0,
+        "wilson95": [
+          0.9433759402071946,
+          1.0
+        ]
+      },
+      "training_rolling_success": 0.9946448703494927,
+      "training_rolling_episodes": 3548,
+      "reward_mean_window_mean": 0.6187437778264284,
+      "actor_lr_window_mean": 6.237184382312566e-06,
+      "kl_mean_window_mean": 0.011552918794727876,
+      "rollout_fraction_window_mean": 0.02607177734375,
+      "actor_rollbacks_window": 1,
+      "actor_early_stop_updates_window": 204,
+      "deterministic_delta_pp": 1.5625
+    },
+    {
+      "name": "开手与插入",
+      "deterministic": {
+        "successes": 64,
+        "candidates": 64,
+        "rate": 1.0,
+        "wilson95": [
+          0.9433759402071946,
+          1.0
+        ]
+      },
+      "noisy": {
+        "successes": 64,
+        "candidates": 64,
+        "rate": 1.0,
+        "wilson95": [
+          0.9433759402071946,
+          1.0
+        ]
+      },
+      "training_rolling_success": 0.398875,
+      "training_rolling_episodes": 8000,
+      "reward_mean_window_mean": 0.07625175526738166,
+      "actor_lr_window_mean": 2.9238804375000225e-05,
+      "kl_mean_window_mean": 0.010865445074439048,
+      "rollout_fraction_window_mean": 0.19102572631835937,
+      "actor_rollbacks_window": 0,
+      "actor_early_stop_updates_window": 3,
+      "deterministic_delta_pp": 0.0
+    },
+    {
+      "name": "抬升",
+      "deterministic": {
+        "successes": 0,
+        "candidates": 64,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.05662405979280534
+        ]
+      },
+      "noisy": {
+        "successes": 0,
+        "candidates": 64,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.05662405979280534
+        ]
+      },
+      "training_rolling_success": 0.0,
+      "training_rolling_episodes": 15964,
+      "reward_mean_window_mean": 0.08796373005956411,
+      "actor_lr_window_mean": 5.00000000000004e-05,
+      "kl_mean_window_mean": 0.01233785475703294,
+      "rollout_fraction_window_mean": 0.6110624694824218,
+      "actor_rollbacks_window": 0,
+      "actor_early_stop_updates_window": 36,
+      "deterministic_delta_pp": 0.0
+    },
+    {
+      "name": "保持",
+      "deterministic": {
+        "successes": 61,
+        "candidates": 64,
+        "rate": 0.953125,
+        "wilson95": [
+          0.8710034625990631,
+          0.983930983213707
+        ]
+      },
+      "noisy": {
+        "successes": 60,
+        "candidates": 64,
+        "rate": 0.9375,
+        "wilson95": [
+          0.8500251490779133,
+          0.9754287986033819
+        ]
+      },
+      "training_rolling_success": 0.2783485540334855,
+      "training_rolling_episodes": 5256,
+      "reward_mean_window_mean": 0.062094922130927446,
+      "actor_lr_window_mean": 9.99999999999993e-06,
+      "kl_mean_window_mean": 0.010603174952774613,
+      "rollout_fraction_window_mean": 0.17184002685546876,
+      "actor_rollbacks_window": 0,
+      "actor_early_stop_updates_window": 27,
+      "deterministic_delta_pp": 4.6875
+    }
+  ],
+  "chain": {
+    "successes": 0,
+    "candidates": 64,
+    "rate": 0.0,
+    "wilson95": [
+      0.0,
+      0.05662405979280534
+    ],
+    "failures": 0,
+    "timeouts_or_unfinished": 64,
+    "delta_pp": 0.0
+  },
+  "chain_entered": [
+    64,
+    64,
+    0,
+    0
+  ],
+  "chain_completions": [
+    64,
+    0,
+    0,
+    0
+  ],
+  "chain_conditional_success": [
+    1.0,
+    0.0,
+    null,
+    null
+  ],
+  "weakest_heldout_stage": 2,
+  "weakest_heldout_stages": [
+    2
+  ],
+  "chain_bottleneck_stage": 1,
+  "interpretation": "Held-out start distribution only; no real-robot validation",
+  "version_code": 2,
+  "gpu_index": 5,
+  "historical_metrics_sha256": "dc2d7e76ebff41f19b241e332db659b3b16ddbcf197157b8dc69a1185a414742",
+  "reporter_wrapper_sha256": "e2098f71cc0f9794dee996989645302a03d145824ce01138422ebbcae2cb00e3",
+  "generated_at": "2026-11-26T22:21:10.436639+00:00",
+  "checkpoint_archived": true
+}

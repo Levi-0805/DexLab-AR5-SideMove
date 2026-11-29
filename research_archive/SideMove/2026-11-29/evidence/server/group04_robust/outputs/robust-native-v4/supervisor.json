@@ -1,0 +1,33 @@
+{
+  "phase": "train",
+  "pid": 1316780,
+  "supervisor_pid": 1316771,
+  "command": [
+    "/home/shizhanxu/sidemove-robust-v4-20261128/Ultra/.runtime/bin/python",
+    "/home/shizhanxu/sidemove-robust-v4-20261128/Ultra/scripts/side_move/robust_v4/train.py",
+    "--parent",
+    "artifacts/robust_v4/parent-5073.pt",
+    "--train-domains",
+    "artifacts/robust_v4/workspace-v1/train-v2",
+    "--development-domains",
+    "artifacts/robust_v4/workspace-v1/development",
+    "--output",
+    "/home/shizhanxu/sidemove-robust-v4-20261128/outputs/robust-native-v4",
+    "--num-envs",
+    "512",
+    "--minibatch",
+    "4096",
+    "--updates",
+    "6000",
+    "--eval-every",
+    "50",
+    "--resume",
+    "/home/shizhanxu/sidemove-robust-v4-20261128/outputs/robust-native-v4/latest.pt",
+    "--headless",
+    "--kit_args=--/persistent/isaac/asset_root/cloud=/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126/.sim-assets --/renderer/activeGpu=6 --/renderer/multiGpu/enabled=false --/renderer/multiGpu/autoEnable=false --/physics/cudaDevice=0 --/app/userConfigPath=/home/shizhanxu/sidemove-robust-v4-20261128/.config/train-user.config.json --/app/cachePath=/home/shizhanxu/sidemove-robust-v4-20261128/.cache/train --/app/dataPath=/home/shizhanxu/sidemove-robust-v4-20261128/.local/train-data"
+  ],
+  "gpu": 6,
+  "num_envs": 512,
+  "target": 6000,
+  "started": 1795949016.9195642
+}

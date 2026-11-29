@@ -1,0 +1,9 @@
+from pathlib import Path
+import argparse,json,numpy as np
+p=argparse.ArgumentParser();p.add_argument('trace',type=Path);a=p.parse_args();d=np.load(a.trace)
+active=d['alive']&(d['stage']==1);w=d['weight'];bottom=d['bottom_load']
+opening={'left_gap_gt18mm':d['left_gap']>.018,'roll_gt004':d['roll']>.04,'right_down_gt10mm':d['right_down']>.010,'right_support_gt10pct':bottom[...,1]>.10*w,'table_support_gt10pct':d['platform_load']>.10*w,'left_up_lt10pct':d['left_up_force']<.10*w,'left_bottom_lt3pct':bottom[...,0]<.03*w}
+success={'opened_history':d['natural_open_history'],'left_bottom_gt7pct':bottom[...,0]>.07*w,'right_bottom_gt10pct':bottom[...,1]>.10*w,'long_fingers_each':(d['finger_count']>=1).all(-1),'support_x_abs_lt10cm':(abs(d['support_x'])<.10).all(-1),'left_gap_20_to65mm':(d['left_gap']>.020)&(d['left_gap']<.065),'right_down_15_to85mm':(d['right_down']>.015)&(d['right_down']<.085),'roll_gt004':d['roll']>.04,'tilt_lt023':d['tilt']<.23,'edge_4_to120mm':(d['com_edge']>.004)&(d['com_edge']<.120),'table_support_gt10pct':d['platform_load']>.10*w,'speed_lt008':d['speed']<.08,'spin_lt05':d['spin']<.5,'x_error_lt45mm':abs(d['x_error'])<.045,'yaw_lt018':abs(d['yaw'])<.18,'body_force_lt2':d['body_force']<2,'arm_table_force_lt2':d['arm_table_force']<2,'hand_table_force_lt3':d['hand_table_force'].sum(-1)<3}
+def summarize(pred):return {k:dict(pass_fraction=float(v[active].mean()),ever_pass_candidates=int((v&active).any(0).sum())) for k,v in pred.items()}
+out=dict(stage2_env_steps=int(active.sum()),opening_predicates=summarize(opening),insertion_predicates=summarize(success),means={k:d[k][active].mean(axis=0).tolist() for k in ['right_down','left_gap','roll','left_up_force','bottom_load','platform_load']})
+a.trace.with_name('chain-analysis.json').write_text(json.dumps(out,indent=2));print(json.dumps(out,indent=2))

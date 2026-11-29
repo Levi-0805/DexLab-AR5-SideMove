@@ -1,0 +1,171 @@
+{
+  "iteration": 1500,
+  "samples": 393216000,
+  "window_updates": 500,
+  "rollout_optimizer_seconds": 10300.322392225266,
+  "mean_update_seconds": 20.60064478445053,
+  "gpu_free_mb_min": 17530.8125,
+  "valid": true,
+  "validity_issues": [],
+  "stages": [
+    {
+      "name": "推箱与承接",
+      "deterministic": {
+        "successes": 483,
+        "candidates": 512,
+        "rate": 0.943359375,
+        "wilson95": [
+          0.9198386034432544,
+          0.9602767735524707
+        ]
+      },
+      "noisy": {
+        "successes": 465,
+        "candidates": 512,
+        "rate": 0.908203125,
+        "wilson95": [
+          0.8800615175449181,
+          0.9302649749313222
+        ]
+      },
+      "training_rolling_success": 0.7654843832715723,
+      "training_rolling_episodes": 3778,
+      "reward_mean_window_mean": 0.14917833203077316,
+      "actor_lr_window_mean": 6.672194653563001e-06,
+      "kl_mean_window_mean": 0.017536632293210574,
+      "rollout_fraction_window_mean": 0.2524664764404297,
+      "actor_rollbacks_window": 0,
+      "actor_early_stop_updates_window": 217,
+      "deterministic_delta_pp": 94.3359375
+    },
+    {
+      "name": "开手与插入",
+      "deterministic": {
+        "successes": 0,
+        "candidates": 512,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.007446975722882739
+        ]
+      },
+      "noisy": {
+        "successes": 0,
+        "candidates": 512,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.007446975722882739
+        ]
+      },
+      "training_rolling_success": 0.0,
+      "training_rolling_episodes": 13525,
+      "reward_mean_window_mean": 0.028473146714270117,
+      "actor_lr_window_mean": 3.582733370414147e-05,
+      "kl_mean_window_mean": 0.021853508353417716,
+      "rollout_fraction_window_mean": 0.3720665512084961,
+      "actor_rollbacks_window": 1,
+      "actor_early_stop_updates_window": 334,
+      "deterministic_delta_pp": 0.0
+    },
+    {
+      "name": "抬升",
+      "deterministic": {
+        "successes": 0,
+        "candidates": 512,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.007446975722882739
+        ]
+      },
+      "noisy": {
+        "successes": 0,
+        "candidates": 512,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.007446975722882739
+        ]
+      },
+      "training_rolling_success": 0.0,
+      "training_rolling_episodes": 10624,
+      "reward_mean_window_mean": 0.09231579466164112,
+      "actor_lr_window_mean": 3.200000000000043e-05,
+      "kl_mean_window_mean": 0.018765054923084792,
+      "rollout_fraction_window_mean": 0.3351185455322266,
+      "actor_rollbacks_window": 1,
+      "actor_early_stop_updates_window": 225,
+      "deterministic_delta_pp": 0.0
+    },
+    {
+      "name": "保持",
+      "deterministic": {
+        "successes": 321,
+        "candidates": 512,
+        "rate": 0.626953125,
+        "wilson95": [
+          0.5842630783081982,
+          0.6677523380121636
+        ]
+      },
+      "noisy": {
+        "successes": 282,
+        "candidates": 512,
+        "rate": 0.55078125,
+        "wilson95": [
+          0.5074765977191081,
+          0.5933295688090366
+        ]
+      },
+      "training_rolling_success": 0.345383185292295,
+      "training_rolling_episodes": 4841,
+      "reward_mean_window_mean": 0.2742029192149639,
+      "actor_lr_window_mean": 8.877912660578163e-06,
+      "kl_mean_window_mean": 0.011571892853065702,
+      "rollout_fraction_window_mean": 0.040348426818847656,
+      "actor_rollbacks_window": 1,
+      "actor_early_stop_updates_window": 58,
+      "deterministic_delta_pp": 9.765625
+    }
+  ],
+  "chain": {
+    "successes": 0,
+    "candidates": 256,
+    "rate": 0.0,
+    "wilson95": [
+      0.0,
+      0.01478385642587143
+    ],
+    "failures": 0,
+    "timeouts_or_unfinished": 256,
+    "delta_pp": 0.0
+  },
+  "chain_entered": [
+    256,
+    237,
+    0,
+    0
+  ],
+  "chain_completions": [
+    237,
+    0,
+    0,
+    0
+  ],
+  "chain_conditional_success": [
+    0.92578125,
+    0.0,
+    null,
+    null
+  ],
+  "weakest_heldout_stage": 1,
+  "weakest_heldout_stages": [
+    1,
+    2
+  ],
+  "chain_bottleneck_stage": 1,
+  "interpretation": "Held-out start distribution only; no real-robot validation",
+  "generated_at": "2026-11-26T21:15:13.548411+00:00",
+  "checkpoint_archived": true
+}
