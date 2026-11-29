@@ -3,6 +3,7 @@ import torch
 from ..joint.evaluation import evaluate
 from ..joint.state import capture
 from .approach import approach
+from .gentle import MotionMetrics
 
 
 @torch.no_grad()
@@ -21,7 +22,7 @@ def evaluate_domain(env,bundle,payload,domain,seed,stochastic=False,final_test=F
     scored=min(256,env.num_envs,count)
     selected=torch.randperm(count,generator=torch.Generator().manual_seed(seed))[:scored]
     alive=torch.arange(env.num_envs,device=env.device)<scored
-    winners=torch.zeros_like(alive);advance=env.advance
+    winners=torch.zeros_like(alive);advance=env.advance;motion=MotionMetrics()
     approach_valid=None
     def initialize(states,ids,stages):
         nonlocal approach_valid
@@ -36,7 +37,8 @@ def evaluate_domain(env,bundle,payload,domain,seed,stochastic=False,final_test=F
     context=getattr(env,'robust_curriculum',None)
     if context:context.evaluating=True
     def observed(action):
-        stage=env.stage.clone();result=advance(action);_,success,failed,timeout,_=result
+        stage=env.stage.clone();result=advance(action);_,success,failed,timeout,info=result
+        motion.observe(env,stage,alive,info['state'])
         final=success&~failed&(stage==3);winners.logical_or_(alive&final)
         alive.logical_and_(~(failed|timeout|final))
         return result
@@ -47,6 +49,7 @@ def evaluate_domain(env,bundle,payload,domain,seed,stochastic=False,final_test=F
         if context:context.evaluating=False
     report['scope']='original narrow-domain regression' if domain is None else ('expanded fixed-table chain, continuous approach from fixed home'if from_home else 'expanded fixed-table chain, from measured pregrasp')
     if approach_valid is not None:report['approach_successes']=int(approach_valid[:scored].sum())
+    report['motion_metrics']=motion.report()
     report['bins']={}
     if domain is not None:
         metadata=domain['metadata'][:count]

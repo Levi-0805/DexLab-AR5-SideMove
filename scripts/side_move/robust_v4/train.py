@@ -50,6 +50,8 @@ try:
     torch.cuda.manual_seed_all(a.seed)
     install()
     a.output.mkdir(parents=True, exist_ok=True)
+    resume_input=torch.load(a.resume,map_location='cpu',weights_only=False)if a.resume else None
+    gentle_config=resume_input['manifest'].get('gentle_motion')if resume_input else None
     parent = torch.load(a.parent, map_location='cpu', weights_only=False)
     assert parent['manifest']['profile'] == 'Ultra'
     assert parent['manifest']['observation_dim'] == 165
@@ -77,6 +79,9 @@ try:
     assert replay['holding_bank_sha256']==parent['manifest']['holding_bank_input_sha256']
     assert len(replay['actual_insert'])==parent['manifest']['actual_Insert_endpoints']
     install_parent_protocol(env,replay)
+    if gentle_config:
+        from ar5.tasks.side_move.robust.gentle import install as install_gentle
+        install_gentle(env,gentle_config)
     model = IndependentBundle(165, env.ready, env.scale, env.initial_std, a.seed).to(a.device)
     model.load_state_dict(parent['model'])
     handles = [h for k in (2, 3) for h in protect(model.policies[k])]
@@ -104,7 +109,6 @@ try:
     source = [*(ROOT/'ar5').rglob('*.py'),
               *Path(__file__).parent.glob('*.py')]
     source_hashes={str(path.relative_to(ROOT)):sha(path)for path in source}
-    resume_input=torch.load(a.resume,map_location='cpu',weights_only=False)if a.resume else None
     baseline=a.output/'parent-old-domain.json'
     if resume_input is not None and baseline.exists():
         assert resume_input['manifest']['parent_sha256']==sha(a.parent)
@@ -129,7 +133,7 @@ try:
                     domain_sha256={key: sha(path/'starts.pt') for key, path in
                                    [('train', a.train_domains), ('development', a.development_domains)]},
                     source_sha256=source_hashes,runtime_seed=a.seed,
-                    fresh_optimizers=True, resume_physics_episodes_reset=True)
+                    fresh_optimizers=True, resume_physics_episodes_reset=True, gentle_motion=gentle_config)
     start, streak, saved, samples = 0, 0, None, 0
     progress_history = {}
     if a.resume:
@@ -175,10 +179,21 @@ try:
         runner.save(safety, dict(model=model.state_dict(), ppo=ppo.state_dict(), iteration=start))
     elif not safety.exists():
         raise ValueError('Resume requires the associated regression-safe.pt checkpoint')
+    gentle_baseline=a.output/'gentle-motion-baseline.json'
+    if gentle_config and not gentle_baseline.exists():
+        # Baseline the exact resumed policy before its first new-objective update.
+        env.gentle_strength=0.
+        measured=evaluate_domain(env,model,payload,development[curriculum.level],a.seed+30000+curriculum.level,from_home=True)
+        gentle_config['anchor_level']=curriculum.level
+        gentle_config['anchor_success_rate']=measured['success_rate']
+        runner.atomic_json(gentle_baseline,dict(iteration=start,level=curriculum.level,report=measured,objective=gentle_config))
+        obs=env.observation()
     began = time.time()
     iteration = start
     for iteration in range(start+1, a.updates+1):
         tick = time.time()
+        if gentle_config:
+            env.gentle_strength=gentle_config.get('weight_scale',1.)*min(1.,max(0.,(iteration-gentle_config['start_iteration'])/gentle_config['ramp_updates']))
         obs, batch, terms, info, error = runner.collect(env, model, ppo, obs, 64)
         stats = ppo.update(batch)
         if iteration==start+1 and a.num_envs>=128:
@@ -196,6 +211,9 @@ try:
                       push_curriculum_counts={str(k):len(v)for k,v in curriculum.push_buffers.items()},
                       push_curriculum_mixed=curriculum.push_mixed,push_curriculum_eligible=curriculum.push_eligible,
                       gpu_free_mb=torch.cuda.mem_get_info()[0]/2**20)
+        if gentle_config:
+            record['gentle_motion']=dict(strength=env.gentle_strength,start_iteration=gentle_config['start_iteration'],
+                mean_penalty_by_stage={str(k):float(torch.stack(v).sum(0)[0]/torch.stack(v).sum(0)[2])for(k,name),v in terms.items()if name=='gentle_total'})
         runner.atomic_json(a.output/'status.json', record)
         with (a.output/'metrics.jsonl').open('a') as log:
             log.write(json.dumps(record)+'\n')
@@ -228,7 +246,13 @@ try:
                     curriculum.stage_weights[str(level)]=review['reset_stage_weights']
                 runner.atomic_json(a.output/f'stagnation-review-{iteration}.json',review)
                 promotion['stagnation_review']=review
-            if old_drop > .05:
+            gentle_drop=(gentle_config['anchor_success_rate']-report['success_rate']
+                         if gentle_config and level==gentle_config['anchor_level'] else 0.)
+            if gentle_config:promotion['gentle_anchor_drop']=gentle_drop
+            if old_drop > .05 or gentle_drop > .05:
+                if gentle_config and gentle_drop > .05:
+                    gentle_config['weight_scale']=gentle_config.get('weight_scale',1.)*.5
+                    promotion['gentle_weight_scale']=gentle_config['weight_scale']
                 safe = torch.load(safety, map_location='cpu', weights_only=False)
                 model.load_state_dict(safe['model'])
                 ppo.load_state_dict(safe['ppo'])

@@ -35,13 +35,14 @@ def test_domain_evaluation_counts_rejected_initializations_and_isolates_replay(m
     context = SimpleNamespace(evaluating=False)
     def advance(action):
         assert context.evaluating
-        return None, torch.ones(8,dtype=torch.bool), torch.zeros(8,dtype=torch.bool), torch.zeros(8,dtype=torch.bool), None
+        return None, torch.ones(8,dtype=torch.bool), torch.zeros(8,dtype=torch.bool), torch.zeros(8,dtype=torch.bool), {'state':{}}
     env = SimpleNamespace(num_envs=8,device='cpu',stage=torch.full((8,),3),advance=advance,robust_curriculum=context)
     def fake_evaluate(e, bundle, payload, seed, **kwargs):
         assert context.evaluating
         e.advance(None)
         return dict(success_rate=1.,successes=4,candidates=4), None
     monkeypatch.setattr(module,'evaluate',fake_evaluate)
+    monkeypatch.setattr(module.MotionMetrics,'observe',lambda *args:None)
     payload=dict(holdout=torch.zeros(4,512,144),holdout_groups=torch.zeros(4,512,dtype=torch.long))
     metadata=[dict(level=1,bin=i) for i in range(4)]
     domain=dict(states=torch.zeros(4,144),metadata=metadata,
