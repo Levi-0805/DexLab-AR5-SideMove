@@ -26,3 +26,10 @@ def test_completed_maximum_domain_does_not_invent_another_domain_or_failure():
     text=analyze(brief)
     assert '所有候选均完成' in text and '最大范围开发门槛已达到' in text
     assert '下一档' not in text
+
+
+def test_gentle_rollback_names_expanded_domain_and_reports_measured_motion():
+    b=sample();b['promotion'].update(rolled_back=True,gentle_anchor_drop=.06)
+    b['new_domain']['motion_metrics']={'stages':{'0':{'box_speed_mps':{'p95':.25},'hand_contact_speed_mps':{'p95':.3},'hand_force_weight_ratio':{'p95':2.}}}}
+    text=analyze(b)
+    assert '扩展范围相对温和训练基线' in text and '0.250 m/s' in text and '含失败轨迹' in text

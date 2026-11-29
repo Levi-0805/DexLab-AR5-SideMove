@@ -22,7 +22,8 @@ def analyze(brief,previous=None):
         review=promotion['stagnation_review']
         lines.append(f"连续 {review['no_best_improvement_for']} 轮无新最佳成绩，瓶颈为 {review['bottleneck']}，已记录参数复核：{review['action']}。")
     if promotion.get('rolled_back'):
-        lines.append('原范围回归触发保护，后续训练已恢复安全权重；本次评估结果对应回退前的检查点。')
+        reason='当前扩展范围相对温和训练基线下降超过5个百分点'if promotion.get('gentle_anchor_drop',0)>.05 else '原范围回归'
+        lines.append(reason+'触发保护，后续训练已恢复安全权重；本次评估结果对应回退前的检查点。')
     elif promotion.get('next_level',promotion['level'])>promotion['level']:
         lines.append('当前范围通过升档门槛，下一段开始扩大初始范围。')
     else:
@@ -42,6 +43,9 @@ def analyze(brief,previous=None):
             delta=100*(report['success_rate']-previous['new_domain']['success_rate'])
             lines.append(f'同范围相对上一次简报变化 {delta:+.2f} 个百分点；这是开发集描述，不作为独立泛化结论。')
         else:lines.append('与上次简报的范围不同，成功率应分别解读。')
+    motion=report.get('motion_metrics',{}).get('stages',{}).get('0')
+    if motion:
+        lines.append(f"推送阶段运动统计（50 Hz控制步采样，含失败轨迹）：箱速P95 {motion['box_speed_mps']['p95']:.3f} m/s，接触点速度P95 {motion['hand_contact_speed_mps']['p95']:.3f} m/s，单手合力P95 {motion['hand_force_weight_ratio']['p95']:.2f}倍箱重。温和程度需结合成功率和同范围基线比较。")
     lines.append('下一步先检查损失最多环节与最弱分区的轨迹。保留测试和真机表现需独立验证。')
     return '\n\n'.join(lines)+'\n'
 
