@@ -1,0 +1,71 @@
+{
+  "reference": "Frozen Ultra iteration2800, NOT necessarily the immediate parent of this attempt",
+  "changes": {
+    "minibatch": {
+      "frozen_Ultra_2800_config": 8192,
+      "this_attempt_declared_config": 2048
+    },
+    "epochs": {
+      "frozen_Ultra_2800_config": 5,
+      "this_attempt_declared_config": 3
+    },
+    "actor_lr": {
+      "frozen_Ultra_2800_config": 5e-05,
+      "this_attempt_declared_config": 1e-05
+    },
+    "bank_path": {
+      "frozen_Ultra_2800_config": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+      "this_attempt_declared_config": "/home/aaa/workspace/sidemove-lift-recovery-20261127/artifacts/SideMoveNegativeBranch-development-v1.pt"
+    },
+    "actor_lr_by_stage": {
+      "frozen_Ultra_2800_config": [
+        5e-05,
+        5e-05,
+        5e-05,
+        1e-05
+      ],
+      "this_attempt_declared_config": [
+        1e-05,
+        1e-05,
+        1e-05,
+        1e-05
+      ]
+    },
+    "min_actor_lr_by_stage": {
+      "frozen_Ultra_2800_config": [
+        5e-06,
+        5e-06,
+        5e-06,
+        5e-07
+      ],
+      "this_attempt_declared_config": [
+        2e-06,
+        2e-06,
+        2e-06,
+        2e-06
+      ]
+    },
+    "requires_physics_validated_inputs": {
+      "frozen_Ultra_2800_config": true,
+      "this_attempt_declared_config": false
+    },
+    "recovery_bank": {
+      "frozen_Ultra_2800_config": "not recorded",
+      "this_attempt_declared_config": "development-v1; not production-qualified"
+    }
+  },
+  "runner_override_warning": "Declared cfg can contain stale inherited fields. Original runner, launch and protocol have precedence; do not infer effective values from cfg alone.",
+  "parent_iteration_declared": 2800,
+  "guard_fields": {
+    "retained_stages": [
+      0,
+      1
+    ],
+    "success_gates_unchanged": true,
+    "physics_unchanged": true,
+    "research_source_sha256": {
+      "train_negative_recovery.py": "84cbb98f3eedac08074acdbe9deb2a7c92f8bd7bde39855d15fb444cb5451f70",
+      "recovery_interventions.py": "6d73d9938d54d0686368d04814e0e3ce93430034af2c1879076e2f0c1942441d"
+    }
+  }
+}

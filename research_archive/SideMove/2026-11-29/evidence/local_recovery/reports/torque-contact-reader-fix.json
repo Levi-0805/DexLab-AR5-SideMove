@@ -1,0 +1,41 @@
+{
+  "time": "2026-11-28 01:51:17",
+  "reason": "BCv4 evaluation stopped on >16 contacts per body/filter; no score available",
+  "files": [
+    {
+      "path": "torque/ar5/tasks/side_move/stage1_probe/scene.py",
+      "original_sha256": "28486f9edda96a4bcf6ffe7935109556e2a7517b51840b758bb6c7051f1916ec",
+      "archive": "artifacts/contact-reader-original/scene.py",
+      "patched_sha256": "ac2ed41946f3acc6af202cf47542839dfdc68739fa9abdfdad5c95b69840da0a"
+    },
+    {
+      "path": "torque/ar5/tasks/side_move/stage1_probe/env.py",
+      "original_sha256": "a1c5ffa309989ea1d689b2e5ca78ca3702c47a2b81c1970e75150de65320a9ed",
+      "archive": "artifacts/contact-reader-original/env.py",
+      "patched_sha256": "b5e750a5cae8948fea12d1f1351983954b5cf2af5b9977f15a37b09ce9d8e776"
+    }
+  ],
+  "physics_changed": false,
+  "gates_changed": false,
+  "remote_changed": false,
+  "synthetic_verification": {
+    "passed": true,
+    "old_width_bitwise_equivalent_cases": 12,
+    "expanded_max_counts": [
+      17,
+      32,
+      64,
+      128,
+      256
+    ],
+    "empty_contact_case": true,
+    "force_sum_and_finger_aggregation_checked": true
+  },
+  "source_integrity_compatibility": {
+    "exact_reader_edits_only": true,
+    "all_four_pinned_physics_sources_verified": true,
+    "unapproved_changes_rejected": true,
+    "mass_and_force_threshold_tampering_rejected": true,
+    "runner_sha256": "387deeb8c32d7f7f13aeb137ae04ff62e1fd96b3fdb07b898dc3c82fa253bbbd"
+  }
+}

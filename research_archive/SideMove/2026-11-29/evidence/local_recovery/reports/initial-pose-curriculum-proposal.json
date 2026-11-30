@@ -1,0 +1,17 @@
+{
+  "status": "Proposal only; not enabled in running server training",
+  "units": "translation metres, rotation degrees; half ranges",
+  "task": "Box position relative to fixed table; separately table/world height",
+  "curriculum": [
+    {"level": 1, "box_dx": 0.02, "box_dy": 0.02, "yaw": 5, "table_height": 0.005},
+    {"level": 2, "box_dx": 0.05, "box_dy": 0.05, "yaw": 10, "table_height": 0.01},
+    {"level": 3, "box_dx": 0.10, "box_dy": 0.10, "yaw": 20, "table_height": 0.02}
+  ],
+  "nominal_roll_pitch": 0,
+  "roll_pitch_extension": "Separate inclined support task, or transient initial disturbance followed by measured settling; report actual post-settle range",
+  "geometry_checks": ["Compute rotated box bottom and table support polygon", "Reject floor/table penetration or unintended airborne starts", "Check intended platform-edge support and both arms IK/joint margin", "Physical settle and original contact/force gates", "Report coverage and rejected/unreachable bins, not only accepted counts"],
+  "robot_initialization": "Separate perception-conditioned IK pregrasp (coarse localization provided) from fixed-home approach policy; do not imply fixed-home reach trained by moving hands with box",
+  "training": "New versioned qualified reset banks and actual predecessor states for every stage; mix old starts and expanded bins. Advance only after measured full-chain and per-bin validation; retain baseline checkpoints",
+  "evaluation": "Freeze spatial bins, random seeds and success definitions before training; evaluate old domain retention, boundary bins and independent expanded-domain starts",
+  "target_requires_user_range": true
+}

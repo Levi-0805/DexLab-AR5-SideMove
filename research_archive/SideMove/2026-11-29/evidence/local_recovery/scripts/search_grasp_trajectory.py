@@ -1,0 +1,70 @@
+"""CEM physical-feasibility search on frozen real Insert endpoints; no object aid."""
+import argparse,sys,os,json,time
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--candidates',type=int,default=64);p.add_argument('--cases',type=int,default=8);p.add_argument('--iterations',type=int,default=12);p.add_argument('--seed',type=int,default=2711)
+from isaaclab.app import AppLauncher
+AppLauncher.add_app_launcher_args(p);a=p.parse_args();sys.path.insert(0,str(a.root));a.output.mkdir(parents=True,exist_ok=True);app=AppLauncher(a)
+try:
+ import torch,numpy as np
+ from ar5.tasks.side_move.joint.runner import load_banks,setup_environment
+ from ar5.tasks.side_move.joint.bootstrap import guards,unguard
+ from ar5.tasks.side_move.joint.state import capture
+ torch.set_num_threads(4);torch.manual_seed(a.seed)
+ ck=torch.load(a.root/'frozen/latest.pt',map_location='cpu',weights_only=False);cfg=ck['manifest']['config'];payload,_=load_banks(a.root/cfg['bank_path']);n=a.candidates*a.cases;env,payload,_=setup_environment(cfg,payload,n,a.device)
+ count=int(ck['bank']['policy_count'][2]);ix=torch.linspace(0,count-1,a.cases+2).long()[1:-1].repeat(a.candidates);starts=ck['bank']['policy'][2,ix]
+ ids=torch.arange(n,device=env.device);groups=ids//a.cases
+ mean=torch.zeros(25,device=env.device);mean[1]=-.01;mean[24]=.12
+ std=torch.tensor(([.012,.018,.012,.14,.14,.14]+[.22]*6)*2+[.035],device=env.device)
+ low=torch.tensor(([-.035,-.06,-.025,-.4,-.4,-.4]+[-.6]*6)*2+[.05],device=env.device);high=-low;low[-1]=.055;high[-1]=.20
+ original=None;allresults=[];best=-float('inf');began=time.time()
+ def smooth(x):return x*x*(3-2*x)
+ with torch.no_grad():
+  for iteration in range(a.iterations):
+   params=(mean+torch.randn(a.candidates,25,device=env.device)*std).clamp(low,high);params[0]=mean
+   if iteration==0:params[1]=mean;params[1,1]=0.
+   pars=params[groups]
+   if original is not None:unguard(env,original)
+   env.restore(starts,ids,torch.full_like(ids,2));original,attempted=guards(env)
+   anchor=env.base.targets.clone();close=anchor.clone();lifted=anchor.clone();s=env.state();errors=[]
+   for side in (0,1):
+    offset=side*13;sl=slice(offset,offset+7);kin=env.base.arms[side];q=anchor[:,sl];kin.lower=env.base.limits[sl,0]+.01;kin.upper=env.base.limits[sl,1]-.01
+    if side==0:kin.upper[4]=-1.
+    else:kin.lower[4]=1.
+    T,_=kin.fk_jac(q);v=pars[:,side*12:side*12+3];rv=pars[:,side*12+3:side*12+6]
+    theta=rv.norm(dim=-1).clamp_min(1e-8);axis=rv/theta[:,None];K=torch.zeros(n,3,3,device=env.device);K[:,0,1]=-axis[:,2];K[:,0,2]=axis[:,1];K[:,1,0]=axis[:,2];K[:,1,2]=-axis[:,0];K[:,2,0]=-axis[:,1];K[:,2,1]=axis[:,0]
+    rot=torch.eye(3,device=env.device)[None]+theta.sin()[:,None,None]*K+(1-theta.cos())[:,None,None]*(K@K)
+    goal=T[:,:3,3]+(s['R']@v[:,:,None]).squeeze(-1);rotation=s['R']@rot@s['R'].transpose(1,2)@T[:,:3,:3]
+    qc,_=kin.solve(q,goal,rotation,iterations=80)
+    up=torch.zeros_like(goal);up[:,2]=pars[:,24]
+    ql,_=kin.solve(qc,goal+up,rotation,iterations=100);close[:,sl]=qc;lifted[:,sl]=ql
+    close[:,offset+7:offset+13]=anchor[:,offset+7:offset+13]+pars[:,side*12+6:side*12+12];lifted[:,offset+7:offset+13]=close[:,offset+7:offset+13]
+    actual,_=kin.fk_jac(ql);errors.append((actual[:,:3,3]-goal-up).norm(dim=-1))
+   active=torch.ones(n,dtype=torch.bool,device=env.device);liftwins=torch.zeros_like(active);holdwins=liftwins.clone();dense=torch.zeros(n,device=env.device);peak=dense.clone();samples=dense.clone();dwell=dense.clone();states=[]
+   for step in range(580):
+    target=torch.lerp(anchor,close,smooth(min(1.,step/50.))) if step<50 else torch.lerp(close,lifted,smooth(min(1.,(step-50)/120.)))
+    old=env.stage.clone();_,success,failed,timeout,info=env.advance(target/env.scale[env.stage]);s=info['state'];w=s['weight']
+    under=(s['bottom_load']/(.30*w[:,None])).clamp(0,1).amin(-1);side=(s['side_support_load']/(.03*w[:,None])).clamp(0,1).amin(-1)
+    air=(s['clearance']/.055).clamp(0,1)*(1-s['platform_load']/w).clamp(0,1)
+    safe=torch.exp(-s['body_force']/3-s['arm_table_force']/3-s['hand_table_force'].sum(-1)/4)
+    stable=torch.exp(-s['speed']/.15-s['spin']/.8-(s['tilt']/.35).square())
+    physical=under*(.2+.8*side)*air*safe*stable
+    if step>=160:
+     dense+=physical*active;samples+=active;peak=torch.maximum(peak,physical*active)
+    dwell=torch.maximum(dwell,env.base.dwell.float()*(old==2))
+    win=active&success&~failed;new=win&(old==2);liftwins|=new
+    if new.any():
+     ni=new.nonzero().flatten();states.append(dict(indices=ni.cpu(),states=capture(env.base,ni)));env.enter(ni,torch.full_like(ni,3))
+    holdwins|=win&(old==3);active&=~(failed|timeout|(win&(old==3)))
+    if step%100==0:print('SEARCH',iteration,step,'lift',int(liftwins.sum()),'hold',int(holdwins.sum()),'alive',int(active.sum()),flush=True)
+    if not active.any():break
+   individual=20*holdwins.float()+5*liftwins.float()+2*dense/samples.clamp_min(1)+peak+.3*(dwell/25).clamp_max(1)
+   scores=individual.reshape(a.candidates,a.cases).mean(-1);elite=scores.topk(max(6,a.candidates//8)).indices;winner=int(scores.argmax());value=float(scores[winner])
+   mean=.25*mean+.75*params[elite].mean(0);std=(.3*std+.7*params[elite].std(0,unbiased=False)).clamp_min(torch.tensor(([.002]*3+[.025]*3+[.04]*6)*2+[.004],device=env.device))
+   row=dict(iteration=iteration,best_score=value,lift=int(liftwins.reshape(a.candidates,a.cases)[winner].sum()),hold=int(holdwins.reshape(a.candidates,a.cases)[winner].sum()),candidates=a.candidates,cases=a.cases,mean_score=float(scores.mean()),seconds=time.time()-began,object_write_attempts=len(attempted));allresults.append(row)
+   torch.save(dict(params=params.cpu(),scores=scores.cpu(),individual=individual.cpu(),lift=liftwins.cpu(),hold=holdwins.cpu(),mean=mean.cpu(),std=std.cpu(),source_indices=ix,anchor=anchor.cpu(),close=close.cpu(),lifted=lifted.cpu(),captured_lift_states=states,ik_error=torch.stack(errors,-1).cpu()),a.output/f'iteration-{iteration}.pt')
+   if value>best:best=value;torch.save(dict(params=params[winner].cpu(),score=value,iteration=iteration,protocol='Strict original Lift and Hold; real Insert endpoints; original physics; no object writes',result=row),a.output/'best.pt')
+   (a.output/'results.json').write_text(json.dumps(allresults,indent=2));print('CEM_RESULT',json.dumps(row),flush=True)
+except BaseException:
+ import traceback
+ traceback.print_exc();sys.stdout.flush();sys.stderr.flush();os._exit(1)
+sys.stdout.flush();sys.stderr.flush();os._exit(0)

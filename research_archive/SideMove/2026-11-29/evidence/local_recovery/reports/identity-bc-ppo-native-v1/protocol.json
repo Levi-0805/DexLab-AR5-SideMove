@@ -1,0 +1,338 @@
+{
+  "kind": "Four-private-policy PPO after supervised branch-compatible initialization",
+  "profile": "Ultra",
+  "num_envs": 2048,
+  "rollout_horizon": 64,
+  "parent_iteration": 2800,
+  "initializer_sha256": "f08f6f4f159ef80a43c45ab721c60e7a7fe7644b018aefa19a052045de28e920",
+  "initializer_manifest": {
+    "parent_iteration": 2800,
+    "profile": "Ultra",
+    "config": {
+      "recipe": "sidemove-joint-sidehold-v2",
+      "robot_model": "dexgym-lab",
+      "lab_root": ".migration-cache/dexgym-lab",
+      "arm_gain_profile": "warehouse",
+      "seed": 20261116,
+      "num_envs": 4096,
+      "horizon": 64,
+      "minibatch": 8192,
+      "epochs": 5,
+      "updates": 3000,
+      "save_every": 50,
+      "eval_every": 100,
+      "actor_lr": 5e-05,
+      "critic_lr": 0.0003,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "target_kl": 0.025,
+      "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+      "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+      "strict_stage4_palms": false,
+      "eval_stochastic": true,
+      "min_free_gpu_gb": 2.0,
+      "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+      "actor_lr_by_stage": [
+        5e-05,
+        5e-05,
+        5e-05,
+        1e-05
+      ],
+      "min_actor_lr_by_stage": [
+        5e-06,
+        5e-06,
+        5e-06,
+        5e-07
+      ],
+      "chain_eval_every": 100,
+      "external_evaluation": false,
+      "push_start_fraction": 0.4,
+      "stop_chain_rate": null,
+      "sim_actuation": "implicit-pd",
+      "requires_physics_validated_inputs": true
+    },
+    "kind": "Robot-only reference supervised initialization before PPO",
+    "inference_architecture_unchanged": true,
+    "observation_dim": 165,
+    "actions": 26,
+    "physical_gates_unchanged": true,
+    "physics_unchanged": true,
+    "retained_stages": [
+      0,
+      1
+    ],
+    "new_stages": [
+      2,
+      3
+    ],
+    "motor_identity": [
+      {
+        "reserved_channels": 26,
+        "previous_target_features": [
+          52,
+          78
+        ],
+        "constant_positive_bias": 11.0,
+        "inference_architecture_unchanged": true
+      },
+      {
+        "reserved_channels": 26,
+        "previous_target_features": [
+          52,
+          78
+        ],
+        "constant_positive_bias": 11.0,
+        "inference_architecture_unchanged": true
+      }
+    ],
+    "demonstration_sha256": "f86bf23febee0e04ac72d35048827ec61901a3b3ca77508c670f60b470c851e3",
+    "demonstration_source": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/cem-reference-chain-v1/successful-demonstrations.pt",
+    "labels": "Next captured motor targets, exactly including simulator joint-limit clamping; final frame of each winning environment dropped",
+    "max_label_correction_rad": 0.04149334132671356,
+    "source_report": {
+      "kind": "full chain without reset",
+      "seed": 20461116,
+      "candidates": 256,
+      "successes": 167,
+      "failures": 15,
+      "success_rate": 0.65234375,
+      "object_write_attempts": 0,
+      "strict_stage4_palms": false,
+      "action_mode": "deterministic mean",
+      "holding_valid_samples": 143,
+      "holding_max_gap_samples": 5,
+      "entered": [
+        256,
+        256,
+        250,
+        188
+      ],
+      "stage_completions": [
+        256,
+        250,
+        188,
+        167
+      ],
+      "training_state_restore_max_error": 0.0,
+      "diagnostics": {
+        "0": {
+          "alive_env_steps": 13461,
+          "max_dwell": 15,
+          "mean_stay_steps": 52.58203125,
+          "conditions": {}
+        },
+        "1": {
+          "alive_env_steps": 16047,
+          "max_dwell": 15,
+          "mean_stay_steps": 62.68359375,
+          "conditions": {
+            "left_under": 0.24471865594387054,
+            "right_under": 0.6453543305397034,
+            "long_fingers": 0.25194740295410156,
+            "body_safe": 0.9629214406013489,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 1.0,
+            "opened": 0.8893874883651733,
+            "support_x": 1.0,
+            "left_gap": 0.8890135884284973,
+            "right_lowering": 0.9406743049621582,
+            "roll": 0.9231009483337402,
+            "tilt": 1.0,
+            "edge": 1.0,
+            "table": 0.9965726137161255,
+            "speed": 0.7382688522338867,
+            "spin": 0.8347977995872498,
+            "x": 1.0,
+            "yaw": 1.0
+          }
+        },
+        "2": {
+          "alive_env_steps": 51926,
+          "max_dwell": 25,
+          "mean_stay_steps": 207.70401000976562,
+          "conditions": {
+            "left_under": 0.6361553072929382,
+            "right_under": 0.9038246870040894,
+            "long_fingers": 0.5995262861251831,
+            "body_safe": 0.8897084593772888,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 0.9924315810203552,
+            "under_sum": 0.8196664452552795,
+            "left_side": 0.7001695036888123,
+            "right_side": 0.9687439799308777,
+            "clearance": 0.3322998285293579,
+            "table": 0.7857335805892944,
+            "xy": 1.0,
+            "height": 1.0,
+            "tilt": 0.9568231701850891,
+            "yaw": 1.0,
+            "speed": 0.9774872064590454,
+            "spin": 0.9964372515678406
+          }
+        },
+        "3": {
+          "alive_env_steps": 33493,
+          "max_dwell": 150,
+          "mean_stay_steps": 178.1542510986328,
+          "conditions": {
+            "left_under": 0.8843937516212463,
+            "right_under": 1.0,
+            "long_fingers": 0.8853491544723511,
+            "body_safe": 0.907980740070343,
+            "arm_table_safe": 1.0,
+            "hand_table_safe": 1.0,
+            "under_sum": 1.0,
+            "left_side": 0.9590660929679871,
+            "right_side": 0.9990147352218628,
+            "clearance": 1.0,
+            "table": 1.0,
+            "xy": 1.0,
+            "height": 1.0,
+            "tilt": 1.0,
+            "yaw": 1.0,
+            "speed": 0.9993431568145752,
+            "spin": 0.9995222687721252
+          }
+        }
+      },
+      "solution_type": "Searched robot-only motion reference; not a trained PPO policy",
+      "parameters": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/cem-physical-grasp-v1/best.pt"
+    },
+    "split_note": "Supervised validation holds out entire demonstration environments; closed-loop evaluation is still required"
+  },
+  "config": {
+    "recipe": "sidemove-joint-sidehold-v2",
+    "robot_model": "dexgym-lab",
+    "lab_root": ".migration-cache/dexgym-lab",
+    "arm_gain_profile": "warehouse",
+    "seed": 20261116,
+    "num_envs": 2048,
+    "horizon": 64,
+    "minibatch": 2048,
+    "epochs": 3,
+    "updates": 3000,
+    "save_every": 50,
+    "eval_every": 100,
+    "actor_lr": 3e-06,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.02,
+    "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+    "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 2.0,
+    "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+    "actor_lr_by_stage": [
+      3e-06,
+      3e-06,
+      3e-06,
+      3e-06
+    ],
+    "min_actor_lr_by_stage": [
+      1e-08,
+      1e-08,
+      1e-08,
+      1e-08
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.4,
+    "stop_chain_rate": null,
+    "sim_actuation": "implicit-pd",
+    "requires_physics_validated_inputs": true
+  },
+  "observation_dim": 165,
+  "actions": 26,
+  "inference_architecture_unchanged": true,
+  "absolute_action_semantics_unchanged": true,
+  "physical_gates_unchanged": true,
+  "physics_unchanged": true,
+  "original_rewards_unchanged": false,
+  "lift_reward_side_alignment": true,
+  "retained_stages": [
+    0,
+    1
+  ],
+  "trained_stages": [
+    2,
+    3
+  ],
+  "original_Push_initial_distribution_and_40percent_curriculum_preserved": true,
+  "training_predecessor_replay_fraction": 1.0,
+  "actual_Insert_endpoints": 8192,
+  "holding_requalified_states": 1177,
+  "holding_lineage": [
+    {
+      "path": "iteration-0.pt",
+      "sha256": "25f3b157908be0ca67174b410a6f8b1efe204c15d47c4cbd0698e080bae906d2",
+      "strict_hold_winners": 1
+    },
+    {
+      "path": "iteration-1.pt",
+      "sha256": "8fd83a841e03aad67f1cb8529bfcbad70f63fe0d0ddbd72c76410b8e19b6c87b",
+      "strict_hold_winners": 4
+    },
+    {
+      "path": "iteration-10.pt",
+      "sha256": "cb642b0d45f7a1262f199d36e59d1f0f524f53303b6944749ac199a699ad250c",
+      "strict_hold_winners": 191
+    },
+    {
+      "path": "iteration-11.pt",
+      "sha256": "1504b848fa7d81bdf26661802c9501ee16d039eadb5b26666c3f3adcd90d0098",
+      "strict_hold_winners": 217
+    },
+    {
+      "path": "iteration-2.pt",
+      "sha256": "ee7817516d460460a0d419d9209e32e2f6f48cca1e9cb1063ae560149e4d8865",
+      "strict_hold_winners": 16
+    },
+    {
+      "path": "iteration-3.pt",
+      "sha256": "ea430f5fa39516f59d17cf9181624dc4527ac3eb0c9891fc3333f07db97ebf11",
+      "strict_hold_winners": 26
+    },
+    {
+      "path": "iteration-4.pt",
+      "sha256": "1eb5ea291f89e2e3969253b579c0eae99c568b093286550ae28c91d34a189037",
+      "strict_hold_winners": 45
+    },
+    {
+      "path": "iteration-5.pt",
+      "sha256": "f30858dd993b1afeb01efebe0cb87a5c093cc4e840ee898283d4e1ff7d3dc13d",
+      "strict_hold_winners": 74
+    },
+    {
+      "path": "iteration-6.pt",
+      "sha256": "f8a816e60d348d4d212be98f0f607cb73e60405f774e2d96b29618e6881ac291",
+      "strict_hold_winners": 123
+    },
+    {
+      "path": "iteration-7.pt",
+      "sha256": "5b5681ee45fe7025750cf10280888c0b59c337aa88c57bc48eb0c8139ae563fe",
+      "strict_hold_winners": 154
+    },
+    {
+      "path": "iteration-8.pt",
+      "sha256": "06d87a7e240537d8441eadcdd17793f93882672d42d1a4f444f9bcf7af53bbae",
+      "strict_hold_winners": 192
+    },
+    {
+      "path": "iteration-9.pt",
+      "sha256": "85fa34f88ad20fcd78992f61793b8bd343f9f202b21c99e964017e8543126731",
+      "strict_hold_winners": 212
+    }
+  ],
+  "holding_qualification_object_write_attempts": 0,
+  "contact_noise_minimum": 0.3,
+  "research_source_sha256": {
+    "train_identity_bc_ppo.py": "9feac2bc0180d9f6f3de8be68dd195009fc006307127d4a9abcf192ef8ee8d63",
+    "motor_identity_init.py": "4e3e23f1c9ff127dc5359e4827494ce5fa38b86d4b1d8ea91eb995c001de7210",
+    "predicate_monitor.py": "9e8c10366f071162bda9b2b50fcf021b65673b05a445553ba0b31b9f5182a169",
+    "align_lift_side_reward.py": "c4199ccf256d221542bfcf561fe2ccea0d2359a8b8b44faecfcdc8299919d46c"
+  }
+}

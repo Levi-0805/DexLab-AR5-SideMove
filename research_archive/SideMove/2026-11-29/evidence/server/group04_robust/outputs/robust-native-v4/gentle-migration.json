@@ -1,0 +1,33 @@
+{
+  "iteration": 1550,
+  "samples": 50790400,
+  "changed_sources": [
+    "ar5/tasks/side_move/robust/evaluation.py",
+    "scripts/side_move/robust_v4/train.py"
+  ],
+  "added_sources": [
+    "ar5/tasks/side_move/robust/gentle.py"
+  ],
+  "reason": "Reward-only gentle-motion continuation",
+  "physics_actions_observations_success_gates_data_unchanged": true,
+  "source_commit": "781643cf5dbd86a8e100073afd9f6a4ae5a124c8",
+  "before_sha256": "9cfac3ff1d2f46f4f91cba6e5f90db43b55c967423cbc15480bbc8077a21ffd5",
+  "gentle_motion": {
+    "version": 1,
+    "ramp_updates": 200,
+    "box_speed_mps": 0.15,
+    "contact_speed_mps": 0.2,
+    "spin_rps": 0.6,
+    "hand_force_weight_ratio": 3.0,
+    "box_cost": 0.08,
+    "contact_cost": 0.025,
+    "spin_cost": 0.015,
+    "force_cost": 0.015,
+    "start_iteration": 1550,
+    "anchor_level": 6,
+    "anchor_success_rate": 0.8671875,
+    "weight_scale": 1.0
+  },
+  "after_sha256": "0cf6481c1fd34bdc8d727fea6d50bdda65161be36fa06c87c766870de2b7ead0",
+  "model_optimizer_replay_rng_counters_exact": true
+}

@@ -1,0 +1,193 @@
+{
+  "kind": "Native current training quality",
+  "time": "2026-11-27 23:55:05",
+  "native_current": {
+    "update": 65,
+    "global_iteration": 3388,
+    "global_samples": 886833152,
+    "gpu_free_gb": 6.425048828125,
+    "seconds": 1848.7772183418274,
+    "update_seconds": 39.70591378211975,
+    "ended": {
+      "0": {
+        "episodes": 123,
+        "successes": 123
+      },
+      "1": {
+        "episodes": 208,
+        "successes": 203
+      },
+      "2": {
+        "episodes": 673,
+        "successes": 608
+      },
+      "3": {
+        "episodes": 941,
+        "successes": 894
+      }
+    },
+    "stats": {
+      "2": {
+        "samples": 89497,
+        "total_samples": 6233862,
+        "probe_equivalent_updates": 47.56059265136719,
+        "actor_steps": 33,
+        "critic_steps": 33,
+        "actor_lr": 3e-06,
+        "entropy_coef": 0.0009048788146972656,
+        "actor_early_stopped": false,
+        "kl_max": 0.013624913059175014,
+        "kl_mean": 0.009593194601069572,
+        "actor_rollbacks": 0,
+        "accepted_post_kl_max": 0.014422845095396042,
+        "policy_loss": -0.0025115601513817005,
+        "value_loss": 0.01621072090259104,
+        "value_mean": 16.12908172607422,
+        "value_scale": 7.061741828918457,
+        "reward_rms": 2.182762622833252,
+        "noise_ceiling_factor": 1.9746343505859374
+      },
+      "3": {
+        "samples": 151470,
+        "total_samples": 8228510,
+        "probe_equivalent_updates": 62.77854919433594,
+        "actor_steps": 1,
+        "critic_steps": 57,
+        "actor_lr": 1.5e-06,
+        "entropy_coef": 0.0008744429016113281,
+        "actor_early_stopped": true,
+        "kl_max": 0.02139280177652836,
+        "kl_mean": 0.020169204444085296,
+        "actor_rollbacks": 0,
+        "accepted_post_kl_max": 0.021172232925891876,
+        "policy_loss": 0.0001258637527363342,
+        "value_loss": 0.007656486802979519,
+        "value_mean": 18.076509475708008,
+        "value_scale": 6.862508773803711,
+        "reward_rms": 2.1708977222442627,
+        "noise_ceiling_factor": 1.9665181070963542
+      }
+    },
+    "full_chain_training_attempts": 5041,
+    "full_chain_training_successes": 3903,
+    "phase": "training",
+    "pid": 897854,
+    "gpu_uuid": "GPU-61002028-9ebf-e06f-6d6e-53737c0bb0ae",
+    "output": "/home/shizhanxu/sidemove-lift-recovery-20261127/native-v1/outputs/ultra-native-pd-lift-recovery-v1",
+    "global_target": 6000,
+    "validated_initial_policy_sha256": "e0122c4c93fa56821332c94e6a33ee31f1c9e9e7be182f3375912a0033b4bc59"
+  },
+  "recent_full_chain_evaluations": [
+    {
+      "path": "chain-50.json",
+      "report": {
+        "kind": "full chain without reset",
+        "seed": 20461116,
+        "candidates": 256,
+        "successes": 245,
+        "failures": 9,
+        "success_rate": 0.95703125,
+        "object_write_attempts": 0,
+        "strict_stage4_palms": false,
+        "action_mode": "deterministic mean",
+        "holding_valid_samples": 143,
+        "holding_max_gap_samples": 5,
+        "entered": [
+          256,
+          255,
+          249,
+          247
+        ],
+        "stage_completions": [
+          255,
+          249,
+          247,
+          245
+        ],
+        "training_state_restore_max_error": 0.0,
+        "diagnostics": {
+          "0": {
+            "alive_env_steps": 11872,
+            "max_dwell": 15,
+            "mean_stay_steps": 46.375,
+            "conditions": {}
+          },
+          "1": {
+            "alive_env_steps": 13078,
+            "max_dwell": 15,
+            "mean_stay_steps": 51.286277770996094,
+            "conditions": {
+              "left_under": 0.29675790667533875,
+              "right_under": 0.6894785165786743,
+              "long_fingers": 0.3028750419616699,
+              "body_safe": 0.9666615724563599,
+              "arm_table_safe": 1.0,
+              "hand_table_safe": 1.0,
+              "opened": 0.8657286763191223,
+              "support_x": 1.0,
+              "left_gap": 0.8665698170661926,
+              "right_lowering": 0.9228475093841553,
+              "roll": 0.9047254920005798,
+              "tilt": 1.0,
+              "edge": 1.0,
+              "table": 0.9964826107025146,
+              "speed": 0.6950603723526001,
+              "spin": 0.8235204219818115,
+              "x": 1.0,
+              "yaw": 1.0
+            }
+          },
+          "2": {
+            "alive_env_steps": 31225,
+            "max_dwell": 25,
+            "mean_stay_steps": 125.40160369873047,
+            "conditions": {
+              "left_under": 0.8695917129516602,
+              "right_under": 0.9666293263435364,
+              "long_fingers": 0.8557566404342651,
+              "body_safe": 0.9778383374214172,
+              "arm_table_safe": 1.0,
+              "hand_table_safe": 0.9980785250663757,
+              "under_sum": 0.8127142190933228,
+              "left_side": 0.8803523182868958,
+              "right_side": 0.9993915557861328,
+              "clearance": 0.206821471452713,
+              "table": 0.7547158002853394,
+              "xy": 1.0,
+              "height": 1.0,
+              "tilt": 1.0,
+              "yaw": 1.0,
+              "speed": 0.9645156860351562,
+              "spin": 0.9974700212478638
+            }
+          },
+          "3": {
+            "alive_env_steps": 37986,
+            "max_dwell": 150,
+            "mean_stay_steps": 153.7894744873047,
+            "conditions": {
+              "left_under": 1.0,
+              "right_under": 1.0,
+              "long_fingers": 1.0,
+              "body_safe": 0.9842573404312134,
+              "arm_table_safe": 1.0,
+              "hand_table_safe": 1.0,
+              "under_sum": 1.0,
+              "left_side": 1.0,
+              "right_side": 1.0,
+              "clearance": 1.0,
+              "table": 1.0,
+              "xy": 1.0,
+              "height": 1.0,
+              "tilt": 1.0,
+              "yaw": 1.0,
+              "speed": 1.0,
+              "spin": 1.0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "torque_original_round": 1800
+}

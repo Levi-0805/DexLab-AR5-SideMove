@@ -1,0 +1,170 @@
+{
+  "parent_iteration": 2800,
+  "parent_checkpoint_sha256": "b496f2514d64163353e3a6486ca3dc679dd11f02fda083db67b0402897ce5b98",
+  "profile": "Ultra",
+  "config": {
+    "recipe": "sidemove-joint-sidehold-v2",
+    "robot_model": "dexgym-lab",
+    "lab_root": ".migration-cache/dexgym-lab",
+    "arm_gain_profile": "warehouse",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 2048,
+    "epochs": 3,
+    "updates": 3000,
+    "save_every": 50,
+    "eval_every": 100,
+    "actor_lr": 1e-05,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.025,
+    "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+    "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 2.0,
+    "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+    "actor_lr_by_stage": [
+      1e-05,
+      1e-05,
+      1e-05,
+      1e-05
+    ],
+    "min_actor_lr_by_stage": [
+      2e-06,
+      2e-06,
+      2e-06,
+      2e-06
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.4,
+    "stop_chain_rate": null,
+    "sim_actuation": "implicit-pd",
+    "requires_physics_validated_inputs": true
+  },
+  "seed": 20261127,
+  "bank_sha256": "d41d5a37847abb94cba327758896cc9f9f05ccecd7815e9f29aee758b1a95e9d",
+  "fresh_stages": [
+    2,
+    3
+  ],
+  "retained_stages": [
+    0,
+    1
+  ],
+  "stage_indices_zero_based": true,
+  "priors": [
+    {
+      "stage": 2,
+      "features": [
+        4,
+        17,
+        100,
+        101,
+        103,
+        104,
+        106,
+        107,
+        109,
+        110,
+        111,
+        112,
+        114,
+        115,
+        150,
+        152,
+        153,
+        154,
+        155,
+        159,
+        160
+      ],
+      "initial_std": 0.1,
+      "learnable_prior": true
+    },
+    {
+      "stage": 3,
+      "features": [
+        111,
+        112,
+        114,
+        115,
+        120,
+        121,
+        122,
+        152,
+        153,
+        154,
+        155,
+        159,
+        160
+      ],
+      "initial_std": 0.01,
+      "learnable_prior": true
+    }
+  ],
+  "action_mapping": "New stages: bounded Cartesian velocity and hand joint rates, integrated from measured motor target; old stages retain absolute joint actions",
+  "physical_gates_unchanged": true,
+  "physics_unchanged": true,
+  "original_initial_states_unchanged": true,
+  "actual_predecessor_replay_fraction": 0.5,
+  "actual_predecessor_states": 8192,
+  "nominal_support_tcp": {
+    "profile": "Ultra",
+    "source": "Measured long-finger bottom-normal contacts in baseline predecessor states",
+    "offsets": [
+      {
+        "side": "L",
+        "nominal_local_m": [
+          -0.013693500310182571,
+          -0.06623173505067825,
+          0.15045198798179626
+        ],
+        "valid_contacts": 58,
+        "median_load_N": 3.2322335243225098,
+        "local_min_m": [
+          -0.016752172261476517,
+          -0.07155615091323853,
+          0.1403968185186386
+        ],
+        "local_max_m": [
+          -0.009274874813854694,
+          -0.05727044865489006,
+          0.16054606437683105
+        ]
+      },
+      {
+        "side": "R",
+        "nominal_local_m": [
+          -0.034425511956214905,
+          -0.05894641578197479,
+          0.1297161728143692
+        ],
+        "valid_contacts": 62,
+        "median_load_N": 2.308680534362793,
+        "local_min_m": [
+          -0.03643348067998886,
+          -0.0657903179526329,
+          0.12584882974624634
+        ],
+        "local_max_m": [
+          -0.030055727809667587,
+          -0.05464315041899681,
+          0.13306543231010437
+        ]
+      }
+    ],
+    "object_write_attempts": 0
+  },
+  "support_tcp_sha256": "9be0092e36b030ad412d8d5cb8335cf0d0c5b63c0dc92f5489f3f7f81f9d9abe",
+  "research_source_sha256": {
+    "train_incremental_recovery.py": "847a1dec579c2efe9b99d84f1343b4b1ff4e355fe33f8d48bacb8cd92ac3c2a4",
+    "recovery_interventions.py": "6d73d9938d54d0686368d04814e0e3ce93430034af2c1879076e2f0c1942441d",
+    "cartesian_increment.py": "24a12b5306de1f56a7fde6afe807c34053a7a439ed076f0318bc4389a1128aa7",
+    "predicate_monitor.py": "9e8c10366f071162bda9b2b50fcf021b65673b05a445553ba0b31b9f5182a169"
+  }
+}

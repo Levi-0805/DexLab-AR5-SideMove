@@ -1,0 +1,43 @@
+{
+  "created": "2026-11-27T20:02:26.964722+08:00",
+  "objective": "Restore bilateral supported Lift and downstream holding under original gates; deploy only after validated recovery",
+  "baseline_snapshots": [
+    {
+      "name": "Ultra",
+      "source_root": "/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126",
+      "source_output": "/home/shizhanxu/DexLab-SideMove-Ultra-nativepd-20261126/outputs/sidemove/ultra-native-pd",
+      "iteration": 2800,
+      "samples": 734003200,
+      "archive_sha256": "70c9c60c21919dc2090f70195d8f68b4c786de92b75d7f6ff4d49ca6b5042635",
+      "checkpoint_sha256": "b496f2514d64163353e3a6486ca3dc679dd11f02fda083db67b0402897ce5b98",
+      "bytes": 125610545
+    },
+    {
+      "name": "torque",
+      "source_root": "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126",
+      "source_output": "/home/shizhanxu/DexGym-AR5-SideMove-torque-16384-20261126/outputs/sidemove/torque-3090-m16384-attempt2",
+      "iteration": 1700,
+      "samples": 147783680,
+      "archive_sha256": "65ac1231a630c8eaa74fe6336d13bf102a3552348f523e699d979ea945759501",
+      "checkpoint_sha256": "37c8addc934a0fb9017c86f60d5f301fcaf1294180d18119a722df46c58be456",
+      "bytes": 232696036
+    }
+  ],
+  "nonnegotiable": [
+    "No writes to object after initialization",
+    "No external object assistance",
+    "Unchanged collision, mass, friction, joint effort limits and controller frequencies",
+    "Lift side support >1.5% W each, underside >7% W each and >60% W total, at least one long finger each",
+    "Whole-box clearance >35mm, table load <5% W, original pose and velocity bounds, 25 consecutive valid steps",
+    "No resets between full-chain stages",
+    "Keep remote originals and unrelated jobs intact until deployment gate"
+  ],
+  "development": "64 existing Ultra holdout starts used for diagnostics; not independent confirmation; initial probe groups confound start identity, replaced with matched 8x64 ablation",
+  "confirmation": "New disjoint holdout indices and seeds; report finite cohort size and pose family dependence; full-chain test using actual predecessor endpoints, not only independent skill resets",
+  "deployment_gate": {
+    "lift": "Repeated improvement with original gates and no object aid; target >=80% on untouched start cohort",
+    "full_chain": "Show successful Lift-to-Hold and improvement in full-chain; inspect regression of stages 1/2/4",
+    "stability": "No nonfinite values or new unsafe collision/effort settings"
+  },
+  "report": "Final illustrated PDF on desktop only after outcome verified. Preserve negative findings."
+}

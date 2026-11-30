@@ -1,0 +1,111 @@
+{
+  "parent_iteration": 2800,
+  "parent_checkpoint_sha256": "b496f2514d64163353e3a6486ca3dc679dd11f02fda083db67b0402897ce5b98",
+  "profile": "Ultra",
+  "config": {
+    "recipe": "sidemove-joint-sidehold-v2",
+    "robot_model": "dexgym-lab",
+    "lab_root": ".migration-cache/dexgym-lab",
+    "arm_gain_profile": "warehouse",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 2048,
+    "epochs": 3,
+    "updates": 3000,
+    "save_every": 50,
+    "eval_every": 100,
+    "actor_lr": 1e-05,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.025,
+    "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+    "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 2.0,
+    "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+    "actor_lr_by_stage": [
+      1e-05,
+      1e-05,
+      1e-05,
+      1e-05
+    ],
+    "min_actor_lr_by_stage": [
+      2e-06,
+      2e-06,
+      2e-06,
+      2e-06
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.4,
+    "stop_chain_rate": null,
+    "sim_actuation": "implicit-pd",
+    "requires_physics_validated_inputs": true
+  },
+  "seed": 20261127,
+  "bank_sha256": "d41d5a37847abb94cba327758896cc9f9f05ccecd7815e9f29aee758b1a95e9d",
+  "fresh_stages": [
+    2,
+    3
+  ],
+  "retained_stages": [
+    0,
+    1
+  ],
+  "stage_indices_zero_based": true,
+  "priors": [
+    {
+      "stage": 2,
+      "features": [
+        111,
+        112,
+        114,
+        115,
+        150,
+        152,
+        153,
+        154,
+        155,
+        159,
+        160
+      ],
+      "initial_std": 0.1,
+      "learnable_prior": true
+    },
+    {
+      "stage": 3,
+      "features": [
+        111,
+        112,
+        114,
+        115,
+        120,
+        121,
+        122,
+        152,
+        153,
+        154,
+        155,
+        159,
+        160
+      ],
+      "initial_std": 0.01,
+      "learnable_prior": true
+    }
+  ],
+  "action_mapping": "New stages: bounded Cartesian velocity and hand joint rates, integrated from measured motor target; old stages retain absolute joint actions",
+  "physical_gates_unchanged": true,
+  "physics_unchanged": true,
+  "original_initial_states_unchanged": true,
+  "actual_predecessor_replay_fraction": 0.5,
+  "actual_predecessor_states": 8192,
+  "research_source_sha256": {
+    "train_incremental_recovery.py": "b996a9cb51fe3dc4b9fb6a247328708080802f7b11e803afa4e16aa5d74a0156",
+    "recovery_interventions.py": "6d73d9938d54d0686368d04814e0e3ce93430034af2c1879076e2f0c1942441d",
+    "cartesian_increment.py": "87ca49166873223b9223ef27fe3a5bc3e7981f5d23f751088a001052166f9cbd"
+  }
+}

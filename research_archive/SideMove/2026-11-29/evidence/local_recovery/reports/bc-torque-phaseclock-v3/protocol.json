@@ -1,0 +1,213 @@
+{
+  "insert_phase_clock": true,
+  "parent_iteration": 1700,
+  "profile": "torque",
+  "config": {
+    "recipe": "sidemove-lab-torque-v1",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 8192,
+    "epochs": 5,
+    "updates": 3000,
+    "save_every": 10,
+    "eval_every": 100,
+    "actor_lr": 5e-05,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.025,
+    "bank_path": "assets/reset_banks/SideMoveLabTorque-v1.pt",
+    "lhtb_reference": {
+      "repository": "https://github.com/jiamandu/LHTB",
+      "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+      "independent_actor_critic_optimizers": true
+    },
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 0.75,
+    "initialization": "Four random actor/critic pairs; freshly qualified new-model physical resets; no teacher weights",
+    "actor_lr_by_stage": [
+      5e-05,
+      5e-05,
+      5e-05,
+      1e-05
+    ],
+    "min_actor_lr_by_stage": [
+      5e-06,
+      5e-06,
+      5e-06,
+      5e-07
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.0,
+    "push_starts_path": null,
+    "stop_chain_rate": null,
+    "robot_profile": "dexgym-lab",
+    "migration_notes": "PPO Ultra optimization and four skills retained. Start with new-model qualified resets; legacy Push intermediate-state curriculum is disabled until recollected on this model. Single RTX 4060 uses inline evaluation; runtime is not the 4070 Ti SUPER baseline."
+  },
+  "kind": "Robot-only reference supervised initialization before PPO",
+  "inference_architecture_unchanged": true,
+  "observation_dim": 193,
+  "actions": 26,
+  "physical_gates_unchanged": true,
+  "physics_unchanged": true,
+  "retained_stages": [
+    0
+  ],
+  "new_stages": [
+    1,
+    2,
+    3
+  ],
+  "motor_identity": [
+    {
+      "reserved_channels": 26,
+      "previous_target_features": [
+        52,
+        78
+      ],
+      "constant_positive_bias": 11.0,
+      "inference_architecture_unchanged": true
+    },
+    {
+      "reserved_channels": 26,
+      "previous_target_features": [
+        52,
+        78
+      ],
+      "constant_positive_bias": 11.0,
+      "inference_architecture_unchanged": true
+    },
+    {
+      "reserved_channels": 26,
+      "previous_target_features": [
+        52,
+        78
+      ],
+      "constant_positive_bias": 11.0,
+      "inference_architecture_unchanged": true
+    }
+  ],
+  "demonstration_sha256": "ebb4e51dfe5c3e4220c8595ec4460c3665a8e69024eb2eb1d318e4754e28df20",
+  "demonstration_source": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-phase-clock-demonstrations.pt",
+  "labels": "Next captured motor targets, exactly including simulator joint-limit clamping; final frame of each winning environment dropped",
+  "max_label_correction_rad": 0.33234548568725586,
+  "source_report": {
+    "kind": "full chain without reset",
+    "seed": 20461116,
+    "candidates": 256,
+    "successes": 100,
+    "failures": 0,
+    "success_rate": 0.390625,
+    "object_write_attempts": 0,
+    "strict_stage4_palms": false,
+    "action_mode": "deterministic mean",
+    "holding_valid_samples": 143,
+    "holding_max_gap_samples": 5,
+    "entered": [
+      256,
+      256,
+      133,
+      114
+    ],
+    "stage_completions": [
+      256,
+      133,
+      114,
+      100
+    ],
+    "training_state_restore_max_error": 0.0,
+    "diagnostics": {
+      "0": {
+        "alive_env_steps": 10399,
+        "max_dwell": 15,
+        "mean_stay_steps": 40.62109375,
+        "conditions": {}
+      },
+      "1": {
+        "alive_env_steps": 82535,
+        "max_dwell": 15,
+        "mean_stay_steps": 322.40234375,
+        "conditions": {
+          "left_under": 0.4087720215320587,
+          "right_under": 0.951644778251648,
+          "long_fingers": 0.4034773111343384,
+          "body_safe": 0.39113104343414307,
+          "arm_table_safe": 1.0,
+          "hand_table_safe": 1.0,
+          "opened": 0.8848851919174194,
+          "support_x": 1.0,
+          "left_gap": 0.8786090612411499,
+          "right_lowering": 0.9153692126274109,
+          "roll": 0.9081723093986511,
+          "tilt": 0.9998303651809692,
+          "edge": 0.8570303320884705,
+          "table": 0.993105947971344,
+          "speed": 0.9985581636428833,
+          "spin": 0.9993820786476135,
+          "x": 1.0,
+          "yaw": 0.9967407584190369
+        }
+      },
+      "2": {
+        "alive_env_steps": 24588,
+        "max_dwell": 25,
+        "mean_stay_steps": 184.8721923828125,
+        "conditions": {
+          "left_under": 0.9559947848320007,
+          "right_under": 0.8668862581253052,
+          "long_fingers": 0.8232471346855164,
+          "body_safe": 0.8303644061088562,
+          "arm_table_safe": 1.0,
+          "hand_table_safe": 1.0,
+          "under_sum": 0.9590044021606445,
+          "left_side": 0.9907271862030029,
+          "right_side": 0.9997559785842896,
+          "clearance": 0.33662763237953186,
+          "table": 0.699202835559845,
+          "xy": 1.0,
+          "height": 1.0,
+          "tilt": 1.0,
+          "yaw": 1.0,
+          "speed": 1.0,
+          "spin": 1.0
+        }
+      },
+      "3": {
+        "alive_env_steps": 20600,
+        "max_dwell": 150,
+        "mean_stay_steps": 180.70175170898438,
+        "conditions": {
+          "left_under": 0.8762136101722717,
+          "right_under": 1.0,
+          "long_fingers": 0.8762136101722717,
+          "body_safe": 0.9457767009735107,
+          "arm_table_safe": 1.0,
+          "hand_table_safe": 1.0,
+          "under_sum": 0.9872815608978271,
+          "left_side": 1.0,
+          "right_side": 1.0,
+          "clearance": 1.0,
+          "table": 1.0,
+          "xy": 1.0,
+          "height": 1.0,
+          "tilt": 1.0,
+          "yaw": 1.0,
+          "speed": 1.0,
+          "spin": 1.0
+        }
+      }
+    },
+    "solution_type": "Searched robot-only motion reference; not a trained PPO policy",
+    "parameters": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-qualified-lift-search-v1/best.pt",
+    "opener": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-insert-cem-v1/best.pt",
+    "insertion": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-clearance-reorient-insert-cem-v5/best.pt",
+    "profile": "torque",
+    "development_only": true,
+    "development_pool": "original training seeds"
+  },
+  "split_note": "Supervised validation holds out entire demonstration environments; closed-loop evaluation is still required"
+}

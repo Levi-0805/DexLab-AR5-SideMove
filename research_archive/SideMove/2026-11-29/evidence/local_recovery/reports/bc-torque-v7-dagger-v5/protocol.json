@@ -1,0 +1,349 @@
+{
+  "insert_phase_clock": false,
+  "parent_iteration": 1700,
+  "profile": "torque",
+  "config": {
+    "recipe": "sidemove-lab-torque-v1",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 8192,
+    "epochs": 5,
+    "updates": 3000,
+    "save_every": 10,
+    "eval_every": 100,
+    "actor_lr": 5e-05,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.025,
+    "bank_path": "assets/reset_banks/SideMoveLabTorque-v1.pt",
+    "lhtb_reference": {
+      "repository": "https://github.com/jiamandu/LHTB",
+      "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+      "independent_actor_critic_optimizers": true
+    },
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 0.75,
+    "initialization": "Four random actor/critic pairs; freshly qualified new-model physical resets; no teacher weights",
+    "actor_lr_by_stage": [
+      5e-05,
+      5e-05,
+      5e-05,
+      1e-05
+    ],
+    "min_actor_lr_by_stage": [
+      5e-06,
+      5e-06,
+      5e-06,
+      5e-07
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.0,
+    "push_starts_path": null,
+    "stop_chain_rate": null,
+    "robot_profile": "dexgym-lab",
+    "migration_notes": "PPO Ultra optimization and four skills retained. Start with new-model qualified resets; legacy Push intermediate-state curriculum is disabled until recollected on this model. Single RTX 4060 uses inline evaluation; runtime is not the 4070 Ti SUPER baseline."
+  },
+  "kind": "Robot-only reference supervised initialization before PPO",
+  "inference_architecture_unchanged": true,
+  "observation_dim": 193,
+  "actions": 26,
+  "physical_gates_unchanged": true,
+  "physics_unchanged": true,
+  "retained_stages": [
+    0
+  ],
+  "new_stages": [
+    1,
+    2,
+    3
+  ],
+  "motor_identity": [
+    {
+      "reserved_channels": 26,
+      "previous_target_features": [
+        52,
+        78
+      ],
+      "constant_positive_bias": 11.0,
+      "inference_architecture_unchanged": true
+    },
+    {
+      "reserved_channels": 26,
+      "previous_target_features": [
+        52,
+        78
+      ],
+      "constant_positive_bias": 11.0,
+      "inference_architecture_unchanged": true
+    },
+    {
+      "reserved_channels": 26,
+      "previous_target_features": [
+        52,
+        78
+      ],
+      "constant_positive_bias": 11.0,
+      "inference_architecture_unchanged": true
+    }
+  ],
+  "demonstration_sha256": "2c619e59f5c3756890808ebec09b162c503422c0edff8c68e724afc027d76bc0",
+  "demonstration_source": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-v7-dagger-merged-v1/demonstrations.pt",
+  "labels": "Clamped expert targets on mixed-rollout observations; not executed-blend labels",
+  "max_label_correction_rad": 0.0,
+  "source_report": {
+    "kind": "Aggregated development demonstrations; no combined policy success claim",
+    "seed": 20461116,
+    "candidates": 256,
+    "development_pool": "original training seeds",
+    "sources": [
+      {
+        "path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-reference-v7-liftv2-development256/successful-demonstrations.pt",
+        "sha256": "39dfb50229ed6588147ec9df76e784068ec672c370691f7839cd62b3f97d5c09",
+        "frames": 89933,
+        "original_report": {
+          "kind": "full chain without reset",
+          "seed": 20461116,
+          "candidates": 256,
+          "successes": 164,
+          "failures": 0,
+          "success_rate": 0.640625,
+          "object_write_attempts": 0,
+          "strict_stage4_palms": false,
+          "action_mode": "deterministic mean",
+          "holding_valid_samples": 143,
+          "holding_max_gap_samples": 5,
+          "entered": [
+            256,
+            256,
+            194,
+            165
+          ],
+          "stage_completions": [
+            256,
+            194,
+            165,
+            164
+          ],
+          "training_state_restore_max_error": 0.0,
+          "diagnostics": {
+            "0": {
+              "alive_env_steps": 10399,
+              "max_dwell": 15,
+              "mean_stay_steps": 40.62109375,
+              "conditions": {}
+            },
+            "1": {
+              "alive_env_steps": 70526,
+              "max_dwell": 15,
+              "mean_stay_steps": 275.4921875,
+              "conditions": {
+                "left_under": 0.30454015731811523,
+                "right_under": 0.8123812675476074,
+                "long_fingers": 0.2704109251499176,
+                "body_safe": 0.6800187230110168,
+                "arm_table_safe": 1.0,
+                "hand_table_safe": 1.0,
+                "opened": 0.865283727645874,
+                "support_x": 1.0,
+                "left_gap": 0.8571165204048157,
+                "right_lowering": 0.9009585380554199,
+                "roll": 0.8925361037254333,
+                "tilt": 0.9997022151947021,
+                "edge": 0.9704364538192749,
+                "table": 0.9950940012931824,
+                "speed": 0.9986671805381775,
+                "spin": 0.999276876449585,
+                "x": 0.9962283372879028,
+                "yaw": 0.9962425231933594
+              }
+            },
+            "2": {
+              "alive_env_steps": 37783,
+              "max_dwell": 25,
+              "mean_stay_steps": 194.75772094726562,
+              "conditions": {
+                "left_under": 0.9998676180839539,
+                "right_under": 0.5240716338157654,
+                "long_fingers": 0.7696582674980164,
+                "body_safe": 0.9088478684425354,
+                "arm_table_safe": 1.0,
+                "hand_table_safe": 1.0,
+                "under_sum": 0.8570256233215332,
+                "left_side": 0.9907894730567932,
+                "right_side": 0.999973475933075,
+                "clearance": 0.36558768153190613,
+                "table": 0.7897996306419373,
+                "xy": 1.0,
+                "height": 1.0,
+                "tilt": 1.0,
+                "yaw": 1.0,
+                "speed": 0.9966121912002563,
+                "spin": 0.9985178112983704
+              }
+            },
+            "3": {
+              "alive_env_steps": 25000,
+              "max_dwell": 150,
+              "mean_stay_steps": 151.51515197753906,
+              "conditions": {
+                "left_under": 1.0,
+                "right_under": 0.9995200037956238,
+                "long_fingers": 0.9999599456787109,
+                "body_safe": 1.0,
+                "arm_table_safe": 1.0,
+                "hand_table_safe": 1.0,
+                "under_sum": 0.9902799725532532,
+                "left_side": 1.0,
+                "right_side": 1.0,
+                "clearance": 1.0,
+                "table": 1.0,
+                "xy": 1.0,
+                "height": 1.0,
+                "tilt": 1.0,
+                "yaw": 1.0,
+                "speed": 1.0,
+                "spin": 1.0
+              }
+            }
+          },
+          "solution_type": "Searched robot-only motion reference; not a trained PPO policy",
+          "parameters": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-carrier-v7-lift-search-v2/best.pt",
+          "opener": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-insert-cem-v1/best.pt",
+          "insertion": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-clearance-reorient-insert-cem-v5/best.pt",
+          "profile": "torque",
+          "carrier": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-joint-carrier-insert-cem-v7/best.pt",
+          "development_only": true,
+          "development_pool": "original training seeds"
+        }
+      },
+      {
+        "path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-v7-dagger-beta065-development256/successful-demonstrations.pt",
+        "sha256": "42f353dd54374f8e48f23efb1bb230202dd606e00f244135edc66e8affb56d7a",
+        "frames": 85316,
+        "original_report": {
+          "kind": "full chain without reset",
+          "seed": 20461116,
+          "candidates": 256,
+          "successes": 156,
+          "failures": 0,
+          "success_rate": 0.609375,
+          "object_write_attempts": 0,
+          "strict_stage4_palms": false,
+          "action_mode": "deterministic mean",
+          "holding_valid_samples": 143,
+          "holding_max_gap_samples": 5,
+          "entered": [
+            256,
+            256,
+            188,
+            157
+          ],
+          "stage_completions": [
+            256,
+            188,
+            157,
+            156
+          ],
+          "training_state_restore_max_error": 0.0,
+          "diagnostics": {
+            "0": {
+              "alive_env_steps": 10399,
+              "max_dwell": 15,
+              "mean_stay_steps": 40.62109375,
+              "conditions": {}
+            },
+            "1": {
+              "alive_env_steps": 71217,
+              "max_dwell": 15,
+              "mean_stay_steps": 278.19140625,
+              "conditions": {
+                "left_under": 0.31050172448158264,
+                "right_under": 0.8088939785957336,
+                "long_fingers": 0.2716205418109894,
+                "body_safe": 0.682252824306488,
+                "arm_table_safe": 1.0,
+                "hand_table_safe": 1.0,
+                "opened": 0.8665347099304199,
+                "support_x": 1.0,
+                "left_gap": 0.8587556481361389,
+                "right_lowering": 0.9018633365631104,
+                "roll": 0.8935506939888,
+                "tilt": 0.9999438524246216,
+                "edge": 0.9710322022438049,
+                "table": 0.9948186874389648,
+                "speed": 0.9988064765930176,
+                "spin": 0.9994102716445923,
+                "x": 1.0,
+                "yaw": 0.9963492155075073
+              }
+            },
+            "2": {
+              "alive_env_steps": 37113,
+              "max_dwell": 25,
+              "mean_stay_steps": 197.40956115722656,
+              "conditions": {
+                "left_under": 0.9998382925987244,
+                "right_under": 0.508016049861908,
+                "long_fingers": 0.7714008092880249,
+                "body_safe": 0.9051545262336731,
+                "arm_table_safe": 0.9999999403953552,
+                "hand_table_safe": 0.9999999403953552,
+                "under_sum": 0.8588904142379761,
+                "left_side": 0.9914315342903137,
+                "right_side": 0.9999999403953552,
+                "clearance": 0.3745318353176117,
+                "table": 0.7927680015563965,
+                "xy": 0.9999999403953552,
+                "height": 0.9999999403953552,
+                "tilt": 0.9999999403953552,
+                "yaw": 0.9999999403953552,
+                "speed": 0.9971168637275696,
+                "spin": 0.9987335801124573
+              }
+            },
+            "3": {
+              "alive_env_steps": 23801,
+              "max_dwell": 150,
+              "mean_stay_steps": 151.59872436523438,
+              "conditions": {
+                "left_under": 1.0,
+                "right_under": 0.9995378851890564,
+                "long_fingers": 1.0,
+                "body_safe": 1.0,
+                "arm_table_safe": 1.0,
+                "hand_table_safe": 1.0,
+                "under_sum": 0.9915130138397217,
+                "left_side": 1.0,
+                "right_side": 1.0,
+                "clearance": 1.0,
+                "table": 1.0,
+                "xy": 1.0,
+                "height": 1.0,
+                "tilt": 1.0,
+                "yaw": 1.0,
+                "speed": 1.0,
+                "spin": 1.0
+              }
+            }
+          },
+          "solution_type": "Mixed expert/learned-policy DAgger collection; NOT pure-policy performance",
+          "beta": 0.65,
+          "student": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/bc-torque-v7-realchain-v4/initialized.pt",
+          "parameters": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-carrier-v7-lift-search-v2/best.pt",
+          "opener": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-insert-cem-v1/best.pt",
+          "insertion": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-clearance-reorient-insert-cem-v5/best.pt",
+          "profile": "torque",
+          "carrier": "/home/aaa/workspace/sidemove-lift-recovery-20261127/reports/torque-joint-carrier-insert-cem-v7/best.pt",
+          "development_only": true,
+          "development_pool": "original training seeds"
+        }
+      }
+    ]
+  },
+  "split_note": "Supervised validation holds out entire demonstration environments; closed-loop evaluation is still required"
+}

@@ -1,0 +1,40 @@
+{
+  "task": "SideMove/Stage1Probe",
+  "recipe": "R7",
+  "algorithm": "PPO from random weights",
+  "original_core_sha256": {
+    "logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+    "env.py": "d597f252b6ff7cd0d82fa2e45676b767221724de4249bfbf7dc99bab4ebaa420",
+    "scene.py": "7d67f4ef329180cddeecef47b4254b89a0ac3ca8eacdb2b4bb0960b0d142fe5b",
+    "ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693"
+  },
+  "source_mapping": {
+    "from": "ar5/side_pivot",
+    "to": "ar5/tasks/side_move/stage1_probe",
+    "core_files_byte_identical": true
+  },
+  "runner_changes": [
+    "Task import and repository root paths",
+    "FP32/PopArt-scale-aware critic audit tolerance; no PPO/reward/control change"
+  ],
+  "asset_sha256": "6db4efd6c08c0dfb8f21784f91a0b8f5d8ee54886990d415de4a670cce5e891e",
+  "observed_best": {
+    "iteration": 1400,
+    "successes": 1962,
+    "episodes": 2048,
+    "success_rate": 0.9580078125,
+    "wilson95_lower": 0.9484294,
+    "evaluation_seed": 20361109
+  },
+  "training": {
+    "num_envs": 2048,
+    "horizon": 64,
+    "minibatch": 8192,
+    "epochs": 5,
+    "updates": 3000,
+    "seed": 20261109,
+    "arm_noise_mm": 30,
+    "noise_schedule": "edge",
+    "bank_size": 8192
+  }
+}

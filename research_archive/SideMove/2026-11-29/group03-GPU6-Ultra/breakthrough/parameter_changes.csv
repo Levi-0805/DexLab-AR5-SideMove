@@ -1,0 +1,15 @@
+parameter,before,after,interpretation
+Lift actor LR,5e-5,3e-6,约降低16.7倍
+Hold actor LR,1e-5,3e-6,约降低3.3倍
+Lift/Hold min actor LR,5e-6 / 5e-7,1e-8 / 1e-8,runner真实生效值
+epochs,5,3,减少每批重复更新
+target KL,.025,.02,KL保护原已存在，并非新增机制
+trained stages,Push/Insert/Lift/Hold,Lift/Hold,保留前两阶段权重
+reset stage probabilities,见原始runner,.10/.10/.50/.30,不同于Push内部40%初态课程
+Lift/Hold start states,独立阶段库,合格真实前序库,连续衔接，不写物体状态
+actor initialization,原已训练actor,motor identity + trajectory BC,继承与初始化均计入研究经历
+critic initialization,原critic,MC calibrated with new reward,actor/std/normalization冻结检查
+Lift reward,旧object/grasp/stable,双侧底托与侧撑对齐,完整公式见参数检修单及代码diff
+full-chain eval cadence,每100原训练更新,每50恢复更新,同一开发初态库，非新增独立样本
+num_envs / minibatch / horizon,4096 / 8192 / 64,4096 / 8192 / 64,未改变
+physical success gates / physics,原始门槛,保持,不以降低门槛解释突破

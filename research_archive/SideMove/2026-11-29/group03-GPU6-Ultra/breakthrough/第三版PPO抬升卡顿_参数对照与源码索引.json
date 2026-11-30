@@ -1,0 +1,217 @@
+{
+  "purpose": "第三版参数级检修参考；不是可直接加载的训练配置，移植需核对观测、动作和物理语义",
+  "before_frozen_iteration": 2800,
+  "after_checkpoint_global": 5073,
+  "before_config": {
+    "recipe": "sidemove-joint-sidehold-v2",
+    "robot_model": "dexgym-lab",
+    "lab_root": ".migration-cache/dexgym-lab",
+    "arm_gain_profile": "warehouse",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 8192,
+    "epochs": 5,
+    "updates": 3000,
+    "save_every": 50,
+    "eval_every": 100,
+    "actor_lr": 5e-05,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.025,
+    "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+    "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 2.0,
+    "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+    "actor_lr_by_stage": [
+      5e-05,
+      5e-05,
+      5e-05,
+      1e-05
+    ],
+    "min_actor_lr_by_stage": [
+      5e-06,
+      5e-06,
+      5e-06,
+      5e-07
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.4,
+    "stop_chain_rate": null,
+    "sim_actuation": "implicit-pd",
+    "requires_physics_validated_inputs": true
+  },
+  "after_config_inherited_fields_may_be_stale": {
+    "recipe": "sidemove-joint-sidehold-v2",
+    "robot_model": "dexgym-lab",
+    "lab_root": ".migration-cache/dexgym-lab",
+    "arm_gain_profile": "warehouse",
+    "seed": 20261116,
+    "num_envs": 4096,
+    "horizon": 64,
+    "minibatch": 8192,
+    "epochs": 3,
+    "updates": 2677,
+    "save_every": 50,
+    "eval_every": 100,
+    "actor_lr": 3e-06,
+    "critic_lr": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": 0.02,
+    "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+    "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+    "strict_stage4_palms": false,
+    "eval_stochastic": true,
+    "min_free_gpu_gb": 2.0,
+    "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+    "actor_lr_by_stage": [
+      3e-06,
+      3e-06,
+      3e-06,
+      3e-06
+    ],
+    "min_actor_lr_by_stage": [
+      1e-08,
+      1e-08,
+      1e-08,
+      1e-08
+    ],
+    "chain_eval_every": 100,
+    "external_evaluation": false,
+    "push_start_fraction": 0.4,
+    "stop_chain_rate": null,
+    "sim_actuation": "implicit-pd",
+    "requires_physics_validated_inputs": true
+  },
+  "effective_overrides": {
+    "trained_stages": [
+      2,
+      3
+    ],
+    "retained_stages": [
+      0,
+      1
+    ],
+    "stage_reset_probabilities": [
+      0.1,
+      0.1,
+      0.5,
+      0.3
+    ],
+    "fullchain_eval_every_recovery_updates": 50,
+    "eval_initial_states": 256,
+    "latest_save_every_recovery_updates": 5,
+    "rollout_horizon": 64,
+    "actor_lr_initial": [
+      3e-06,
+      3e-06
+    ],
+    "actor_lr_min": [
+      1e-08,
+      1e-08
+    ],
+    "epochs": 3,
+    "target_kl": 0.02,
+    "num_envs": 4096,
+    "minibatch": 8192
+  },
+  "bc": {
+    "steps_per_stage": 4000,
+    "adam_lr": 0.0003,
+    "adam_eps": 1e-08,
+    "max_batch": 2048,
+    "grad_clip": 10.0,
+    "validation_every": 200,
+    "validation_fraction_families": 0.1,
+    "physical_std_rad": {
+      "Lift": {
+        "arm": 0.001,
+        "hand": 0.003
+      },
+      "Hold": {
+        "arm": 0.0003,
+        "hand": 0.001
+      }
+    },
+    "loss_scale_rad": {
+      "arm": 0.002,
+      "hand": 0.005
+    }
+  },
+  "critic_mc": {
+    "envs": 512,
+    "horizon": 800,
+    "steps_per_stage": 2500,
+    "max_batch": 4096,
+    "lr": 0.0003,
+    "eps": 1e-08,
+    "grad_clip": 1.0,
+    "stage_probs": [
+      0,
+      0,
+      0.65,
+      0.35
+    ],
+    "gamma": 0.995,
+    "validation_env_id_mod10": 0,
+    "validation_every": 250,
+    "min_value_scale": 0.5,
+    "freeze": [
+      "actor",
+      "std",
+      "normalization"
+    ]
+  },
+  "motor_identity": {
+    "features_zero_based_half_open": [
+      52,
+      78
+    ],
+    "channels": 26,
+    "positive_bias": 11,
+    "action_semantics": "absolute joint target; previous target feature = target / pi"
+  },
+  "success_gates_unchanged": true,
+  "physics_unchanged": true,
+  "source_files": {
+    "scripts/train_identity_bc_ppo_deploy.py": {
+      "local_path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/train_identity_bc_ppo_deploy.py",
+      "sha256": "6f115a68d2c3d66a0ca79fd3ed7b7cfb9992a8bc955516e5a63c04fa4490e97c"
+    },
+    "scripts/motor_identity_init.py": {
+      "local_path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/motor_identity_init.py",
+      "sha256": "4e3e23f1c9ff127dc5359e4827494ce5fa38b86d4b1d8ea91eb995c001de7210"
+    },
+    "scripts/train_trajectory_bc.py": {
+      "local_path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/train_trajectory_bc.py",
+      "sha256": "a69e454592f50342b9ae8a20362cd1d6d998312537de40842f958d29de5e3dcf"
+    },
+    "scripts/warmstart_identity_critic.py": {
+      "local_path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/warmstart_identity_critic.py",
+      "sha256": "a28009251863753fff787f925fb9736a364b3a4331e1ca48d9a86c5019fd1c2f"
+    },
+    "scripts/align_lift_side_reward.py": {
+      "local_path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/scripts/align_lift_side_reward.py",
+      "sha256": "c4199ccf256d221542bfcf561fe2ccea0d2359a8b8b44faecfcdc8299919d46c"
+    },
+    "Ultra/ar5/tasks/side_move/joint/ppo.py": {
+      "local_path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/Ultra/ar5/tasks/side_move/joint/ppo.py",
+      "sha256": "f85d355128c00078bb5040d247baa3d1c2338fdcd81d1b39d14d517b20662f9e"
+    },
+    "Ultra/ar5/tasks/side_move/joint/holding.py": {
+      "local_path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/Ultra/ar5/tasks/side_move/joint/holding.py",
+      "sha256": "192cb95231a263f22f3e1e6608d2f53f6efb425dd9d0dff1b5e574af3a6b55be"
+    },
+    "Ultra/ar5/tasks/side_move/lift_probe/logic.py": {
+      "local_path": "/home/aaa/workspace/sidemove-lift-recovery-20261127/Ultra/ar5/tasks/side_move/lift_probe/logic.py",
+      "sha256": "978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5"
+    }
+  }
+}

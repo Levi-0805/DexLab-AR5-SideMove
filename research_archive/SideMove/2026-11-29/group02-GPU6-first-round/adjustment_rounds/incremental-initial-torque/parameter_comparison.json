@@ -1,0 +1,104 @@
+{
+  "reference": "Frozen Ultra iteration2800, NOT necessarily the immediate parent of this attempt",
+  "changes": {
+    "recipe": {
+      "frozen_Ultra_2800_config": "sidemove-joint-sidehold-v2",
+      "this_attempt_declared_config": "sidemove-lab-torque-v1"
+    },
+    "minibatch": {
+      "frozen_Ultra_2800_config": 8192,
+      "this_attempt_declared_config": 2048
+    },
+    "epochs": {
+      "frozen_Ultra_2800_config": 5,
+      "this_attempt_declared_config": 3
+    },
+    "save_every": {
+      "frozen_Ultra_2800_config": 50,
+      "this_attempt_declared_config": 10
+    },
+    "actor_lr": {
+      "frozen_Ultra_2800_config": 5e-05,
+      "this_attempt_declared_config": 1e-05
+    },
+    "bank_path": {
+      "frozen_Ultra_2800_config": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+      "this_attempt_declared_config": "assets/reset_banks/SideMoveLabTorque-v1.pt"
+    },
+    "lhtb_reference": {
+      "frozen_Ultra_2800_config": "not recorded",
+      "this_attempt_declared_config": {
+        "repository": "https://github.com/jiamandu/LHTB",
+        "commit": "e698aed02980aa5e02ab99617c601c8c020332ea",
+        "independent_actor_critic_optimizers": true
+      }
+    },
+    "min_free_gpu_gb": {
+      "frozen_Ultra_2800_config": 2.0,
+      "this_attempt_declared_config": 0.75
+    },
+    "initialization": {
+      "frozen_Ultra_2800_config": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+      "this_attempt_declared_config": "Four random actor/critic pairs; freshly qualified new-model physical resets; no teacher weights"
+    },
+    "actor_lr_by_stage": {
+      "frozen_Ultra_2800_config": [
+        5e-05,
+        5e-05,
+        5e-05,
+        1e-05
+      ],
+      "this_attempt_declared_config": [
+        1e-05,
+        1e-05,
+        1e-05,
+        1e-05
+      ]
+    },
+    "min_actor_lr_by_stage": {
+      "frozen_Ultra_2800_config": [
+        5e-06,
+        5e-06,
+        5e-06,
+        5e-07
+      ],
+      "this_attempt_declared_config": [
+        2e-06,
+        2e-06,
+        2e-06,
+        2e-06
+      ]
+    },
+    "push_start_fraction": {
+      "frozen_Ultra_2800_config": 0.4,
+      "this_attempt_declared_config": 0.0
+    },
+    "push_starts_path": {
+      "frozen_Ultra_2800_config": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+      "this_attempt_declared_config": null
+    },
+    "robot_profile": {
+      "frozen_Ultra_2800_config": "not recorded",
+      "this_attempt_declared_config": "dexgym-lab"
+    },
+    "migration_notes": {
+      "frozen_Ultra_2800_config": "not recorded",
+      "this_attempt_declared_config": "PPO Ultra optimization and four skills retained. Start with new-model qualified resets; legacy Push intermediate-state curriculum is disabled until recollected on this model. Single RTX 4060 uses inline evaluation; runtime is not the 4070 Ti SUPER baseline."
+    }
+  },
+  "runner_override_warning": "Declared cfg can contain stale inherited fields. Original runner, launch and protocol have precedence; do not infer effective values from cfg alone.",
+  "parent_iteration_declared": 1700,
+  "guard_fields": {
+    "retained_stages": [
+      0
+    ],
+    "physical_gates_unchanged": true,
+    "physics_unchanged": true,
+    "original_initial_states_unchanged": true,
+    "research_source_sha256": {
+      "train_incremental_recovery.py": "b996a9cb51fe3dc4b9fb6a247328708080802f7b11e803afa4e16aa5d74a0156",
+      "recovery_interventions.py": "6d73d9938d54d0686368d04814e0e3ce93430034af2c1879076e2f0c1942441d",
+      "cartesian_increment.py": "87ca49166873223b9223ef27fe3a5bc3e7981f5d23f751088a001052166f9cbd"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "source": "evidence/server/group01_initial/outputs/sidemove/lab-ppo-ultra/eval-noisy-300.json",
+  "update": 300,
+  "global_iteration": 300,
+  "evaluation": {
+    "kind": "stratified held-out skill starts",
+    "seed": 20361116,
+    "candidates": 2048,
+    "successes": 443,
+    "failures": 0,
+    "success_rate": 0.21630859375,
+    "object_write_attempts": 0,
+    "strict_stage4_palms": false,
+    "action_mode": "training Gaussian noise",
+    "holding_valid_samples": 143,
+    "holding_max_gap_samples": 5,
+    "stages": {
+      "0": {
+        "candidates": 512,
+        "successes": 0,
+        "mean_max_progress": 0.464748740196228,
+        "groups": {
+          "0": {
+            "candidates": 512,
+            "successes": 0
+          }
+        },
+        "palm_seen_each": [
+          0,
+          29
+        ]
+      },
+      "1": {
+        "candidates": 512,
+        "successes": 0,
+        "mean_max_progress": 0.5915776491165161,
+        "groups": {
+          "0": {
+            "candidates": 256,
+            "successes": 0
+          },
+          "1": {
+            "candidates": 256,
+            "successes": 0
+          }
+        },
+        "palm_seen_each": [
+          9,
+          38
+        ]
+      },
+      "2": {
+        "candidates": 512,
+        "successes": 0,
+        "mean_max_progress": 0.9517949819564819,
+        "groups": {
+          "1": {
+            "candidates": 512,
+            "successes": 0
+          }
+        },
+        "palm_seen_each": [
+          512,
+          512
+        ]
+      },
+      "3": {
+        "candidates": 512,
+        "successes": 443,
+        "mean_max_progress": 0.9977389574050903,
+        "groups": {
+          "1": {
+            "candidates": 512,
+            "successes": 443
+          }
+        },
+        "palm_seen_each": [
+          40,
+          109
+        ]
+      }
+    },
+    "training_state_restore_max_error": 0.0
+  }
+}

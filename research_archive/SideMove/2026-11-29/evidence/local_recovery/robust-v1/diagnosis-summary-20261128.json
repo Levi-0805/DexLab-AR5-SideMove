@@ -1,0 +1,338 @@
+{
+  "scope": "GPU5 Torque development pregrasp proposals; not GPU6 Ultra policy evaluation or a trained fourth-version benchmark",
+  "policy_used": false,
+  "kinematic_audit": [
+    {
+      "level": 0,
+      "proposed": 96,
+      "geometry_pass": 96,
+      "IK_pass": 96,
+      "L": {
+        "pass_count": 96,
+        "joint_margin_fail": 0,
+        "position_fail": 0,
+        "orientation_fail": 0
+      },
+      "R": {
+        "pass_count": 96,
+        "joint_margin_fail": 0,
+        "position_fail": 0,
+        "orientation_fail": 0
+      }
+    },
+    {
+      "level": 1,
+      "proposed": 96,
+      "geometry_pass": 96,
+      "IK_pass": 84,
+      "L": {
+        "pass_count": 96,
+        "joint_margin_fail": 0,
+        "position_fail": 0,
+        "orientation_fail": 0
+      },
+      "R": {
+        "pass_count": 84,
+        "joint_margin_fail": 12,
+        "position_fail": 6,
+        "orientation_fail": 6
+      }
+    },
+    {
+      "level": 2,
+      "proposed": 96,
+      "geometry_pass": 96,
+      "IK_pass": 57,
+      "L": {
+        "pass_count": 96,
+        "joint_margin_fail": 0,
+        "position_fail": 0,
+        "orientation_fail": 0
+      },
+      "R": {
+        "pass_count": 57,
+        "joint_margin_fail": 39,
+        "position_fail": 24,
+        "orientation_fail": 23
+      }
+    },
+    {
+      "level": 3,
+      "proposed": 96,
+      "geometry_pass": 96,
+      "IK_pass": 22,
+      "L": {
+        "pass_count": 87,
+        "joint_margin_fail": 9,
+        "position_fail": 6,
+        "orientation_fail": 6
+      },
+      "R": {
+        "pass_count": 23,
+        "joint_margin_fail": 73,
+        "position_fail": 48,
+        "orientation_fail": 49
+      }
+    },
+    {
+      "level": 4,
+      "proposed": 96,
+      "geometry_pass": 96,
+      "IK_pass": 84,
+      "L": {
+        "pass_count": 96,
+        "joint_margin_fail": 0,
+        "position_fail": 0,
+        "orientation_fail": 0
+      },
+      "R": {
+        "pass_count": 84,
+        "joint_margin_fail": 12,
+        "position_fail": 4,
+        "orientation_fail": 4
+      }
+    }
+  ],
+  "physical_replay": {
+    "0": {
+      "ik_pass": 96,
+      "physical_pass": 96,
+      "failure_counts": {
+        "body_force": 0,
+        "arm_table": 0,
+        "hand_table": 0,
+        "linear_speed": 0,
+        "angular_speed": 0,
+        "tilt": 0,
+        "table_support": 0,
+        "com_edge": 0
+      }
+    },
+    "1": {
+      "ik_pass": 84,
+      "physical_pass": 53,
+      "failure_counts": {
+        "body_force": 0,
+        "arm_table": 0,
+        "hand_table": 28,
+        "linear_speed": 23,
+        "angular_speed": 16,
+        "tilt": 10,
+        "table_support": 24,
+        "com_edge": 2
+      }
+    },
+    "2": {
+      "ik_pass": 57,
+      "physical_pass": 23,
+      "failure_counts": {
+        "body_force": 0,
+        "arm_table": 7,
+        "hand_table": 13,
+        "linear_speed": 32,
+        "angular_speed": 31,
+        "tilt": 24,
+        "table_support": 32,
+        "com_edge": 7
+      }
+    },
+    "3": {
+      "ik_pass": 22,
+      "physical_pass": 9,
+      "failure_counts": {
+        "body_force": 0,
+        "arm_table": 1,
+        "hand_table": 4,
+        "linear_speed": 13,
+        "angular_speed": 11,
+        "tilt": 8,
+        "table_support": 13,
+        "com_edge": 4
+      }
+    },
+    "4": {
+      "ik_pass": 84,
+      "physical_pass": 50,
+      "failure_counts": {
+        "body_force": 0,
+        "arm_table": 0,
+        "hand_table": 28,
+        "linear_speed": 21,
+        "angular_speed": 17,
+        "tilt": 9,
+        "table_support": 21,
+        "com_edge": 1
+      }
+    }
+  },
+  "signed_bin_audit": [
+    {
+      "level": 1,
+      "dim": "X",
+      "sign": -1,
+      "IK_pass": 52,
+      "physical_pass": 31,
+      "hand_table_failure": 19,
+      "table_support_failure": 14
+    },
+    {
+      "level": 1,
+      "dim": "X",
+      "sign": 1,
+      "IK_pass": 32,
+      "physical_pass": 22,
+      "hand_table_failure": 9,
+      "table_support_failure": 10
+    },
+    {
+      "level": 1,
+      "dim": "Y",
+      "sign": -1,
+      "IK_pass": 36,
+      "physical_pass": 36,
+      "hand_table_failure": 0,
+      "table_support_failure": 0
+    },
+    {
+      "level": 1,
+      "dim": "Y",
+      "sign": 1,
+      "IK_pass": 48,
+      "physical_pass": 17,
+      "hand_table_failure": 28,
+      "table_support_failure": 24
+    },
+    {
+      "level": 1,
+      "dim": "Yaw",
+      "sign": -1,
+      "IK_pass": 52,
+      "physical_pass": 35,
+      "hand_table_failure": 16,
+      "table_support_failure": 13
+    },
+    {
+      "level": 1,
+      "dim": "Yaw",
+      "sign": 1,
+      "IK_pass": 32,
+      "physical_pass": 18,
+      "hand_table_failure": 12,
+      "table_support_failure": 11
+    },
+    {
+      "level": 2,
+      "dim": "X",
+      "sign": -1,
+      "IK_pass": 23,
+      "physical_pass": 6,
+      "hand_table_failure": 9,
+      "table_support_failure": 15
+    },
+    {
+      "level": 2,
+      "dim": "X",
+      "sign": 1,
+      "IK_pass": 34,
+      "physical_pass": 17,
+      "hand_table_failure": 4,
+      "table_support_failure": 17
+    },
+    {
+      "level": 2,
+      "dim": "Y",
+      "sign": -1,
+      "IK_pass": 18,
+      "physical_pass": 18,
+      "hand_table_failure": 0,
+      "table_support_failure": 0
+    },
+    {
+      "level": 2,
+      "dim": "Y",
+      "sign": 1,
+      "IK_pass": 39,
+      "physical_pass": 5,
+      "hand_table_failure": 13,
+      "table_support_failure": 32
+    },
+    {
+      "level": 2,
+      "dim": "Yaw",
+      "sign": -1,
+      "IK_pass": 38,
+      "physical_pass": 21,
+      "hand_table_failure": 9,
+      "table_support_failure": 16
+    },
+    {
+      "level": 2,
+      "dim": "Yaw",
+      "sign": 1,
+      "IK_pass": 19,
+      "physical_pass": 2,
+      "hand_table_failure": 4,
+      "table_support_failure": 16
+    },
+    {
+      "level": 3,
+      "dim": "X",
+      "sign": -1,
+      "IK_pass": 7,
+      "physical_pass": 2,
+      "hand_table_failure": 1,
+      "table_support_failure": 5
+    },
+    {
+      "level": 3,
+      "dim": "X",
+      "sign": 1,
+      "IK_pass": 15,
+      "physical_pass": 7,
+      "hand_table_failure": 3,
+      "table_support_failure": 8
+    },
+    {
+      "level": 3,
+      "dim": "Y",
+      "sign": -1,
+      "IK_pass": 9,
+      "physical_pass": 9,
+      "hand_table_failure": 0,
+      "table_support_failure": 0
+    },
+    {
+      "level": 3,
+      "dim": "Y",
+      "sign": 1,
+      "IK_pass": 13,
+      "physical_pass": 0,
+      "hand_table_failure": 4,
+      "table_support_failure": 13
+    },
+    {
+      "level": 3,
+      "dim": "Yaw",
+      "sign": -1,
+      "IK_pass": 12,
+      "physical_pass": 7,
+      "hand_table_failure": 4,
+      "table_support_failure": 5
+    },
+    {
+      "level": 3,
+      "dim": "Yaw",
+      "sign": 1,
+      "IK_pass": 10,
+      "physical_pass": 2,
+      "hand_table_failure": 0,
+      "table_support_failure": 8
+    }
+  ],
+  "caveats": [
+    "Conditions can co-occur; failure counts must not be summed.",
+    "Levels vary XY, yaw and table height together and do not use identical source-pose pairs.",
+    "Single-seed fixed-palm-family IK failure does not prove all grasps or approaches unreachable.",
+    "Noisy-pose level uses different source poses; its change is not a paired causal estimate."
+  ]
+}
