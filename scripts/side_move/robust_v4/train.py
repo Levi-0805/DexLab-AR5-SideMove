@@ -179,13 +179,23 @@ try:
         runner.save(safety, dict(model=model.state_dict(), ppo=ppo.state_dict(), iteration=start))
     elif not safety.exists():
         raise ValueError('Resume requires the associated regression-safe.pt checkpoint')
-    gentle_baseline=a.output/'gentle-motion-baseline.json'
+    gentle_baseline=a.output/(gentle_config.get('baseline_name','gentle-motion-baseline.json')if gentle_config else 'gentle-motion-baseline.json')
     if gentle_config and not gentle_baseline.exists():
         # Baseline the exact resumed policy before its first new-objective update.
         env.gentle_strength=0.
         measured=evaluate_domain(env,model,payload,development[curriculum.level],a.seed+30000+curriculum.level,from_home=True)
+        reference=gentle_config.get('reference_success_rate',measured['success_rate'])
+        if gentle_config.get('version',1)>=2 and measured['success_rate']<reference-.05 and gentle_config.get('push_slew_rad_s')is not None:
+            runner.atomic_json(a.output/'push-control-rejected-baseline.json',dict(iteration=start,report=measured,reference_success_rate=reference,requested_profile=dict(gentle_config)))
+            # Keep the push-only reward change if the controller fails its
+            # pre-update server regression check. Never silently accept a
+            # lower baseline merely because it is the new controller.
+            gentle_config['push_slew_rad_s']=None
+            gentle_config['control_fallback_reason']='Baseline full-chain success dropped over five percentage points'
+            env.gentle_motion['push_slew_rad_s']=None
+            measured=evaluate_domain(env,model,payload,development[curriculum.level],a.seed+30000+curriculum.level,from_home=True)
         gentle_config['anchor_level']=curriculum.level
-        gentle_config['anchor_success_rate']=measured['success_rate']
+        gentle_config['anchor_success_rate']=max(reference,measured['success_rate'])
         runner.atomic_json(gentle_baseline,dict(iteration=start,level=curriculum.level,report=measured,objective=gentle_config))
         obs=env.observation()
     began = time.time()
@@ -213,6 +223,7 @@ try:
                       gpu_free_mb=torch.cuda.mem_get_info()[0]/2**20)
         if gentle_config:
             record['gentle_motion']=dict(strength=env.gentle_strength,start_iteration=gentle_config['start_iteration'],
+                version=gentle_config.get('version',1),push_slew_rad_s=gentle_config.get('push_slew_rad_s'),active_stages=gentle_config.get('active_stages',[0,1,2,3]),
                 mean_penalty_by_stage={str(k):float(torch.stack(v).sum(0)[0]/torch.stack(v).sum(0)[2])for(k,name),v in terms.items()if name=='gentle_total'})
         runner.atomic_json(a.output/'status.json', record)
         with (a.output/'metrics.jsonl').open('a') as log:
@@ -248,9 +259,12 @@ try:
                 promotion['stagnation_review']=review
             gentle_drop=(gentle_config['anchor_success_rate']-report['success_rate']
                          if gentle_config and level==gentle_config['anchor_level'] else 0.)
-            if gentle_config:promotion['gentle_anchor_drop']=gentle_drop
-            if old_drop > .05 or gentle_drop > .05:
-                if gentle_config and gentle_drop > .05:
+            gentle_old_drop=(gentle_config.get('reference_old_success_rate',parent_old['success_rate'])-old['success_rate']if gentle_config else 0.)
+            if gentle_config:
+                promotion['gentle_anchor_drop']=gentle_drop
+                promotion['gentle_old_domain_drop']=gentle_old_drop
+            if old_drop > .05 or gentle_drop > .05 or gentle_old_drop > .05:
+                if gentle_config and (gentle_drop > .05 or gentle_old_drop > .05):
                     gentle_config['weight_scale']=gentle_config.get('weight_scale',1.)*.5
                     promotion['gentle_weight_scale']=gentle_config['weight_scale']
                 safe = torch.load(safety, map_location='cpu', weights_only=False)

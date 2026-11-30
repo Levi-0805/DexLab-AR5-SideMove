@@ -36,6 +36,9 @@ try:
  if saved['manifest'].get('version')==4:
   assert hashlib.sha256(replay_path.read_bytes()).hexdigest()==saved['manifest']['parent_replay_sha256']
  install_parent_protocol(env,replay)
+ if saved['manifest'].get('gentle_motion'):
+  from ar5.tasks.side_move.robust.gentle import install as install_gentle
+  install_gentle(env,saved['manifest']['gentle_motion'])
  if 'ppo'in saved:
   for policy,ceiling in zip(model.policies,saved['ppo']['noise_ceiling']):policy.noise_ceiling_factor=ceiling
  elif a.stochastic:
