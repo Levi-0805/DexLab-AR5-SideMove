@@ -1,5 +1,10 @@
 # Whole-hand contact training and gated SideMove integration
 
+**Archived hand results:** [2026-12-01 下午阶段成果（中文）](RESULTS.zh-CN.md)
+includes the actual update-1050 checkpoint, video, physics trace and server
+evaluations through update 1100. It supersedes the early progress snapshot below
+for assessing hand results. This document preserves the original experiment plan.
+
 The requested behavior is bilateral four-finger underside support, with each
 thumb naturally unfolded and its distal surface contacting the box side. Once
 the whole hand is stable, transfer that behavior into the GPU6 four-stage
@@ -10,7 +15,7 @@ only in `Levi-0805/DexLab-AR5-SideMove`, branch
 `train/wholehand-merged-20261201`. The previous four-finger trainer and physics
 implementation have not been edited.
 
-## Current status (2026-12-01, Asia/Shanghai)
+## Launch-time status snapshot (2026-12-01 10:58, Asia/Shanghai)
 
 The supervisor launched on **GPU1 at 10:51:41**, with **512 environments** and a
 first warmup budget of **1500 PPO updates**. Actual PPO updates are running.

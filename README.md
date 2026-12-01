@@ -1,5 +1,7 @@
 # DexLab-AR5
 
+2026-12-01 手部阶段成果：[四指托底与自然拇指侧向支撑](reports/SideMoveWholeHandMerge/2026-12-01/RESULTS.zh-CN.md)，包含第 1050 轮权重、仿真视频、物理轨迹、评估数据及上午/下午参数对比。
+
 For the current Levi migration, read [SideMove PPO Ultra with native PhysX PD](docs/SideMoveUltraNativePD.md).
 
 Simulation tasks for the fixed-base AR5 dual arm robot and ZWHAND-B06 dexterous hands. Policies command 26 **absolute joint positions relative to model zero**: left arm 7, left hand 6, right arm 7, right hand 6. Twenty additional joints retain the asset's PhysX mimic constraints.
