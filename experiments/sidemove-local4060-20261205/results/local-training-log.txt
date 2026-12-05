@@ -1,0 +1,240 @@
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /home/aaa/workspace/IsaacLab-5.0/apps/isaaclab.python.headless.kit
+[Warning] [simulation_app.simulation_app] Modules: ['omni.kit_app'] were loaded before SimulationApp was started and might not be loaded correctly.
+[Warning] [simulation_app.simulation_app] Please check to make sure no extra omniverse or pxr modules are imported before the call to SimulationApp(...)
+Loading user config located at: '/home/aaa/workspace/sidemove-gpu6-local4060-20261201/.config/train-user.json'
+[Info] [carb] Logging to file: /home/aaa/miniconda3/envs/isaaclab50/lib/python3.11/site-packages/omni/logs/Kit/Isaac-Sim/5.0/kit_20261201_234728.log
+2026-12-01T15:47:28Z [151ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-01T15:47:29Z [1,204ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+Warp CUDA error: Failed to get driver entry point 'cuDeviceGetUuid' (CUDA error 1)
+Warp CUDA error: Function cuDeviceGetUuid_f: a suitable driver entry point was not found
+Warp CUDA error 36: API call is not supported in the installed CUDA driver (in function cuda_init, /builds/omniverse/warp/warp/native/warp.cu:277)
+2026-12-01T15:47:35Z [7,296ms] [Warning] [carb.cudainterop.plugin] CUDA_VISIBLE_DEVICES environment variable is set.
+2026-12-01T15:47:35Z [7,296ms] [Warning] [carb.cudainterop.plugin] Note CUDA device enumeration and Omniverse device enumeration are different.
+2026-12-01T15:47:35Z [7,296ms] [Warning] [carb.cudainterop.plugin] Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.178.04    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 4060          | Yes: 0 |     | 8434    MB | 10de      | 0          |
+|     |                                  |        |     |            | 2882      | fa5c1d8f.. |
+|     |                                  |        |     |            | 1         |            |
+|=============================================================================================|
+| OS: 22.04.5 LTS (Jammy Jellyfish) ubuntu, Version: 22.04.5, Kernel: 6.8.0-149-generic
+| XServer Vendor: The X.Org Foundation, XServer Version: 12101004 (1.21.1.4)
+| Processor: Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz
+| Cores: 4 | Logical Cores: 8
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 32024 | Free Memory: 25514
+| Total Page/Swap (MB): 2047 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-12-01T15:47:36Z [8,330ms] [Warning] [gpu.foundation.plugin] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-12-01T15:48:22Z [54,273ms] [Warning] [isaaclab.assets.articulation.articulation] Not all actuators are configured! Total number of actuated joints not equal to number of joints available: 26 != 46.
+Traceback (most recent call last):
+  File "/home/aaa/workspace/sidemove-gpu6-local4060-20261201/Ultra/scripts/side_move/robust_v4/train.py", line 207, in <module>
+    obs, batch, terms, info, error = runner.collect(env, model, ppo, obs, 64)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aaa/workspace/sidemove-gpu6-local4060-20261201/Ultra/ar5/tasks/side_move/joint/runner.py", line 99, in collect
+    data={key:torch.stack(v) for key,v in records.items()}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aaa/workspace/sidemove-gpu6-local4060-20261201/Ultra/ar5/tasks/side_move/joint/runner.py", line 99, in <dictcomp>
+    data={key:torch.stack(v) for key,v in records.items()}
+              ^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 26.00 MiB. GPU 0 has a total capacity of 7.62 GiB of which 70.81 MiB is free. Process 1179752 has 168.51 MiB memory in use. Including non-PyTorch memory, this process has 5.02 GiB memory in use. Process 1208859 has 1.76 GiB memory in use. Of the allocated memory 848.41 MiB is allocated by PyTorch, and 73.59 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /home/aaa/workspace/IsaacLab-5.0/apps/isaaclab.python.headless.kit
+[Warning] [simulation_app.simulation_app] Modules: ['omni.kit_app'] were loaded before SimulationApp was started and might not be loaded correctly.
+[Warning] [simulation_app.simulation_app] Please check to make sure no extra omniverse or pxr modules are imported before the call to SimulationApp(...)
+Loading user config located at: '/home/aaa/workspace/sidemove-gpu6-local4060-20261201/.config/train-user.json'
+[Info] [carb] Logging to file: /home/aaa/miniconda3/envs/isaaclab50/lib/python3.11/site-packages/omni/logs/Kit/Isaac-Sim/5.0/kit_20261201_235053.log
+2026-12-01T15:50:53Z [147ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-01T15:50:54Z [1,168ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+Warp CUDA error: Failed to get driver entry point 'cuDeviceGetUuid' (CUDA error 1)
+Warp CUDA error: Function cuDeviceGetUuid_f: a suitable driver entry point was not found
+Warp CUDA error 36: API call is not supported in the installed CUDA driver (in function cuda_init, /builds/omniverse/warp/warp/native/warp.cu:277)
+2026-12-01T15:51:00Z [7,405ms] [Warning] [carb.cudainterop.plugin] CUDA_VISIBLE_DEVICES environment variable is set.
+2026-12-01T15:51:00Z [7,405ms] [Warning] [carb.cudainterop.plugin] Note CUDA device enumeration and Omniverse device enumeration are different.
+2026-12-01T15:51:00Z [7,405ms] [Warning] [carb.cudainterop.plugin] Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.178.04    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 4060          | Yes: 0 |     | 8434    MB | 10de      | 0          |
+|     |                                  |        |     |            | 2882      | fa5c1d8f.. |
+|     |                                  |        |     |            | 1         |            |
+|=============================================================================================|
+| OS: 22.04.5 LTS (Jammy Jellyfish) ubuntu, Version: 22.04.5, Kernel: 6.8.0-149-generic
+| XServer Vendor: The X.Org Foundation, XServer Version: 12101004 (1.21.1.4)
+| Processor: Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz
+| Cores: 4 | Logical Cores: 8
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 32024 | Free Memory: 25490
+| Total Page/Swap (MB): 2047 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-12-01T15:51:02Z [8,426ms] [Warning] [gpu.foundation.plugin] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-12-01T15:51:47Z [53,550ms] [Warning] [isaaclab.assets.articulation.articulation] Not all actuators are configured! Total number of actuated joints not equal to number of joints available: 26 != 46.
+Traceback (most recent call last):
+  File "/home/aaa/workspace/sidemove-gpu6-local4060-20261201/Ultra/scripts/side_move/robust_v4/train.py", line 207, in <module>
+    obs, batch, terms, info, error = runner.collect(env, model, ppo, obs, 64)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aaa/workspace/sidemove-gpu6-local4060-20261201/Ultra/ar5/tasks/side_move/joint/runner.py", line 99, in collect
+    data={key:torch.stack(v) for key,v in records.items()}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/aaa/workspace/sidemove-gpu6-local4060-20261201/Ultra/ar5/tasks/side_move/joint/runner.py", line 99, in <dictcomp>
+    data={key:torch.stack(v) for key,v in records.items()}
+              ^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 26.00 MiB. GPU 0 has a total capacity of 7.62 GiB of which 67.56 MiB is free. Process 1179752 has 168.51 MiB memory in use. Including non-PyTorch memory, this process has 5.02 GiB memory in use. Process 1209535 has 1.76 GiB memory in use. Of the allocated memory 848.41 MiB is allocated by PyTorch, and 73.59 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /home/aaa/workspace/IsaacLab-5.0/apps/isaaclab.python.headless.kit
+[Warning] [simulation_app.simulation_app] Modules: ['omni.kit_app'] were loaded before SimulationApp was started and might not be loaded correctly.
+[Warning] [simulation_app.simulation_app] Please check to make sure no extra omniverse or pxr modules are imported before the call to SimulationApp(...)
+Loading user config located at: '/home/aaa/workspace/sidemove-gpu6-local4060-20261201/.config/train-user.json'
+[Info] [carb] Logging to file: /home/aaa/miniconda3/envs/isaaclab50/lib/python3.11/site-packages/omni/logs/Kit/Isaac-Sim/5.0/kit_20261201_235328.log
+2026-12-01T15:53:28Z [183ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-01T15:53:30Z [1,722ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+Warp CUDA error: Failed to get driver entry point 'cuDeviceGetUuid' (CUDA error 1)
+Warp CUDA error: Function cuDeviceGetUuid_f: a suitable driver entry point was not found
+Warp CUDA error 36: API call is not supported in the installed CUDA driver (in function cuda_init, /builds/omniverse/warp/warp/native/warp.cu:277)
+2026-12-01T15:53:37Z [8,200ms] [Warning] [carb.cudainterop.plugin] CUDA_VISIBLE_DEVICES environment variable is set.
+2026-12-01T15:53:37Z [8,200ms] [Warning] [carb.cudainterop.plugin] Note CUDA device enumeration and Omniverse device enumeration are different.
+2026-12-01T15:53:37Z [8,200ms] [Warning] [carb.cudainterop.plugin] Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.178.04    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 4060          | Yes: 0 |     | 8434    MB | 10de      | 0          |
+|     |                                  |        |     |            | 2882      | fa5c1d8f.. |
+|     |                                  |        |     |            | 1         |            |
+|=============================================================================================|
+| OS: 22.04.5 LTS (Jammy Jellyfish) ubuntu, Version: 22.04.5, Kernel: 6.8.0-149-generic
+| XServer Vendor: The X.Org Foundation, XServer Version: 12101004 (1.21.1.4)
+| Processor: Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz
+| Cores: 4 | Logical Cores: 8
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 32024 | Free Memory: 23613
+| Total Page/Swap (MB): 2047 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-12-01T15:53:38Z [9,279ms] [Warning] [gpu.foundation.plugin] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-12-01T15:53:38Z [9,327ms] [Warning] [omni.kvdb.plugin] Disabling key-value database because another kit process is locking it
+2026-12-01T15:54:28Z [59,296ms] [Warning] [isaaclab.assets.articulation.articulation] Not all actuators are configured! Total number of actuated joints not equal to number of joints available: 26 != 46.
+V4_PPO 7410 level 6 seconds 32.53
+V4_PPO 7420 level 6 seconds 62.71
+V4_PPO 7430 level 6 seconds 62.99
+V4_PPO 7440 level 6 seconds 61.42
+V4_PPO 7450 level 6 seconds 61.05
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.00453391567436375], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7460 level 6 seconds 61.5
+V4_PPO 7470 level 6 seconds 65.17
+V4_PPO 7480 level 6 seconds 62.78
+V4_PPO 7490 level 6 seconds 62.41
+V4_PPO 7500 level 6 seconds 62.47
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7510 level 6 seconds 60.66
+V4_PPO 7520 level 6 seconds 62.17
+V4_PPO 7530 level 6 seconds 61.71
+V4_PPO 7540 level 6 seconds 58.34
+V4_PPO 7550 level 6 seconds 60.48
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.018620818853378296, 'passed': 4078}
+V4_PPO 7560 level 6 seconds 60.11
+V4_PPO 7570 level 6 seconds 60.3
+V4_PPO 7580 level 6 seconds 61.65
+V4_PPO 7590 level 6 seconds 61.69
+V4_PPO 7600 level 6 seconds 60.91
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7610 level 6 seconds 61.26
+V4_PPO 7620 level 6 seconds 60.89
+V4_PPO 7630 level 6 seconds 61.1
+V4_PPO 7640 level 6 seconds 60.98
+V4_PPO 7650 level 6 seconds 58.94
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7660 level 6 seconds 59.89
+V4_PPO 7670 level 6 seconds 59.0
+V4_PPO 7680 level 6 seconds 60.26
+V4_PPO 7690 level 6 seconds 60.6
+V4_PPO 7700 level 6 seconds 60.82
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7710 level 6 seconds 60.49
+V4_PPO 7720 level 6 seconds 61.39
+V4_PPO 7730 level 6 seconds 61.89
+V4_PPO 7740 level 6 seconds 59.93
+V4_PPO 7750 level 6 seconds 59.89
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7760 level 6 seconds 60.55
+V4_PPO 7770 level 6 seconds 61.91
+V4_PPO 7780 level 6 seconds 60.81
+V4_PPO 7790 level 6 seconds 60.02
+V4_PPO 7800 level 6 seconds 60.98
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7810 level 6 seconds 61.87
+V4_PPO 7820 level 6 seconds 60.78
+V4_PPO 7830 level 6 seconds 59.63
+V4_PPO 7840 level 6 seconds 62.24
+V4_PPO 7850 level 6 seconds 59.84
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7860 level 6 seconds 58.49
+V4_PPO 7870 level 6 seconds 60.09
+V4_PPO 7880 level 6 seconds 60.89
+V4_PPO 7890 level 6 seconds 59.94
+V4_PPO 7900 level 6 seconds 61.07
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7910 level 6 seconds 61.94
+V4_PPO 7920 level 6 seconds 62.4
+V4_PPO 7930 level 6 seconds 61.09
+V4_PPO 7940 level 6 seconds 61.2
+V4_PPO 7950 level 6 seconds 61.69
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 7960 level 6 seconds 62.14
+V4_PPO 7970 level 6 seconds 61.5
+V4_PPO 7980 level 6 seconds 61.35
+V4_PPO 7990 level 6 seconds 61.84
+V4_PPO 8000 level 6 seconds 61.75
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 8010 level 6 seconds 61.65
+V4_PPO 8020 level 6 seconds 63.47
+V4_PPO 8030 level 6 seconds 61.22
+V4_PPO 8040 level 6 seconds 60.91
+V4_PPO 8050 level 6 seconds 62.69
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 8060 level 6 seconds 61.28
+V4_PPO 8070 level 6 seconds 62.09
+V4_PPO 8080 level 6 seconds 62.18
+V4_PPO 8090 level 6 seconds 62.05
+V4_PPO 8100 level 6 seconds 61.95
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 8110 level 6 seconds 61.49
+V4_PPO 8120 level 6 seconds 62.25
+V4_PPO 8130 level 6 seconds 62.98
+V4_PPO 8140 level 6 seconds 59.33
+V4_PPO 8150 level 6 seconds 61.31
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 8160 level 6 seconds 61.18
+V4_PPO 8170 level 6 seconds 60.81
+V4_PPO 8180 level 6 seconds 60.34
+V4_PPO 8190 level 6 seconds 61.06
+V4_PPO 8200 level 6 seconds 61.46
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 8210 level 6 seconds 62.44
+V4_PPO 8220 level 6 seconds 62.53
+V4_PPO 8230 level 6 seconds 60.86
+V4_PPO 8240 level 6 seconds 61.65
+V4_PPO 8250 level 6 seconds 61.38
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.01860561966896057, 'passed': 4078}
+V4_PPO 8260 level 6 seconds 58.96
+V4_PPO 8270 level 6 seconds 61.68
+V4_PPO 8280 level 6 seconds 62.99
+V4_PPO 8290 level 6 seconds 64.82
+V4_PPO 8300 level 6 seconds 62.3
+APPROACH_DIAGNOSTIC {'home_0': 1, 'above_0': 4096, 'home_1': 1, 'above_1': 4096, 'collision': 18, 'box_motion': 0, 'phase_max_box_motion': [0.004287068090960704, 0.004533915672404785], 'track_error': 0.018620818853378296, 'passed': 4078}
+V4_PPO 8310 level 6 seconds 65.01

@@ -1,0 +1,62 @@
+{
+  "iteration": 7407,
+  "level": 6,
+  "samples": 289505280,
+  "num_envs": 4096,
+  "minibatch": 8192,
+  "source_identity_matches": true,
+  "physics_identity_matches": true,
+  "domain_identity_matches": true,
+  "optimizer_and_replay_preserved": true,
+  "ppo_actor_steps": [
+    22570,
+    35327,
+    39312,
+    91877
+  ],
+  "ppo_critic_steps": [
+    22812,
+    35331,
+    44523,
+    116190
+  ],
+  "target": 9000,
+  "task": "GPU6 Native V4 SideMove PPO Ultra migrated to local RTX4060",
+  "created_at": 1796140084.2656841,
+  "source_server": "/home/shizhanxu/sidemove-robust-v4-20261128",
+  "local_root": "/home/aaa/workspace/sidemove-gpu6-local4060-20261201/Ultra",
+  "output": "/home/aaa/workspace/sidemove-gpu6-local4060-20261201/outputs/robust-native-v4",
+  "physics_hz": 200,
+  "policy_hz": 50,
+  "action_dim": 26,
+  "observation_dim": 165,
+  "full_chain_threshold": ">90%",
+  "evaluation_interval_updates": 50,
+  "brief_interval_updates": 500,
+  "stagnation_review_updates": 500,
+  "current_domain": {
+    "level": 6,
+    "xy_half_width_m": 0.075,
+    "yaw_half_width_deg": 10,
+    "support_height_half_width_m": 0.02
+  },
+  "next_domain": {
+    "level": 7,
+    "xy_half_width_m": 0.1,
+    "yaw_half_width_deg": 10,
+    "support_height_half_width_m": 0.02
+  },
+  "push_start_fraction": 0.4,
+  "advance_requires": [
+    "full-chain >90% including rejected candidates",
+    "old-domain regression within five percentage points",
+    "next-domain physical coverage >90% with all spatial bins"
+  ],
+  "initial_target": 9000,
+  "budget_extension_updates": 1500,
+  "training_source_changed": false,
+  "migration_verified": true,
+  "latest_verified_iteration": 7410,
+  "local_memory_collisions": 2,
+  "diagnostic_stop_authorized_by_user": true
+}

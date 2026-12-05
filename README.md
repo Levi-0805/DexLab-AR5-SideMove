@@ -1,3 +1,5 @@
+> Latest training snapshot (2026-12-05): [experiments/sidemove-local4060-20261205/README.md](experiments/sidemove-local4060-20261205/README.md)
+
 # DexLab-AR5
 
 2026-12-01 手部阶段成果：[四指托底与自然拇指侧向支撑](reports/SideMoveWholeHandMerge/2026-12-01/RESULTS.zh-CN.md)，包含第 1050 轮权重、仿真视频、物理轨迹、评估数据及上午/下午参数对比。
