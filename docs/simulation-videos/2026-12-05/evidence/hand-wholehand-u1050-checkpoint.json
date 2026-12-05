@@ -1,0 +1,222 @@
+{
+  "source_checkpoint": "/home/aaa/workspace/DexLab-SideMove-Robust-v4/outputs/gpu1-video/checkpoint.pt",
+  "sha256": "d758423de879df4c7098eec3420f1f51260b20f55565b75b7a02dd1433ff05cf",
+  "iteration": 1050,
+  "samples": null,
+  "keys": [
+    "iteration",
+    "model",
+    "ppo",
+    "manifest"
+  ],
+  "network_shapes": {
+    "policies.0.actor.0.weight": [
+      512,
+      192
+    ],
+    "policies.0.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.0.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.0.actor.6.weight": [
+      22,
+      128
+    ],
+    "policies.0.critic.0.weight": [
+      512,
+      192
+    ],
+    "policies.0.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.0.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.0.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.1.actor.0.weight": [
+      512,
+      192
+    ],
+    "policies.1.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.1.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.1.actor.6.weight": [
+      22,
+      128
+    ],
+    "policies.1.critic.0.weight": [
+      512,
+      192
+    ],
+    "policies.1.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.1.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.1.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.2.actor.0.weight": [
+      512,
+      192
+    ],
+    "policies.2.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.2.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.2.actor.6.weight": [
+      22,
+      128
+    ],
+    "policies.2.critic.0.weight": [
+      512,
+      192
+    ],
+    "policies.2.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.2.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.2.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.3.actor.0.weight": [
+      512,
+      192
+    ],
+    "policies.3.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.3.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.3.actor.6.weight": [
+      22,
+      128
+    ],
+    "policies.3.critic.0.weight": [
+      512,
+      192
+    ],
+    "policies.3.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.3.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.3.critic.6.weight": [
+      1,
+      128
+    ]
+  },
+  "manifest_excerpt": {
+    "task": "wholehand-natural-thumb-warmup-v1",
+    "config": {
+      "recipe": "sidemove-joint-sidehold-v2",
+      "robot_model": "dexgym-lab",
+      "lab_root": ".migration-cache/dexgym-lab",
+      "arm_gain_profile": "warehouse",
+      "seed": 20261116,
+      "num_envs": 512,
+      "horizon": 64,
+      "minibatch": 4096,
+      "epochs": 3,
+      "updates": 6000,
+      "save_every": 50,
+      "eval_every": 100,
+      "actor_lr": 5e-06,
+      "critic_lr": 0.0003,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "target_kl": 0.02,
+      "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+      "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+      "strict_stage4_palms": false,
+      "eval_stochastic": true,
+      "min_free_gpu_gb": 2.0,
+      "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+      "actor_lr_by_stage": [
+        5e-06,
+        5e-06,
+        5e-06,
+        5e-06
+      ],
+      "min_actor_lr_by_stage": [
+        1e-07,
+        1e-07,
+        1e-07,
+        1e-07
+      ],
+      "chain_eval_every": 100,
+      "external_evaluation": false,
+      "push_start_fraction": 0.4,
+      "stop_chain_rate": null,
+      "sim_actuation": "implicit-pd",
+      "requires_physics_validated_inputs": true
+    },
+    "actions": 22,
+    "observations": 192,
+    "reference": "Native IK 6 cm / 3 s smooth lift; bounded residual policy, not standalone end-to-end policy",
+    "success": "Both hands four-finger support plus distal thumb side-normal >2% weight, natural thumb angles, actual lift >4.5 cm and 3 s hold",
+    "transfer_iteration": 1500,
+    "transfer_sha256": "f2405c5749b24a434ad70b6c92ada1bba449c8e9a7346aed195077389c778f93",
+    "transfer": "Actor hidden features only; zero residual head on newly certified whole-hand reference, fresh critics/optimizers",
+    "scope": "Two measured post-unfold pre-lift states from one box source pose. Whole-hand stability must pass fresh warmup evaluation; not workspace generalization.",
+    "source_sha256": {
+      "scripts/side_move/train_wholehand_warmup.py": "b35b757fb7ef815e5763d0c0f9eee2ec55c6a98173a17d710d6d12e04e869fd4",
+      "ar5/tasks/side_move/fourfinger_training.py": "2fb513a319d90eec9deeef20d511cbea8375265d82e3a43d5a6dba1598ff6ec6",
+      "ar5/tasks/side_move/hand_synergy.py": "b9a94c73ec715ff41345bc06415839e23617344caad5f54660a0da20373ca494",
+      "ar5/tasks/side_move/wholehand.py": "fdb64cbb459cf8ea6d639fdcc73c63673536e2d9d57c8eabfc551695aa7aaa09"
+    },
+    "physics_hz": 200,
+    "policy_hz": 50,
+    "num_envs": 512,
+    "target": 1500,
+    "model_sha256": {
+      "assets/robot/lab/robot.urdf": "8329344d92f6b98e7487757d3d73631993bd492c0cdab399eb0d10e965ca3009",
+      "reports/lab_arm_pd.json": "ab775d227dc28d77b0ec7866e1555fa10b371f33dd68293a7c9b6b52d2c8469d",
+      "assets/robot/usd/lab/robot_native_compact.usdc": "ac47c2f57ab05765ab2f5d1345cce77a355ad76d657409daafb55f20fe576770",
+      "assets/robot/usd/lab/robot.usd": "68051cb61ac1dee5e65a869ffafc2d13a8aa38e245dc18ad24e10aa0f4c57d5a",
+      "assets/robot/usd/lab/configuration/robot_base.usd": "893b6298e0732844460165bf90bfe2e772bf2d871b74082f086286d59818dd77",
+      "assets/robot/usd/lab/configuration/robot_physics.usd": "9ac21214120116991ba260180a5d06d13ba30ae4bcf4cfd3e657acc8c48e0fa1",
+      "assets/robot/usd/lab/configuration/robot_robot.usd": "56cc0fbac86c903fcc2bde6ce44f66e4a17a168132dbddeda2e21390dd2106e9",
+      "assets/robot/usd/lab/configuration/robot_sensor.usd": "be894b531f4a8682d08b334873dde692fa806064cf6345bb89f9ead49557122d"
+    }
+  },
+  "omitted_manifest_fields": [
+    "seed_sha256",
+    "native_validation"
+  ],
+  "note": "Interface/configuration audit excerpt; full manifest remains embedded in the source checkpoint."
+}

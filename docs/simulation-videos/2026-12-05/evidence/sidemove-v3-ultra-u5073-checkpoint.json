@@ -1,0 +1,232 @@
+{
+  "source_checkpoint": "/home/aaa/workspace/DexLab-SideMove-Robust-v4/artifacts/robust_v4/parent-5073.pt",
+  "sha256": "5698f70d8d32236a355b4e2f7492f12a2d2a4e65f7e6e9f9023fff12a5138d88",
+  "iteration": 5073,
+  "samples": null,
+  "keys": [
+    "model",
+    "manifest",
+    "iteration",
+    "recovery_update"
+  ],
+  "network_shapes": {
+    "policies.0.actor.0.weight": [
+      512,
+      165
+    ],
+    "policies.0.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.0.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.0.actor.6.weight": [
+      26,
+      128
+    ],
+    "policies.0.critic.0.weight": [
+      512,
+      165
+    ],
+    "policies.0.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.0.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.0.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.1.actor.0.weight": [
+      512,
+      165
+    ],
+    "policies.1.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.1.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.1.actor.6.weight": [
+      26,
+      128
+    ],
+    "policies.1.critic.0.weight": [
+      512,
+      165
+    ],
+    "policies.1.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.1.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.1.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.2.actor.0.weight": [
+      512,
+      165
+    ],
+    "policies.2.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.2.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.2.actor.6.weight": [
+      26,
+      128
+    ],
+    "policies.2.critic.0.weight": [
+      512,
+      165
+    ],
+    "policies.2.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.2.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.2.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.3.actor.0.weight": [
+      512,
+      165
+    ],
+    "policies.3.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.3.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.3.actor.6.weight": [
+      26,
+      128
+    ],
+    "policies.3.critic.0.weight": [
+      512,
+      165
+    ],
+    "policies.3.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.3.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.3.critic.6.weight": [
+      1,
+      128
+    ]
+  },
+  "manifest_excerpt": {
+    "num_envs": 4096,
+    "rollout_horizon": 64,
+    "parent_iteration": 2800,
+    "iteration_base": 3323,
+    "config": {
+      "recipe": "sidemove-joint-sidehold-v2",
+      "robot_model": "dexgym-lab",
+      "lab_root": ".migration-cache/dexgym-lab",
+      "arm_gain_profile": "warehouse",
+      "seed": 20261116,
+      "num_envs": 4096,
+      "horizon": 64,
+      "minibatch": 8192,
+      "epochs": 3,
+      "updates": 2677,
+      "save_every": 50,
+      "eval_every": 100,
+      "actor_lr": 3e-06,
+      "critic_lr": 0.0003,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "target_kl": 0.02,
+      "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+      "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+      "strict_stage4_palms": false,
+      "eval_stochastic": true,
+      "min_free_gpu_gb": 2.0,
+      "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+      "actor_lr_by_stage": [
+        3e-06,
+        3e-06,
+        3e-06,
+        3e-06
+      ],
+      "min_actor_lr_by_stage": [
+        1e-08,
+        1e-08,
+        1e-08,
+        1e-08
+      ],
+      "chain_eval_every": 100,
+      "external_evaluation": false,
+      "push_start_fraction": 0.4,
+      "stop_chain_rate": null,
+      "sim_actuation": "implicit-pd",
+      "requires_physics_validated_inputs": true
+    },
+    "observation_dim": 165,
+    "actions": 26,
+    "retained_stages": [
+      0,
+      1
+    ],
+    "trained_stages": [
+      2,
+      3
+    ],
+    "research_source_sha256": {
+      "train_identity_bc_ppo_deploy.py": "6f115a68d2c3d66a0ca79fd3ed7b7cfb9992a8bc955516e5a63c04fa4490e97c",
+      "motor_identity_init.py": "4e3e23f1c9ff127dc5359e4827494ce5fa38b86d4b1d8ea91eb995c001de7210",
+      "predicate_monitor_detailed.py": "ac8287941f137467440939cb7ef55d0e8ed1e9a1a8a6b2712f95f6cc85cad100",
+      "align_lift_side_reward.py": "c4199ccf256d221542bfcf561fe2ccea0d2359a8b8b44faecfcdc8299919d46c"
+    }
+  },
+  "omitted_manifest_fields": [
+    "kind",
+    "profile",
+    "target_global_iteration",
+    "migration_receipt",
+    "initializer_sha256",
+    "initializer_manifest",
+    "inference_architecture_unchanged",
+    "absolute_action_semantics_unchanged",
+    "physical_gates_unchanged",
+    "physics_unchanged",
+    "original_rewards_unchanged",
+    "lift_reward_side_alignment",
+    "original_Push_initial_distribution_and_40percent_curriculum_preserved",
+    "training_predecessor_replay_fraction",
+    "actual_Insert_endpoints",
+    "holding_requalified_states",
+    "holding_bank_input",
+    "holding_bank_input_sha256",
+    "holding_lineage",
+    "holding_qualification_object_write_attempts",
+    "contact_noise_minimum"
+  ],
+  "note": "Interface/configuration audit excerpt; full manifest remains embedded in the source checkpoint."
+}

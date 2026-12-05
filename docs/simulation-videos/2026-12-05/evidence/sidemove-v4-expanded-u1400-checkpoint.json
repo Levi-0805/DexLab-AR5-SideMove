@@ -1,0 +1,307 @@
+{
+  "source_checkpoint": "/home/aaa/workspace/DexLab-SideMove-Robust-v4/outputs/robust_v4/range-video/model.pt",
+  "sha256": "d42334e2546e5701e20fd7d7752979cec0075d87d1b98770e4f4e0cbd1572c56",
+  "iteration": 1400,
+  "samples": 45875200,
+  "keys": [
+    "model",
+    "manifest",
+    "ppo",
+    "iteration",
+    "samples",
+    "inference_only"
+  ],
+  "network_shapes": {
+    "policies.0.actor.0.weight": [
+      512,
+      165
+    ],
+    "policies.0.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.0.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.0.actor.6.weight": [
+      26,
+      128
+    ],
+    "policies.0.critic.0.weight": [
+      512,
+      165
+    ],
+    "policies.0.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.0.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.0.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.1.actor.0.weight": [
+      512,
+      165
+    ],
+    "policies.1.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.1.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.1.actor.6.weight": [
+      26,
+      128
+    ],
+    "policies.1.critic.0.weight": [
+      512,
+      165
+    ],
+    "policies.1.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.1.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.1.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.2.actor.0.weight": [
+      512,
+      165
+    ],
+    "policies.2.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.2.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.2.actor.6.weight": [
+      26,
+      128
+    ],
+    "policies.2.critic.0.weight": [
+      512,
+      165
+    ],
+    "policies.2.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.2.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.2.critic.6.weight": [
+      1,
+      128
+    ],
+    "policies.3.actor.0.weight": [
+      512,
+      165
+    ],
+    "policies.3.actor.2.weight": [
+      256,
+      512
+    ],
+    "policies.3.actor.4.weight": [
+      128,
+      256
+    ],
+    "policies.3.actor.6.weight": [
+      26,
+      128
+    ],
+    "policies.3.critic.0.weight": [
+      512,
+      165
+    ],
+    "policies.3.critic.2.weight": [
+      256,
+      512
+    ],
+    "policies.3.critic.4.weight": [
+      128,
+      256
+    ],
+    "policies.3.critic.6.weight": [
+      1,
+      128
+    ]
+  },
+  "manifest_excerpt": {
+    "version": 4,
+    "name": "Native fixed-table robust-pose curriculum",
+    "parent_iteration": 5073,
+    "parent_sha256": "5698f70d8d32236a355b4e2f7492f12a2d2a4e65f7e6e9f9023fff12a5138d88",
+    "config": {
+      "recipe": "sidemove-joint-sidehold-v2",
+      "robot_model": "dexgym-lab",
+      "lab_root": ".migration-cache/dexgym-lab",
+      "arm_gain_profile": "warehouse",
+      "seed": 20261116,
+      "num_envs": 512,
+      "horizon": 64,
+      "minibatch": 4096,
+      "epochs": 3,
+      "updates": 6000,
+      "save_every": 50,
+      "eval_every": 100,
+      "actor_lr": 3e-06,
+      "critic_lr": 0.0003,
+      "gamma": 0.995,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "target_kl": 0.02,
+      "bank_path": "assets/reset_banks/SideMoveJointSideHold-LabNative.pt",
+      "push_starts_path": "assets/reset_banks/SideMovePushUltra-LabNative.pt",
+      "strict_stage4_palms": false,
+      "eval_stochastic": true,
+      "min_free_gpu_gb": 2.0,
+      "initialization": "Four independent Actors and Critics with fresh random weights and native physically qualified reset states",
+      "actor_lr_by_stage": [
+        5e-06,
+        3e-06,
+        3e-06,
+        3e-06
+      ],
+      "min_actor_lr_by_stage": [
+        1e-08,
+        1e-08,
+        1e-08,
+        1e-08
+      ],
+      "chain_eval_every": 100,
+      "external_evaluation": false,
+      "push_start_fraction": 0.4,
+      "stop_chain_rate": null,
+      "sim_actuation": "implicit-pd",
+      "requires_physics_validated_inputs": true
+    },
+    "trained_stages": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "observations": 165,
+    "actions": 26,
+    "physics_hz": 200,
+    "control_hz": 50,
+    "gravity_compensation": "arm only",
+    "source_sha256": {
+      "ar5/observations.py": "a2fc312e4446a08f695dc3cb13b5669ce0217a0eb34c3416161e282497443877",
+      "ar5/control.py": "867c4008494521b9ea7ca16c5c1c8c80ab966433270583bb1a6997e1ddd54741",
+      "ar5/__init__.py": "fe88c9fbf84a72cbffc71da37253b1c49d0f5ba61126808e30d692f0fd289ce0",
+      "ar5/ppo.py": "f6af26d95ab526ecc265bbe79489c5d46809c94b262548512d42f4ff6a788049",
+      "ar5/curriculum.py": "9cfe67d221629cf006ed78016ca11e9d0e626425791f7b8249d79e52ac71aa7f",
+      "ar5/lab_control.py": "468058dee5db25d69305d1f85dbdc6c0ef62b945c7c767afa94e3cbe8d83a526",
+      "ar5/tasks/small_box_holding.py": "050c3f333702087dcea3b3a7f1ed2b6c6fae4e471c25d8d1c756366dd41e78fc",
+      "ar5/tasks/__init__.py": "fca4dc2c47a0a3ce47e0a5670a984c7c07ea54a67eac87e6fe0e4172da6acd2d",
+      "ar5/tasks/reward_shaping.py": "3f057bbdad12650dff5837072ecb6bc059494a07d4ad70324522f24281ba6606",
+      "ar5/tasks/contract.py": "76821daae5f224944deca58d82354c00a4062c5cfd535125e498e981c54ec1cb",
+      "ar5/tasks/side_move/audit.py": "dcddd8a32564d56b141e506573f25bbe36c8dbffc2c8bb85cbc60cb0cab26a3d",
+      "ar5/tasks/side_move/__init__.py": "33865d29f92f42cd24bed86b935391c0198c84910785e534d99b55e6f40edb5f",
+      "ar5/tasks/side_move/lab_model.py": "4401cb018945ed9af55fac44f549be5a3adab5750dd718f4d13d175c18b5de6f",
+      "ar5/tasks/side_move/stage3_probe_v3/validation.py": "589b4c0cd59f6a198105173eeba5132f161e3aedb345a66488fb91006ee78395",
+      "ar5/tasks/side_move/stage3_probe_v3/env.py": "f9cab459d43abbf685214d98a21b5a6907bdc9776b7e331b7b1e1495b3ac8eb8",
+      "ar5/tasks/side_move/stage3_probe_v3/__init__.py": "0d75d09807b66ab1e1f1355691e7d924e427c95fb4d3558ef6d35d2bb13ef798",
+      "ar5/tasks/side_move/stage3_probe_v3/ppo.py": "d2ca4bc42fad7199d0a9cd4087b7e16c0ee061655eef15fe39a45de8f9924c0b",
+      "ar5/tasks/side_move/stage3_probe_v3/logic.py": "310e9b4b259736bc5646cb08fd1ca696f53370080f8359ab2d19139433ded7e5",
+      "ar5/tasks/side_move/stage3_probe_v3/runner.py": "9e3cb63d0a6906f54c349626709b246ed42d1a895419734ebf0a5157d1c7b4f2",
+      "ar5/tasks/side_move/stage3_probe_v3/bank.py": "2d6908d562c587a8e5b4999677ab55e72831c8b1a3633cb75e3523d412ee1eff",
+      "ar5/tasks/side_move/joint/native_inputs.py": "3ff75f5375d75a5d4af6cf8218886f9498785abb8f56c8cb5f757aee7b2102a0",
+      "ar5/tasks/side_move/joint/env.py": "9517adfff9cd25e1c8b3aad9c72c119be21779ef6b27cc4a9da25781c2972c49",
+      "ar5/tasks/side_move/joint/probes.py": "10e442e92ff9bf028d7518f8099e82d12fb2ea6fe675dae1efeff60bc6b98b96",
+      "ar5/tasks/side_move/joint/migration.py": "aae049a8e8429b94ea3cfd217309832592f9a59b9749d6cd0435798d18ef8da1",
+      "ar5/tasks/side_move/joint/__init__.py": "c5c1c01b2c8ad78ec818f1aa4f0d8980750c84e25c5ca9e2e05a80ad64e96405",
+      "ar5/tasks/side_move/joint/native_domains.py": "f85949a632381d2fb8a6c996faf9973fdb718be7677691fbf0573dd7ac5b340e",
+      "ar5/tasks/side_move/joint/ppo.py": "f85d355128c00078bb5040d247baa3d1c2338fdcd81d1b39d14d517b20662f9e",
+      "ar5/tasks/side_move/joint/bootstrap.py": "fe2afa802c2c600b16b5a4b9717de4530f2cd945d0d289e2dbf45124053acb07",
+      "ar5/tasks/side_move/joint/curriculum.py": "93c2e9f8d1329da4305801413a1110b616724452b70de7f21859c810211e6c95",
+      "ar5/tasks/side_move/joint/state.py": "207d5c1dc062a7956f5a31f57e61b6a0240becf842dbb18e304798f0b8f79ead",
+      "ar5/tasks/side_move/joint/evaluation.py": "df38a9df9dcad63c399c159f520e4487f840656b73d172f56e18a91216a9723a",
+      "ar5/tasks/side_move/joint/holding.py": "192cb95231a263f22f3e1e6608d2f53f6efb425dd9d0dff1b5e574af3a6b55be",
+      "ar5/tasks/side_move/joint/runner.py": "65e130d485e9a755d3433c0206fab7a01be3cd553372908a129e1d8d641b1279",
+      "ar5/tasks/side_move/joint/bank.py": "10def15476d41cd5f6e2438d94639867b2b1587449591f1468d58f961dfe5c70",
+      "ar5/tasks/side_move/joint/lab_retarget.py": "1796bbdce7685d8fa309012ed3c89e210bf2469177de68c2747947a44892bf1a",
+      "ar5/tasks/side_move/stage1_probe/env.py": "c4844dac96e46efade82c644f35438b5bdb011bc693d7a31211a55022f252602",
+      "ar5/tasks/side_move/stage1_probe/__init__.py": "e6712519f5f195fb0f01bb23b9fb348c8d7f645d85dead8a290cb04ce30e73f7",
+      "ar5/tasks/side_move/stage1_probe/ppo.py": "bc84d7180a4111075ef4ffc8686af7d47530d6b7da19979cd25335669075c693",
+      "ar5/tasks/side_move/stage1_probe/scene.py": "6038fc9c2c342305f4830e37cbfbdc3f9acc8e1eb95c62248c178b2be5f9b42a",
+      "ar5/tasks/side_move/stage1_probe/logic.py": "2aea019d38d7c51d0b6b4e698c3fca3f91159ce1ab108f878785bea286dcae60",
+      "ar5/tasks/side_move/stage3_probe_v1_side/env.py": "fa9a4c836488c375ecfc70aa319c7b85431e9d4e9ee314aa0753e30ce11f6791",
+      "ar5/tasks/side_move/stage3_probe_v1_side/__init__.py": "17a7badf280828b20a5f520c12ca9dd7548c93707a7947c70d5b208a711d8754",
+      "ar5/tasks/side_move/stage3_probe_v1_side/logic.py": "50c3d850925ba1831a1b4a6fa64f62e09fbe8e35d7d6bd2fcb43f3c724748e1f",
+      "ar5/tasks/side_move/stage3_probe_v1_side/runner.py": "1869d481eb188c8323e6658688b8dbee3cc7c54d8558372b0f9c464a7b2599e0",
+      "ar5/tasks/side_move/stage2_probe/validation.py": "61d367a88b52e350eacd46a79da718b3200e73202f93cb2365ebb312ff72e8fe",
+      "ar5/tasks/side_move/stage2_probe/env.py": "7f0b290966c5d766bdab28121549a9a9fbe7335260e65b9a8fb658ec9e6b8043",
+      "ar5/tasks/side_move/stage2_probe/__init__.py": "d503f7688a45038fd5147d4977d07bd3d65800c339ea721a2e665d738c5e2ee5",
+      "ar5/tasks/side_move/stage2_probe/logic.py": "d391831fbe7cd252ccd09cae18b0c1d3320b32adc60f3a12a06c2b7156aa0424",
+      "ar5/tasks/side_move/stage3_probe_v2/validation.py": "e300ba5fd15ebe701dd90fc566acb61c61c81c267f25e26500bf55199789b69a",
+      "ar5/tasks/side_move/stage3_probe_v2/env.py": "dfbecb4db47e6821e8ae2f0e2ec202d4cafcf9ac2bcc141d82254266b0455c00",
+      "ar5/tasks/side_move/stage3_probe_v2/__init__.py": "cc8d8acdaf85f6b2fb818cc2d339f18af9f068c507e49084aa39fda4520f066c",
+      "ar5/tasks/side_move/stage3_probe_v2/logic.py": "8b67d832e03dcd7c2bcdce8a8c2030b51a68bf6d90d4a3b09ecfe96d59b8ad65",
+      "ar5/tasks/side_move/stage3_probe_v2/runner.py": "5c9cd6d19ad610519e57b19c054c2c6bf1eabe8027e794aca29f63f4ab774f2b",
+      "ar5/tasks/side_move/robust/domain.py": "3f2d4fccee9829fa88abe41822f34ee460be92880b02c58a5936484156acb38b",
+      "ar5/tasks/side_move/robust/workspace_pregrasp.py": "a4c7670ed9dd40bcd23399469131eac1194d9b43ab3cb51dd1b0951999d6d689",
+      "ar5/tasks/side_move/robust/progress.py": "f2eec8c50e409cc2d1d1b0783788ae712f8cd41f147f8d97ba0c771c6041d111",
+      "ar5/tasks/side_move/robust/pregrasp.py": "279d173b692258c3dab0d18ba18b0f8acd3b0bdace8992c17f9f14e4c557ac89",
+      "ar5/tasks/side_move/robust/__init__.py": "95e149b16584ffd496c045af675579aa720c857ce5807be25476fe4ddbb7a625",
+      "ar5/tasks/side_move/robust/parent_protocol.py": "028d87b85b6cae3f3cd7f8a098ac60f58e770828eb8fa491fcf306296b37458e",
+      "ar5/tasks/side_move/robust/curriculum.py": "c7610b114573aeee0cb9dfb92df0a41cd9d0bde8d7c008497a9209a7ef8bb9e7",
+      "ar5/tasks/side_move/robust/evaluation.py": "d8ba35c33563536b7398c7b2fe725c0e1fc5cceb57b004376d921b180acd42fc",
+      "ar5/tasks/side_move/robust/workspace.py": "c220bcd94abfa4fb0cdd7ed350d45d65aa25f77e0dfb06ed5286792f3050f747",
+      "ar5/tasks/side_move/robust/approach.py": "4632bdf5b91d24b0237a6cbbac55213fe1350c23fd4a6fe1316f37f13258e9c6",
+      "ar5/tasks/side_move/lift_probe/validation.py": "8d009f85e626ab73cec1526257a79d51f9e537dd10db8892ba4d3b6916a11a90",
+      "ar5/tasks/side_move/lift_probe/env.py": "b5d475d2b5a8be18e5159453c222773221b67b98058a014799881e9cd1655ba0",
+      "ar5/tasks/side_move/lift_probe/__init__.py": "df57179c549f9eda54b44a4a6d2b009d1a73056b5d0c1c1b0a3fa004f3aba974",
+      "ar5/tasks/side_move/lift_probe/ppo.py": "d5103b8837717025e92a3d5bffbae7032c1c689bc84733864310d6278b2eeea4",
+      "ar5/tasks/side_move/lift_probe/logic.py": "978cd0f200fa90da194843651b0c85d801a601ad97bc8197f44349b362404da5",
+      "ar5/tasks/side_move/lift_probe/runner.py": "490dfd5bbd10fe21c692b1072ab110fe54f99783e07dc88be3f703c2a04c4bf6",
+      "ar5/reference/kinematics.py": "b2403c1cb2bccf4d1434e96d477cf322879dcd8e578e8e40fc92238d743935d1",
+      "ar5/reference/video.py": "9b5fa9cfa8361262e7ccd296345b76932815099f74fdca361a7ea2565057e06b",
+      "ar5/reference/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ar5/reference/scene.py": "e2e25e0520937b3a2845b59508b3a7ad6423a04954f681b5cc2882d7f1ec8693",
+      "scripts/side_move/robust_v4/predicate_monitor_detailed.py": "ac8287941f137467440939cb7ef55d0e8ed1e9a1a8a6b2712f95f6cc85cad100",
+      "scripts/side_move/robust_v4/server_supervisor.py": "7d15936705f1c1efe14f2a80839b7fab4e7502561cb4a198970b8122eb62a39c",
+      "scripts/side_move/robust_v4/build_workspace.py": "f388290de0bf37e5eb741c82a47ae03b518774a01a96c7adf6f6735eed0f5283",
+      "scripts/side_move/robust_v4/motor_identity_init.py": "4e3e23f1c9ff127dc5359e4827494ce5fa38b86d4b1d8ea91eb995c001de7210",
+      "scripts/side_move/robust_v4/brief.py": "9ac43305ba4d04a0c5be201e765a0b5bb62876dcb309732bd961601b381a567a",
+      "scripts/side_move/robust_v4/evaluate.py": "346065875c3b38fc7e8df269cb30d02512277da2208cf3fdb89f3a71fc36d23e",
+      "scripts/side_move/robust_v4/align_lift_side_reward.py": "c4199ccf256d221542bfcf561fe2ccea0d2359a8b8b44faecfcdc8299919d46c",
+      "scripts/side_move/robust_v4/merge_workspace.py": "12138c37557bbef7ecf36d713db765893300481b20eeee3afa8518dde48e64f4",
+      "scripts/side_move/robust_v4/build_domains.py": "1f5c226cbd841adaaaef8811a480b3c7d526f0ea9db7a85e7646da5281d0a3e1",
+      "scripts/side_move/robust_v4/train.py": "8094ece21de755d358c08c967210764c8a690f35e6c0c287203d858e2a3daf88"
+    }
+  },
+  "omitted_manifest_fields": [
+    "physical_success_gates_unchanged",
+    "pregrasp_training",
+    "train_domain_report",
+    "development_domain_report",
+    "old_domain_parent_rate",
+    "push_sha256",
+    "parent_replay_sha256",
+    "parent_actual_insert_count",
+    "parent_holding_count",
+    "contact_noise_minimum",
+    "domain_sha256",
+    "runtime_seed",
+    "fresh_optimizers",
+    "resume_physics_episodes_reset"
+  ],
+  "note": "Interface/configuration audit excerpt; full manifest remains embedded in the source checkpoint."
+}

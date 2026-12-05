@@ -1,3 +1,5 @@
+> [仿真视频与详细介绍](docs/simulation-videos/2026-12-05/README.md)：输入输出、策略、控制频率、轮次、结果和限制。
+
 > Latest training snapshot (2026-12-05): [experiments/sidemove-local4060-20261205/README.md](experiments/sidemove-local4060-20261205/README.md)
 
 # DexLab-AR5
